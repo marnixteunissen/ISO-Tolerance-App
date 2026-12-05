@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ISO 286 Fit Companion — 05 Unified Calculator (Dark & Light)</title>
+<style>
+  :root,
+  [data-theme="dark"] {
+    --bg-outer: #060709;
+    --bg-app: #0C0E13;
+    --bg-elevated: #141821;
+    --bg-control: #1A1F2B;
+    --bg-control-hover: #222838;
+    --divider: rgba(255, 255, 255, 0.08);
+    --divider-strong: rgba(255, 255, 255, 0.14);
+
+    --text-primary: #F4F6FA;
+    --text-secondary: #9CA6B8;
+    --text-muted: #667085;
+
+    /* Hole (Bore) & Shaft (Pin) luminous calm accents */
+    --hole: #60A5FA;
+    --hole-strong: #3B82F6;
+    --hole-bg: rgba(59, 130, 246, 0.14);
+    --hole-ring: rgba(96, 165, 250, 0.35);
+
+    --shaft: #FB923C;
+    --shaft-strong: #F97316;
+    --shaft-bg: rgba(249, 115, 22, 0.14);
+    --shaft-ring: rgba(251, 146, 60, 0.35);
+
+    /* Fit States */
+    --clr: #34D399;
+    --clr-bg: rgba(16, 185, 129, 0.14);
+    --clr-ring: rgba(52, 211, 153, 0.32);
+
+    --trn: #FBBF24;
+    --trn-bg: rgba(245, 158, 11, 0.14);
+    --trn-ring: rgba(251, 191, 36, 0.32);
+
+    --int: #FB7185;
+    --int-bg: rgba(244, 63, 94, 0.15);
+    --int-ring: rgba(251, 113, 133, 0.34);
+
+    --btn-primary-bg: #F4F6FA;
+    --btn-primary-fg: #0C0E13;
+    --sheet-bg: #131720;
+    --sheet-backdrop: rgba(0, 0, 0, 0.62);
+    --toast-bg: #1C2331;
+    --toast-fg: #F4F6FA;
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  }
+
+  [data-theme="light"] {
+    --bg-outer: #E8ECF2;
+    --bg-app: #FFFFFF;
+    --bg-elevated: #F7F9FC;
+    --bg-control: #F1F4F9;
+    --bg-control-hover: #E7ECF4;
+    --divider: #EAEFF5;
+    --divider-strong: #D5DDE8;
+
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #94A3B8;
+
+    --hole: #2563EB;
+    --hole-strong: #1D4ED8;
+    --hole-bg: #EFF6FF;
+    --hole-ring: #BFDBFE;
+
+    --shaft: #EA580C;
+    --shaft-strong: #C2410C;
+    --shaft-bg: #FFF7ED;
+    --shaft-ring: #FED7AA;
+
+    --clr: #059669;
+    --clr-bg: #ECFDF5;
+    --clr-ring: #A7F3D0;
+
+    --trn: #D97706;
+    --trn-bg: #FFFBEB;
+    --trn-ring: #FDE68A;
+
+    --int: #E11D48;
+    --int-bg: #FFF1F2;
+    --int-ring: #FECDD3;
+
+    --btn-primary-bg: #0F172A;
+    --btn-primary-fg: #FFFFFF;
+    --sheet-bg: #FFFFFF;
+    --sheet-backdrop: rgba(15, 23, 42, 0.36);
+    --toast-bg: #0F172A;
+    --toast-fg: #FFFFFF;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-outer);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  /* Desktop 390x844 Preview Shell */
+  .preview-shell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 16px 12px 32px;
+  }
+
+  .preview-bar {
+    width: 390px;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding: 7px 12px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--divider-strong);
+    border-radius: 12px;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+  .preview-bar strong { color: var(--text-primary); }
+  .preview-tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--hole);
+    background: var(--hole-bg);
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+
+  .phone-frame {
+    width: 390px;
+    height: 844px;
+    background: var(--bg-app);
+    border-radius: 40px;
+    border: 1px solid var(--divider-strong);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.38);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.2s ease;
+  }
+
+  @media (max-width: 440px) {
+    .preview-shell { padding: 0; background: var(--bg-app); }
+    .preview-bar { display: none; }
+    .phone-frame {
+      width: 100vw;
+      height: 100dvh;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+  }
+
+  /* =========================================================================
+     UNIFIED SINGLE-SURFACE CALCULATOR LAYOUT (No nested card clutter)
+     ========================================================================= */
+
+  /* 1. Minimal Top Bar with Theme Switch */
+  .top-bar {
+    padding: 14px 18px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .title-group {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+  }
+
+  .app-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+
+  .step-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .theme-toggle {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--divider-strong);
+    background: var(--bg-control);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .theme-toggle:hover { color: var(--text-primary); background: var(--bg-control-hover); }
+  .theme-toggle:active { transform: scale(0.96); }
+
+  /* Main Scrollable Single Canvas */
+  .calc-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 0 82px;
+    display: flex;
+    flex-direction: column;
+    scrollbar-width: none;
+  }
+  .calc-body::-webkit-scrollbar { display: none; }
+
+  /* 2. Calculator Expression Input Strip (Ø 25  H7 / g6) */
+  .expression-section {
+    padding: 10px 18px 14px;
+    border-bottom: 1px solid var(--divider);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .expression-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* Nominal inline calculator display */
+  .nom-display {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 54px;
+    padding: 0 10px;
+    border-radius: 14px;
+    background: var(--bg-control);
+    border: 1px solid transparent;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .nom-display:focus-within {
+    border-color: var(--hole);
+    background: var(--bg-elevated);
+  }
+  .nom-display.invalid {
+    border-color: var(--int);
+  }
+
+  .nom-phi {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text-muted);
+    user-select: none;
+  }
+
+  .nom-input {
+    width: 100%;
+    min-width: 36px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .nom-unit {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-right: 2px;
+  }
+
+  .nom-nudge-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .nudge-mini {
+    width: 26px;
+    height: 22px;
+    border: none;
+    border-radius: 6px;
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .nudge-mini:hover { color: var(--text-primary); }
+  .nudge-mini:active { transform: scale(0.92); }
+
+  /* Hole / Shaft Inline Expression Tokens */
+  .tokens-pair {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .token-btn {
+    height: 54px;
+    min-width: 72px;
+    padding: 0 11px;
+    border-radius: 14px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    transition: transform 0.1s, filter 0.15s;
+  }
+  .token-btn:active { transform: scale(0.96); }
+
+  .token-btn.hole {
+    background: var(--hole-bg);
+    border: 1px solid var(--hole-ring);
+  }
+  .token-btn.shaft {
+    background: var(--shaft-bg);
+    border: 1px solid var(--shaft-ring);
+  }
+
+  .tok-role {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .token-btn.hole .tok-role { color: var(--hole); }
+  .token-btn.shaft .tok-role { color: var(--shaft); }
+
+  .tok-code {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.05;
+  }
+
+  .token-slash {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 300;
+    color: var(--text-muted);
+    user-select: none;
+  }
+
+  .error-inline {
+    display: none;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--int);
+  }
+  .error-inline.visible { display: block; }
+
+  /* Subtle Quick Test Fits Strip */
+  .presets-strip {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .presets-strip::-webkit-scrollbar { display: none; }
+
+  .preset-btn {
+    flex-shrink: 0;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--divider-strong);
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.14s ease;
+  }
+  .preset-btn:hover { color: var(--text-primary); background: var(--bg-control); }
+  .preset-btn.active {
+    background: var(--bg-control);
+    border-color: var(--text-secondary);
+    color: var(--text-primary);
+  }
+  .p-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .p-clr { background: var(--clr); }
+  .p-trn { background: var(--trn); }
+  .p-int { background: var(--int); }
+
+  /* 3. Integrated Fit Status + Seamless Visual Fit Diagram */
+  .visual-section {
+    padding: 14px 18px 12px;
+    border-bottom: 1px solid var(--divider);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .status-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .fit-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .fit-badge.clearance { background: var(--clr-bg); color: var(--clr); border: 1px solid var(--clr-ring); }
+  .fit-badge.transition { background: var(--trn-bg); color: var(--trn); border: 1px solid var(--trn-ring); }
+  .fit-badge.interference { background: var(--int-bg); color: var(--int); border: 1px solid var(--int-ring); }
+  .fit-badge-dot { width: 6.5px; height: 6.5px; border-radius: 50%; background: currentColor; }
+
+  .fit-range {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .fit-range-lbl {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-right: 5px;
+  }
+
+  #fitSvg {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 14px;
+  }
+
+  /* 4. Unified Two-Column Readout Ledger (No floating sub-cards) */
+  .ledger-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 14px 18px 8px;
+    gap: 0;
+  }
+
+  .ledger-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ledger-col:first-child {
+    padding-right: 14px;
+    border-right: 1px solid var(--divider);
+  }
+  .ledger-col:last-child {
+    padding-left: 14px;
+  }
+
+  .lc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .lc-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .lc-hole .lc-title { color: var(--hole); }
+  .lc-shaft .lc-title { color: var(--shaft); }
+
+  .lc-it {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .lc-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .lc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .lc-k {
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .lc-v {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .lc-cam {
+    padding-top: 8px;
+    border-top: 1px dashed var(--divider-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .lc-cam-lbl {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .lc-cam-val {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+  }
+
+  /* 5. Minimal Bottom Action Dock */
+  .bottom-bar {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 10px 18px 16px;
+    background: var(--bg-app);
+    border-top: 1px solid var(--divider);
+    z-index: 15;
+  }
+
+  .copy-btn {
+    width: 100%;
+    height: 48px;
+    border: none;
+    border-radius: 13px;
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.1s, opacity 0.15s;
+  }
+  .copy-btn:active { transform: scale(0.985); opacity: 0.88; }
+
+  /* Toast */
+  .toast {
+    position: absolute;
+    left: 16px; right: 16px;
+    bottom: 76px;
+    background: var(--toast-bg);
+    color: var(--toast-fg);
+    border: 1px solid var(--divider-strong);
+    border-radius: 13px;
+    padding: 10px 13px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+    z-index: 40;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast-head {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--clr);
+    margin-bottom: 2px;
+  }
+  .toast-body {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.35;
+    opacity: 0.9;
+    word-break: break-word;
+  }
+
+  /* =========================================================================
+     Overview Selection Sheet Modal (Dark & Light Adaptive)
+     ========================================================================= */
+  .sheet-backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--sheet-backdrop);
+    backdrop-filter: blur(4px);
+    z-index: 30;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    display: flex;
+    align-items: flex-end;
+  }
+  .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .selection-sheet {
+    width: 100%;
+    max-height: 82%;
+    overflow-y: auto;
+    background: var(--sheet-bg);
+    border-top: 1px solid var(--divider-strong);
+    border-radius: 26px 26px 0 0;
+    padding: 12px 16px 18px;
+    box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.35);
+    transform: translateY(100%);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sheet-backdrop.open .selection-sheet { transform: translateY(0); }
+
+  .sheet-handle {
+    width: 38px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--divider-strong);
+    margin: 0 auto;
+    flex-shrink: 0;
+  }
+
+  .sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sheet-title-wrap { display: flex; align-items: center; gap: 7px; }
+  .sheet-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+  }
+
+  .sheet-live-pill {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--hole-bg);
+    color: var(--hole);
+    border: 1px solid var(--hole-ring);
+  }
+  .selection-sheet.shaft-mode .sheet-live-pill {
+    background: var(--shaft-bg);
+    color: var(--shaft);
+    border-color: var(--shaft-ring);
+  }
+
+  .sheet-search {
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid var(--divider-strong);
+    background: var(--bg-control);
+    padding: 0 12px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    outline: none;
+  }
+  .sheet-search::placeholder { color: var(--text-muted); font-weight: 500; }
+  .sheet-search:focus { border-color: var(--hole); }
+
+  .seg-control {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--bg-control);
+    padding: 3px;
+    border-radius: 12px;
+    gap: 3px;
+  }
+  .seg-btn {
+    height: 32px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: all 0.14s ease;
+  }
+  .seg-btn.active {
+    background: var(--bg-app);
+    color: var(--text-primary);
+    font-weight: 700;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+  }
+  .seg-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  .sheet-sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .sheet-sec-lbl { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+  .sheet-sec-hint { font-size: 10.5px; color: var(--text-muted); }
+
+  .letters-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+  }
+  .letter-chip {
+    height: 44px;
+    border-radius: 11px;
+    border: 1px solid var(--divider);
+    background: var(--bg-control);
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    transition: all 0.12s ease;
+  }
+  .letter-chip:hover { background: var(--bg-control-hover); }
+  .letter-chip.selected {
+    background: var(--hole-strong);
+    border-color: var(--hole);
+    color: #FFFFFF;
+  }
+  .selection-sheet.shaft-mode .letter-chip.selected {
+    background: var(--shaft-strong);
+    border-color: var(--shaft);
+  }
+  .letter-zone-dot { width: 14px; height: 3px; border-radius: 99px; }
+  .letter-chip.selected .letter-zone-dot { background: rgba(255, 255, 255, 0.8) !important; }
+
+  .grades-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .grade-chip {
+    height: 46px;
+    border-radius: 11px;
+    border: 1px solid var(--divider);
+    background: var(--bg-control);
+    color: var(--text-primary);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    transition: all 0.12s ease;
+  }
+  .grade-chip:hover { background: var(--bg-control-hover); }
+  .grade-num { font-family: var(--font-mono); font-size: 13px; font-weight: 700; line-height: 1.1; }
+  .grade-um { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); }
+  .grade-chip.selected {
+    background: var(--hole-strong);
+    border-color: var(--hole);
+    color: #FFFFFF;
+  }
+  .selection-sheet.shaft-mode .grade-chip.selected {
+    background: var(--shaft-strong);
+    border-color: var(--shaft);
+  }
+  .grade-chip.selected .grade-um { color: rgba(255, 255, 255, 0.85); }
+
+  .sheet-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 4px;
+  }
+  .sheet-fit-preview { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+  .sheet-fit-preview strong { display: block; font-size: 12.5px; margin-top: 1px; }
+
+  .sheet-done-btn {
+    height: 42px;
+    padding: 0 24px;
+    border: none;
+    border-radius: 12px;
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="preview-shell">
+  <div class="preview-bar">
+    <span><strong>05 / UNIFIED CALCULATOR</strong> &bull; Dark + Light Toggle</span>
+    <span class="preview-tag">390&times;844</span>
+  </div>
+
+  <div class="phone-frame" role="application" aria-label="ISO 286 Fit Companion - Unified Calculator">
+    <!-- Minimal Header -->
+    <header class="top-bar">
+      <div class="title-group">
+        <span class="app-title">ISO 286</span>
+        <span class="step-tag" id="stepTag">&bull; 18–30 mm</span>
+      </div>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch between Dark and Light mode">
+        <span id="themeIcon">&#9788;</span>
+        <span id="themeLabel">Light</span>
+      </button>
+    </header>
+
+    <main class="calc-body">
+      <!-- Unified Calculator Expression Bar -->
+      <section class="expression-section" aria-label="Fit Expression">
+        <div class="expression-row">
+          <div class="nom-display" id="nomDisplay">
+            <span class="nom-phi">&Oslash;</span>
+            <input
+              id="nomInput"
+              class="nom-input"
+              type="number"
+              inputmode="decimal"
+              step="any"
+              min="0.1"
+              max="500"
+              value="25"
+              aria-label="Nominal diameter in mm"
+            >
+            <span class="nom-unit">mm</span>
+            <div class="nom-nudge-col">
+              <button class="nudge-mini" id="btnPlus" type="button" aria-label="Increase diameter">+</button>
+              <button class="nudge-mini" id="btnMinus" type="button" aria-label="Decrease diameter">&minus;</button>
+            </div>
+          </div>
+
+          <div class="tokens-pair">
+            <button class="token-btn hole" id="openHoleSheet" type="button" aria-label="Select Hole class">
+              <span class="tok-role">Hole</span>
+              <span class="tok-code" id="holeCodeLbl">H7</span>
+            </button>
+            <span class="token-slash">/</span>
+            <button class="token-btn shaft" id="openShaftSheet" type="button" aria-label="Select Shaft class">
+              <span class="tok-role">Shaft</span>
+              <span class="tok-code" id="shaftCodeLbl">g6</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="error-inline" id="errorInline">Enter a nominal diameter &gt; 0 and &le; 500 mm.</div>
+
+        <!-- Compact Quick Sample Fits -->
+        <div class="presets-strip" aria-label="Quick Sample Fits">
+          <button class="preset-btn active" data-d="25" data-h="H7" data-s="g6"><span class="p-dot p-clr"></span>25 H7/g6</button>
+          <button class="preset-btn" data-d="25" data-h="H7" data-s="p6"><span class="p-dot p-int"></span>25 H7/p6</button>
+          <button class="preset-btn" data-d="40" data-h="H7" data-s="k6"><span class="p-dot p-trn"></span>40 H7/k6</button>
+          <button class="preset-btn" data-d="12" data-h="H8" data-s="f7"><span class="p-dot p-clr"></span>12 H8/f7</button>
+          <button class="preset-btn" data-d="50" data-h="H7" data-s="h6"><span class="p-dot p-clr"></span>50 H7/h6</button>
+        </div>
+      </section>
+
+      <!-- Seamless Fit Status & Physical Hole/Shaft Diagram -->
+      <section class="visual-section" aria-label="Visual Fit Diagram">
+        <div class="status-line" aria-live="polite">
+          <div class="fit-badge clearance" id="fitBadge">
+            <span class="fit-badge-dot"></span>
+            <span id="fitBadgeText">Clearance Fit</span>
+          </div>
+          <div class="fit-range" id="fitRange">
+            <span class="fit-range-lbl">Play</span>+7 to +41 &micro;m
+          </div>
+        </div>
+        <svg id="fitSvg" viewBox="0 0 354 224" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Proportional ISO 286 Hole and Shaft visual fit diagram"></svg>
+      </section>
+
+      <!-- Unified Two-Column Readout Ledger -->
+      <section class="ledger-grid" aria-label="Dimensional Readouts">
+        <div class="ledger-col lc-hole">
+          <div class="lc-head">
+            <span class="lc-title">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="1.5" y="1.5" width="13" height="13" rx="3" stroke="currentColor" stroke-width="1.6" fill="currentColor" fill-opacity="0.14"/>
+                <circle cx="8" cy="8" r="3.2" fill="var(--bg-app)" stroke="currentColor" stroke-width="1.6"/>
+              </svg>
+              <span id="lcHoleTitle">Hole H7</span>
+            </span>
+            <span class="lc-it" id="lcHoleIT">IT 21 &micro;m</span>
+          </div>
+          <div class="lc-rows">
+            <div class="lc-row"><span class="lc-k">ES / EI</span><span class="lc-v" id="lcHoleDevs">+21 / 0</span></div>
+            <div class="lc-row"><span class="lc-k">Max</span><span class="lc-v" id="lcHoleMax">25.021</span></div>
+            <div class="lc-row"><span class="lc-k">Min</span><span class="lc-v" id="lcHoleMin">25.000</span></div>
+          </div>
+          <div class="lc-cam">
+            <span class="lc-cam-lbl">CAM Mean Target</span>
+            <span class="lc-cam-val" id="lcHoleMean">25.0105 mm</span>
+          </div>
+        </div>
+
+        <div class="ledger-col lc-shaft">
+          <div class="lc-head">
+            <span class="lc-title">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="5.5" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.7"/>
+                <circle cx="8" cy="8" r="1.5" fill="currentColor"/>
+              </svg>
+              <span id="lcShaftTitle">Shaft g6</span>
+            </span>
+            <span class="lc-it" id="lcShaftIT">IT 13 &micro;m</span>
+          </div>
+          <div class="lc-rows">
+            <div class="lc-row"><span class="lc-k">es / ei</span><span class="lc-v" id="lcShaftDevs">-7 / -20</span></div>
+            <div class="lc-row"><span class="lc-k">Max</span><span class="lc-v" id="lcShaftMax">24.993</span></div>
+            <div class="lc-row"><span class="lc-k">Min</span><span class="lc-v" id="lcShaftMin">24.980</span></div>
+          </div>
+          <div class="lc-cam">
+            <span class="lc-cam-lbl">CAM Mean Target</span>
+            <span class="lc-cam-val" id="lcShaftMean">24.9865 mm</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Copy Toast -->
+    <div class="toast" id="copyToast" role="status" aria-live="polite">
+      <div class="toast-head">&#10003; Copied to Clipboard</div>
+      <div class="toast-body" id="toastBody"></div>
+    </div>
+
+    <!-- Minimal Bottom Copy Action -->
+    <footer class="bottom-bar">
+      <button class="copy-btn" id="copyBtn" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        Copy Fit Summary
+      </button>
+    </footer>
+
+    <!-- Overview Selection Sheet Modal -->
+    <div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true">
+      <div class="selection-sheet" id="selectionSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="sheet-handle"></div>
+
+        <div class="sheet-header">
+          <div class="sheet-title-wrap">
+            <span id="sheetIcon"></span>
+            <div class="sheet-title" id="sheetTitle">Hole Tolerance</div>
+          </div>
+          <div class="sheet-live-pill" id="sheetLivePill">H7 &bull; +21 / 0 &micro;m</div>
+        </div>
+
+        <input
+          type="text"
+          id="sheetSearch"
+          class="sheet-search"
+          placeholder="Quick type class (e.g. H7, g6, p6, js7)..."
+          autocomplete="off"
+          aria-label="Quick type tolerance class"
+        >
+
+        <div class="seg-control" id="segControl" role="tablist" aria-label="Filter by fit type">
+          <button class="seg-btn active" data-seg="all" type="button">All</button>
+          <button class="seg-btn" data-seg="clearance" type="button"><span class="seg-dot" style="background:var(--clr)"></span>Clear.</button>
+          <button class="seg-btn" data-seg="transition" type="button"><span class="seg-dot" style="background:var(--trn)"></span>Trans.</button>
+          <button class="seg-btn" data-seg="interference" type="button"><span class="seg-dot" style="background:var(--int)"></span>Interf.</button>
+        </div>
+
+        <div>
+          <div class="sheet-sec-head">
+            <span class="sheet-sec-lbl">Deviation Letter</span>
+            <span class="sheet-sec-hint">Color bar = typical fit zone</span>
+          </div>
+          <div class="letters-grid" id="lettersGrid"></div>
+        </div>
+
+        <div>
+          <div class="sheet-sec-head">
+            <span class="sheet-sec-lbl">IT Grade</span>
+            <span class="sheet-sec-hint" id="gradeStepHint">Widths for &Oslash;25 mm</span>
+          </div>
+          <div class="grades-grid" id="gradesGrid"></div>
+        </div>
+
+        <div class="sheet-footer">
+          <div class="sheet-fit-preview" id="sheetFitPreview">
+            Resulting fit
+            <strong>Clearance (+7 to +41 &micro;m)</strong>
+          </div>
+          <button class="sheet-done-btn" id="sheetDoneBtn" type="button">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  const MAIN_STEPS = [3, 6, 10, 18, 30, 50, 80, 120, 180, 250, 315, 400, 500];
+  const STEP_LABELS = [
+    "0–3 mm", "3–6 mm", "6–10 mm", "10–18 mm", "18–30 mm", "30–50 mm",
+    "50–80 mm", "80–120 mm", "120–180 mm", "180–250 mm", "250–315 mm",
+    "315–400 mm", "400–500 mm"
+  ];
+  const IT_TABLE = {
+    4:  [3, 4, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20],
+    5:  [4, 5, 6, 8, 9, 11, 13, 15, 18, 20, 23, 25, 27],
+    6:  [6, 8, 9, 11, 13, 16, 19, 22, 25, 29, 32, 36, 40],
+    7:  [10, 12, 15, 18, 21, 25, 30, 35, 40, 46, 52, 57, 63],
+    8:  [14, 18, 22, 27, 33, 39, 46, 54, 63, 72, 81, 89, 97],
+    9:  [25, 30, 36, 43, 52, 62, 74, 87, 100, 115, 130, 140, 155],
+    10: [40, 48, 58, 70, 84, 100, 120, 140, 160, 185, 210, 230, 250],
+    11: [60, 75, 90, 110, 130, 160, 190, 220, 250, 290, 320, 360, 400],
+    12: [100, 120, 150, 180, 210, 250, 300, 350, 400, 460, 520, 570, 630]
+  };
+  const SHAFT_MAIN = {
+    d: [-20, -30, -40, -50, -65, -80, -100, -120, -145, -170, -190, -210, -230],
+    e: [-14, -20, -25, -32, -40, -50, -60, -72, -85, -100, -110, -125, -135],
+    f: [-6, -10, -13, -16, -20, -25, -30, -36, -43, -50, -56, -62, -68],
+    g: [-2, -4, -5, -6, -7, -9, -10, -12, -14, -15, -17, -18, -20],
+    h: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    k: [0, 1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 5],
+    m: [2, 4, 6, 7, 8, 9, 11, 13, 15, 17, 20, 21, 23],
+    n: [4, 8, 10, 12, 15, 17, 20, 23, 27, 31, 34, 37, 40],
+    p: [6, 12, 15, 18, 22, 26, 32, 37, 43, 50, 56, 62, 68]
+  };
+  const SUB_STEPS = [3, 6, 10, 18, 30, 50, 65, 80, 100, 120, 140, 160, 180, 200, 225, 250, 280, 315, 355, 400, 450, 500];
+  const SHAFT_SUB = {
+    r: [10, 15, 19, 23, 28, 34, 41, 43, 51, 54, 63, 65, 68, 77, 80, 84, 94, 98, 108, 114, 126, 132],
+    s: [14, 19, 23, 28, 35, 43, 53, 59, 71, 79, 92, 100, 108, 122, 130, 140, 158, 170, 190, 208, 232, 252]
+  };
+
+  const GROUPS = {
+    hole: {
+      all: ["D", "E", "F", "G", "H", "JS", "K", "M", "N", "P", "R", "S"],
+      clearance: ["D", "E", "F", "G", "H"],
+      transition: ["JS", "K", "M", "N"],
+      interference: ["P", "R", "S"]
+    },
+    shaft: {
+      all: ["d", "e", "f", "g", "h", "js", "k", "m", "n", "p", "r", "s"],
+      clearance: ["d", "e", "f", "g", "h"],
+      transition: ["js", "k", "m", "n"],
+      interference: ["p", "r", "s"]
+    }
+  };
+  const IT_GRADES = [4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+  function getZoneBarColor(letter) {
+    const l = letter.toLowerCase();
+    if (["d", "e", "f", "g", "h"].includes(l)) return "var(--clr)";
+    if (["js", "k", "m", "n"].includes(l)) return "var(--trn)";
+    return "var(--int)";
+  }
+
+  function getStepIndex(d, steps) {
+    for (let i = 0; i < steps.length; i++) if (d <= steps[i]) return i;
+    return steps.length - 1;
+  }
+  function getDelta(grade, stepIdx) {
+    if (!IT_TABLE[grade] || !IT_TABLE[grade - 1]) return 0;
+    return IT_TABLE[grade][stepIdx] - IT_TABLE[grade - 1][stepIdx];
+  }
+
+  function calcZone(d, letter, grade, isHole) {
+    const stepIdx = getStepIndex(d, MAIN_STEPS);
+    const subIdx = getStepIndex(d, SUB_STEPS);
+    const it = IT_TABLE[grade][stepIdx];
+    const l = letter.toLowerCase();
+    let upper = 0, lower = 0;
+
+    if (l === "js") {
+      upper = it / 2;
+      lower = -it / 2;
+    } else if (!isHole) {
+      if (["d", "e", "f", "g", "h"].includes(l)) {
+        upper = SHAFT_MAIN[l][stepIdx];
+        lower = upper - it;
+      } else if (l === "k") {
+        lower = (grade >= 4 && grade <= 7) ? SHAFT_MAIN.k[stepIdx] : 0;
+        upper = lower + it;
+      } else if (["m", "n", "p"].includes(l)) {
+        lower = SHAFT_MAIN[l][stepIdx];
+        upper = lower + it;
+      } else {
+        lower = SHAFT_SUB[l][subIdx];
+        upper = lower + it;
+      }
+    } else {
+      if (["d", "e", "f", "g", "h"].includes(l)) {
+        lower = -SHAFT_MAIN[l][stepIdx];
+        upper = lower + it;
+      } else if (l === "k") {
+        upper = grade <= 8 ? (d <= 3 ? 0 : -SHAFT_MAIN.k[stepIdx] + getDelta(grade, stepIdx)) : 0;
+        lower = upper - it;
+      } else if (l === "m") {
+        upper = grade <= 8 ? (-SHAFT_MAIN.m[stepIdx] + getDelta(grade, stepIdx)) : -SHAFT_MAIN.m[stepIdx];
+        lower = upper - it;
+      } else if (l === "n") {
+        upper = grade <= 8 ? (d <= 3 ? -SHAFT_MAIN.n[stepIdx] : -SHAFT_MAIN.n[stepIdx] + getDelta(grade, stepIdx)) : (d <= 3 ? -SHAFT_MAIN.n[stepIdx] : 0);
+        lower = upper - it;
+      } else {
+        const baseEi = l === "p" ? SHAFT_MAIN.p[stepIdx] : SHAFT_SUB[l][subIdx];
+        upper = (grade <= 7 && d > 3) ? (-baseEi + getDelta(grade, stepIdx)) : -baseEi;
+        lower = upper - it;
+      }
+    }
+
+    return {
+      code: letter + grade,
+      upper, lower, it,
+      maxLimit: d + upper / 1000,
+      minLimit: d + lower / 1000,
+      meanTarget: d + (upper + lower) / 2000
+    };
+  }
+
+  function solveFit(d, hl, hg, sl, sg) {
+    const hole = calcZone(d, hl, hg, true);
+    const shaft = calcZone(d, sl, sg, false);
+    const minClrOrMaxInt = hole.lower - shaft.upper;
+    const maxClrOrMinInt = hole.upper - shaft.lower;
+    let fitType = "transition";
+    if (hole.lower >= shaft.upper) fitType = "clearance";
+    else if (hole.upper <= shaft.lower) fitType = "interference";
+    return {
+      d,
+      stepLabel: STEP_LABELS[getStepIndex(d, MAIN_STEPS)],
+      hole, shaft, fitType, minClrOrMaxInt, maxClrOrMinInt
+    };
+  }
+
+  function fmtUm(v, sign = true) {
+    const r = Math.round(v * 10) / 10;
+    const s = Number.isInteger(r) ? String(r) : r.toFixed(1);
+    return (r > 0 && sign) ? "+" + s : s;
+  }
+  function fmtSignedMm(um) {
+    if (Math.abs(um) < 1e-9) return "0.000";
+    return (um > 0 ? "+" : "-") + (Math.abs(um) / 1000).toFixed(3);
+  }
+  function fmtClean(d) {
+    return Number.isInteger(d) ? String(d) : String(Number(d.toFixed(3)));
+  }
+
+  function buildCopyString(res) {
+    const dStr = fmtClean(res.d);
+    const hStr = `${res.hole.minLimit.toFixed(3)}–${res.hole.maxLimit.toFixed(3)}`;
+    const sStr = `${res.shaft.minLimit.toFixed(3)}–${res.shaft.maxLimit.toFixed(3)}`;
+    let tail = "";
+    if (res.fitType === "clearance") {
+      tail = `Clearance: ${fmtSignedMm(res.minClrOrMaxInt)} to ${fmtSignedMm(res.maxClrOrMinInt)} mm`;
+    } else if (res.fitType === "interference") {
+      tail = `Interference: ${(Math.abs(res.maxClrOrMinInt) / 1000).toFixed(3)} to ${(Math.abs(res.minClrOrMaxInt) / 1000).toFixed(3)} mm`;
+    } else {
+      tail = `Transition: -${(Math.abs(res.minClrOrMaxInt) / 1000).toFixed(3)} to +${(res.maxClrOrMinInt / 1000).toFixed(3)} mm`;
+    }
+    return `Ø${dStr} ${res.hole.code}/${res.shaft.code} | Hole: ${hStr} | Shaft: ${sStr} | ${tail}`;
+  }
+
+  /* =========================================================================
+     Theme-Aware Physical Hole (Bore) vs Shaft (Pin) SVG Diagram
+     ========================================================================= */
+  function getDiagramPalette(isDark) {
+    if (isDark) {
+      return {
+        bg: "#12161F",
+        headerBg: "#161B26",
+        border: "rgba(255,255,255,0.08)",
+        grid: "rgba(255,255,255,0.05)",
+        axisTxt: "#667085",
+        zeroLine: "#94A3B8",
+        zeroPillBg: "#F4F6FA",
+        zeroPillFg: "#0C0E13",
+        labelPlate: "rgba(18,22,31,0.92)",
+        holeAccent: "#60A5FA",
+        holePillBg: "rgba(59,130,246,0.16)",
+        holePillRing: "rgba(96,165,250,0.4)",
+        holeBandBg: "rgba(59,130,246,0.24)",
+        holeText: "#EFF6FF",
+        holeWallBg: "rgba(59,130,246,0.08)",
+        holeWallHatch: "rgba(96,165,250,0.28)",
+        holeWallEdge: "rgba(96,165,250,0.25)",
+        shaftAccent: "#FB923C",
+        shaftPillBg: "rgba(249,115,22,0.16)",
+        shaftPillRing: "rgba(251,146,60,0.4)",
+        shaftBandBg: "rgba(249,115,22,0.24)",
+        shaftText: "#FFF7ED",
+        shaftCoreA: "rgba(251,146,60,0.10)",
+        shaftCoreB: "rgba(251,146,60,0.22)",
+        shaftCoreEdge: "rgba(251,146,60,0.26)",
+        centerLine: "rgba(255,255,255,0.18)",
+        clr: "#10B981",
+        clrShade: "rgba(16,185,129,0.20)",
+        trn: "#F59E0B",
+        trnShade: "rgba(245,158,11,0.22)",
+        int: "#F43F5E",
+        intShade: "rgba(244,63,94,0.22)"
+      };
+    }
+    return {
+      bg: "#F8FAFC",
+      headerBg: "#F1F5F9",
+      border: "#E5E9F0",
+      grid: "#EBF0F6",
+      axisTxt: "#94A3B8",
+      zeroLine: "#475569",
+      zeroPillBg: "#0F172A",
+      zeroPillFg: "#FFFFFF",
+      labelPlate: "rgba(248,250,252,0.92)",
+      holeAccent: "#2563EB",
+      holePillBg: "#EFF6FF",
+      holePillRing: "#BFDBFE",
+      holeBandBg: "#DBEAFE",
+      holeText: "#1E3A8A",
+      holeWallBg: "#EFF6FF",
+      holeWallHatch: "rgba(59,130,246,0.32)",
+      holeWallEdge: "#BFDBFE",
+      shaftAccent: "#EA580C",
+      shaftPillBg: "#FFF7ED",
+      shaftPillRing: "#FED7AA",
+      shaftBandBg: "#FFEDD5",
+      shaftText: "#7C2D12",
+      shaftCoreA: "rgba(254,215,170,0.45)",
+      shaftCoreB: "rgba(255,237,213,0.9)",
+      shaftCoreEdge: "#FED7AA",
+      centerLine: "#CBD5E1",
+      clr: "#059669",
+      clrShade: "#D1FAE5",
+      trn: "#D97706",
+      trnShade: "#FEF3C7",
+      int: "#E11D48",
+      intShade: "#FFE4E6"
+    };
+  }
+
+  function renderFitDiagram(res) {
+    const svg = document.getElementById("fitSvg");
+    const isDark = document.documentElement.getAttribute("data-theme") !== "light";
+    const c = getDiagramPalette(isDark);
+
+    const W = 354, H = 224;
+    const headerH = 34;
+    const topPad = headerH + 22;
+    const botPad = 24;
+    const plotH = H - topPad - botPad;
+    const axisX = 44;
+    const rightEdge = W - 12;
+
+    const { hole, shaft, fitType } = res;
+    const rawMax = Math.max(0, hole.upper, shaft.upper);
+    const rawMin = Math.min(0, hole.lower, shaft.lower);
+    const span = Math.max(rawMax - rawMin, 18);
+    const pad = Math.max(span * 0.22, 6);
+    const yMax = rawMax + pad;
+    const yMin = rawMin - pad;
+    const toY = (v) => topPad + ((yMax - v) / (yMax - yMin)) * plotH;
+    const zeroY = toY(0);
+
+    const holeX = 64, bandW = 98;
+    const shaftX = 196;
+    const hTop = toY(hole.upper), hBot = toY(hole.lower), hH = Math.max(hBot - hTop, 5);
+    const sTop = toY(shaft.upper), sBot = toY(shaft.lower), sH = Math.max(sBot - sTop, 5);
+
+    const roughStep = span / 4;
+    const niceSteps = [5, 10, 15, 20, 25, 50, 100, 200, 500];
+    const tickStep = niceSteps.find(s => s >= roughStep) || 500;
+    const ticks = [];
+    for (let v = tickStep; v <= yMax - 2; v += tickStep) ticks.push(v);
+    for (let v = -tickStep; v >= yMin + 2; v -= tickStep) ticks.push(v);
+
+    const hCx = holeX + bandW / 2;
+    const sCx = shaftX + bandW / 2;
+
+    let out = `
+      <defs>
+        <pattern id="housingWall" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="${c.holeWallHatch}" stroke-width="1.2"/>
+        </pattern>
+        <linearGradient id="shaftBodyGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="${c.shaftCoreA}"/>
+          <stop offset="50%" stop-color="${c.shaftCoreB}"/>
+          <stop offset="100%" stop-color="${c.shaftCoreA}"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="${W}" height="${H}" rx="14" fill="${c.bg}"/>
+      <rect x="0" y="0" width="${W}" height="${headerH}" fill="${c.headerBg}"/>
+      <line x1="0" y1="${headerH}" x2="${W}" y2="${headerH}" stroke="${c.border}" stroke-width="1"/>
+    `;
+
+    // Column Headers (HOLE vs SHAFT)
+    out += `<rect x="${holeX + 4}" y="7" width="${bandW - 8}" height="20" rx="10" fill="${c.holePillBg}" stroke="${c.holePillRing}" stroke-width="1"/>`;
+    out += `<circle cx="${holeX + 18}" cy="17" r="4.3" fill="${c.bg}" stroke="${c.holeAccent}" stroke-width="1.6"/>`;
+    out += `<text x="${hCx + 6}" y="20.5" fill="${c.holeAccent}" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">HOLE ${hole.code}</text>`;
+
+    out += `<rect x="${shaftX + 4}" y="7" width="${bandW - 8}" height="20" rx="10" fill="${c.shaftPillBg}" stroke="${c.shaftPillRing}" stroke-width="1"/>`;
+    out += `<circle cx="${shaftX + 18}" cy="17" r="4.3" fill="${c.shaftAccent}" fill-opacity="0.28" stroke="${c.shaftAccent}" stroke-width="1.6"/>`;
+    out += `<circle cx="${shaftX + 18}" cy="17" r="1.4" fill="${c.shaftAccent}"/>`;
+    out += `<text x="${sCx + 6}" y="20.5" fill="${c.shaftAccent}" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700" text-anchor="middle">SHAFT ${shaft.code}</text>`;
+
+    // Horizontal scale gridlines
+    ticks.forEach(t => {
+      const y = toY(t);
+      out += `<line x1="${axisX}" y1="${y.toFixed(1)}" x2="${rightEdge}" y2="${y.toFixed(1)}" stroke="${c.grid}" stroke-width="1"/>`;
+      out += `<text x="${axisX - 6}" y="${(y + 3).toFixed(1)}" fill="${c.axisTxt}" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="end">${t > 0 ? "+" + t : t}</text>`;
+    });
+
+    // Physical Cue 1: Hole outer housing wall extending UPWARD from ES
+    const housingH = Math.max(0, hTop - (headerH + 1));
+    if (housingH > 2) {
+      out += `<rect x="${holeX}" y="${headerH + 1}" width="${bandW}" height="${housingH.toFixed(1)}" fill="${c.holeWallBg}"/>`;
+      out += `<rect x="${holeX}" y="${headerH + 1}" width="${bandW}" height="${housingH.toFixed(1)}" fill="url(#housingWall)"/>`;
+      out += `<line x1="${holeX}" y1="${headerH + 1}" x2="${holeX}" y2="${hTop.toFixed(1)}" stroke="${c.holeWallEdge}" stroke-width="1"/>`;
+      out += `<line x1="${holeX + bandW}" y1="${headerH + 1}" x2="${holeX + bandW}" y2="${hTop.toFixed(1)}" stroke="${c.holeWallEdge}" stroke-width="1"/>`;
+    }
+
+    // Physical Cue 2: Shaft solid core extending DOWNWARD from ei to centerline
+    const shaftCoreH = Math.max(0, (H - 13) - sBot);
+    if (shaftCoreH > 2) {
+      out += `<rect x="${shaftX}" y="${sBot.toFixed(1)}" width="${bandW}" height="${shaftCoreH.toFixed(1)}" fill="url(#shaftBodyGrad)"/>`;
+      out += `<line x1="${shaftX}" y1="${sBot.toFixed(1)}" x2="${shaftX}" y2="${H - 13}" stroke="${c.shaftCoreEdge}" stroke-width="1"/>`;
+      out += `<line x1="${shaftX + bandW}" y1="${sBot.toFixed(1)}" x2="${shaftX + bandW}" y2="${H - 13}" stroke="${c.shaftCoreEdge}" stroke-width="1"/>`;
+    }
+    out += `<line x1="${shaftX - 8}" y1="${H - 11}" x2="${shaftX + bandW + 8}" y2="${H - 11}" stroke="${c.centerLine}" stroke-width="1" stroke-dasharray="10 3 2 3"/>`;
+    out += `<text x="${hCx}" y="${H - 3}" fill="${c.axisTxt}" font-family="-apple-system, sans-serif" font-size="8" font-weight="600" text-anchor="middle">BORE OPENING (INTERNAL)</text>`;
+    out += `<text x="${sCx}" y="${H - 3}" fill="${c.axisTxt}" font-family="-apple-system, sans-serif" font-size="8" font-weight="600" text-anchor="middle">SHAFT CORE (EXTERNAL)</text>`;
+
+    // Gap / Overlap / Interference Indicator
+    const gapX = holeX + bandW;
+    const gapW = shaftX - gapX;
+    const midGapX = gapX + gapW / 2;
+
+    if (fitType === "clearance") {
+      const y1 = toY(hole.lower), y2 = toY(shaft.upper);
+      if (y2 - y1 > 1.5) {
+        out += `<rect x="${gapX}" y="${y1.toFixed(1)}" width="${gapW}" height="${(y2 - y1).toFixed(1)}" fill="${c.clrShade}"/>`;
+        out += `<line x1="${gapX}" y1="${y1.toFixed(1)}" x2="${shaftX}" y2="${y1.toFixed(1)}" stroke="${c.clr}" stroke-width="1" stroke-dasharray="2 2"/>`;
+        out += `<line x1="${gapX}" y1="${y2.toFixed(1)}" x2="${shaftX}" y2="${y2.toFixed(1)}" stroke="${c.clr}" stroke-width="1" stroke-dasharray="2 2"/>`;
+        out += `<line x1="${midGapX}" y1="${(y1 + 2).toFixed(1)}" x2="${midGapX}" y2="${(y2 - 2).toFixed(1)}" stroke="${c.clr}" stroke-width="1.5"/>`;
+      }
+      const badgeY = (y1 + y2) / 2;
+      out += `<rect x="${(midGapX - 20).toFixed(1)}" y="${(badgeY - 8).toFixed(1)}" width="40" height="16" rx="8" fill="${c.clr}"/>`;
+      out += `<text x="${midGapX}" y="${(badgeY + 3.2).toFixed(1)}" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700" text-anchor="middle">${fmtUm(res.minClrOrMaxInt)}</text>`;
+    } else if (fitType === "interference") {
+      const y1 = toY(shaft.lower), y2 = toY(hole.upper);
+      if (y2 - y1 > 1) {
+        out += `<rect x="${gapX}" y="${y1.toFixed(1)}" width="${gapW}" height="${(y2 - y1).toFixed(1)}" fill="${c.intShade}"/>`;
+      }
+      out += `<line x1="${gapX}" y1="${toY(hole.upper).toFixed(1)}" x2="${shaftX}" y2="${toY(hole.upper).toFixed(1)}" stroke="${c.int}" stroke-width="1" stroke-dasharray="2 2"/>`;
+      out += `<line x1="${gapX}" y1="${toY(shaft.lower).toFixed(1)}" x2="${shaftX}" y2="${toY(shaft.lower).toFixed(1)}" stroke="${c.int}" stroke-width="1" stroke-dasharray="2 2"/>`;
+      const badgeY = (toY(shaft.upper) + toY(hole.lower)) / 2;
+      out += `<rect x="${(midGapX - 22).toFixed(1)}" y="${(badgeY - 8).toFixed(1)}" width="44" height="16" rx="8" fill="${c.int}"/>`;
+      out += `<text x="${midGapX}" y="${(badgeY + 3.2).toFixed(1)}" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700" text-anchor="middle">PRESS</text>`;
+    } else {
+      const ov1 = toY(Math.min(hole.upper, shaft.upper));
+      const ov2 = toY(Math.max(hole.lower, shaft.lower));
+      if (ov2 - ov1 > 1.5) {
+        out += `<rect x="${gapX}" y="${ov1.toFixed(1)}" width="${gapW}" height="${(ov2 - ov1).toFixed(1)}" fill="${c.trnShade}" stroke="${c.trn}" stroke-width="1" stroke-dasharray="2 2"/>`;
+        const badgeY = (ov1 + ov2) / 2;
+        out += `<rect x="${(midGapX - 21).toFixed(1)}" y="${(badgeY - 8).toFixed(1)}" width="42" height="16" rx="8" fill="${c.trn}"/>`;
+        out += `<text x="${midGapX}" y="${(badgeY + 3.2).toFixed(1)}" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="8" font-weight="700" text-anchor="middle">MIXED</text>`;
+      }
+    }
+
+    // Zero Datum Line
+    out += `<line x1="${axisX}" y1="${zeroY.toFixed(1)}" x2="${rightEdge}" y2="${zeroY.toFixed(1)}" stroke="${c.zeroLine}" stroke-width="1.2" stroke-dasharray="5 3"/>`;
+    out += `<rect x="4" y="${(zeroY - 9).toFixed(1)}" width="36" height="18" rx="6" fill="${c.zeroPillBg}"/>`;
+    out += `<text x="22" y="${(zeroY + 3.5).toFixed(1)}" fill="${c.zeroPillFg}" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" text-anchor="middle">0 &micro;m</text>`;
+
+    // Hole Band
+    out += `<rect x="${holeX}" y="${hTop.toFixed(1)}" width="${bandW}" height="${hH.toFixed(1)}" rx="6" fill="${c.holeBandBg}" stroke="${c.holeAccent}" stroke-width="2"/>`;
+    if (hH >= 20) {
+      out += `<text x="${hCx}" y="${(hTop + hH / 2 + 4.5).toFixed(1)}" fill="${c.holeText}" font-family="ui-monospace, monospace" font-size="13" font-weight="700" text-anchor="middle">${hole.code}</text>`;
+    }
+    out += `<rect x="${(hCx - 27).toFixed(1)}" y="${Math.max(headerH + 3, hTop - 16).toFixed(1)}" width="54" height="13" rx="4" fill="${c.labelPlate}"/>`;
+    out += `<text x="${hCx}" y="${Math.max(headerH + 12.5, hTop - 6.5).toFixed(1)}" fill="${c.holeAccent}" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" text-anchor="middle">ES ${fmtUm(hole.upper)}</text>`;
+    out += `<rect x="${(hCx - 27).toFixed(1)}" y="${Math.min(H - 26, hBot + 3).toFixed(1)}" width="54" height="13" rx="4" fill="${c.labelPlate}"/>`;
+    out += `<text x="${hCx}" y="${Math.min(H - 16.5, hBot + 12.5).toFixed(1)}" fill="${c.holeAccent}" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" text-anchor="middle">EI ${fmtUm(hole.lower)}</text>`;
+
+    // Shaft Band
+    out += `<rect x="${shaftX}" y="${sTop.toFixed(1)}" width="${bandW}" height="${sH.toFixed(1)}" rx="6" fill="${c.shaftBandBg}" stroke="${c.shaftAccent}" stroke-width="2"/>`;
+    if (sH >= 20) {
+      out += `<text x="${sCx}" y="${(sTop + sH / 2 + 4.5).toFixed(1)}" fill="${c.shaftText}" font-family="ui-monospace, monospace" font-size="13" font-weight="700" text-anchor="middle">${shaft.code}</text>`;
+    }
+    out += `<rect x="${(sCx - 27).toFixed(1)}" y="${Math.max(headerH + 3, sTop - 16).toFixed(1)}" width="54" height="13" rx="4" fill="${c.labelPlate}"/>`;
+    out += `<text x="${sCx}" y="${Math.max(headerH + 12.5, sTop - 6.5).toFixed(1)}" fill="${c.shaftAccent}" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" text-anchor="middle">es ${fmtUm(shaft.upper)}</text>`;
+    out += `<rect x="${(sCx - 27).toFixed(1)}" y="${Math.min(H - 26, sBot + 3).toFixed(1)}" width="54" height="13" rx="4" fill="${c.labelPlate}"/>`;
+    out += `<text x="${sCx}" y="${Math.min(H - 16.5, sBot + 12.5).toFixed(1)}" fill="${c.shaftAccent}" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" text-anchor="middle">ei ${fmtUm(shaft.lower)}</text>`;
+
+    svg.innerHTML = out;
+  }
+
+  /* =========================================================================
+     State, Theme Switching & Event Bindings
+     ========================================================================= */
+  const state = {
+    d: 25,
+    holeLetter: "H",
+    holeGrade: 7,
+    shaftLetter: "g",
+    shaftGrade: 6,
+    sheetMode: "hole",
+    activeSeg: "all",
+    searchQuery: "",
+    copyText: "",
+    theme: "dark"
+  };
+
+  const els = {
+    nomInput: document.getElementById("nomInput"),
+    nomDisplay: document.getElementById("nomDisplay"),
+    errorInline: document.getElementById("errorInline"),
+    stepTag: document.getElementById("stepTag"),
+    themeToggle: document.getElementById("themeToggle"),
+    themeIcon: document.getElementById("themeIcon"),
+    themeLabel: document.getElementById("themeLabel"),
+    holeCodeLbl: document.getElementById("holeCodeLbl"),
+    shaftCodeLbl: document.getElementById("shaftCodeLbl"),
+    fitBadge: document.getElementById("fitBadge"),
+    fitBadgeText: document.getElementById("fitBadgeText"),
+    fitRange: document.getElementById("fitRange"),
+    lcHoleTitle: document.getElementById("lcHoleTitle"),
+    lcHoleIT: document.getElementById("lcHoleIT"),
+    lcHoleDevs: document.getElementById("lcHoleDevs"),
+    lcHoleMax: document.getElementById("lcHoleMax"),
+    lcHoleMin: document.getElementById("lcHoleMin"),
+    lcHoleMean: document.getElementById("lcHoleMean"),
+    lcShaftTitle: document.getElementById("lcShaftTitle"),
+    lcShaftIT: document.getElementById("lcShaftIT"),
+    lcShaftDevs: document.getElementById("lcShaftDevs"),
+    lcShaftMax: document.getElementById("lcShaftMax"),
+    lcShaftMin: document.getElementById("lcShaftMin"),
+    lcShaftMean: document.getElementById("lcShaftMean"),
+    presets: Array.from(document.querySelectorAll(".preset-btn")),
+    sheetBackdrop: document.getElementById("sheetBackdrop"),
+    selectionSheet: document.getElementById("selectionSheet"),
+    sheetIcon: document.getElementById("sheetIcon"),
+    sheetTitle: document.getElementById("sheetTitle"),
+    sheetLivePill: document.getElementById("sheetLivePill"),
+    sheetSearch: document.getElementById("sheetSearch"),
+    segBtns: Array.from(document.querySelectorAll(".seg-btn")),
+    lettersGrid: document.getElementById("lettersGrid"),
+    gradesGrid: document.getElementById("gradesGrid"),
+    gradeStepHint: document.getElementById("gradeStepHint"),
+    sheetFitPreview: document.getElementById("sheetFitPreview"),
+    copyBtn: document.getElementById("copyBtn"),
+    copyToast: document.getElementById("copyToast"),
+    toastBody: document.getElementById("toastBody")
+  };
+
+  function applyTheme(theme) {
+    state.theme = theme;
+    document.documentElement.setAttribute("data-theme", theme);
+    if (theme === "dark") {
+      els.themeIcon.innerHTML = "&#9788;";
+      els.themeLabel.textContent = "Light";
+    } else {
+      els.themeIcon.innerHTML = "&#9790;";
+      els.themeLabel.textContent = "Dark";
+    }
+    updateUI();
+  }
+
+  els.themeToggle.addEventListener("click", () => {
+    applyTheme(state.theme === "dark" ? "light" : "dark");
+  });
+
+  function updateUI() {
+    const valid = Number.isFinite(state.d) && state.d > 0 && state.d <= 500;
+    els.nomDisplay.classList.toggle("invalid", !valid);
+    els.errorInline.classList.toggle("visible", !valid);
+    if (!valid) return;
+
+    const res = solveFit(state.d, state.holeLetter, state.holeGrade, state.shaftLetter, state.shaftGrade);
+    state.copyText = buildCopyString(res);
+
+    els.stepTag.textContent = "• " + res.stepLabel;
+    els.holeCodeLbl.textContent = res.hole.code;
+    els.shaftCodeLbl.textContent = res.shaft.code;
+
+    els.fitBadge.className = "fit-badge " + res.fitType;
+    if (res.fitType === "clearance") {
+      els.fitBadgeText.textContent = "Clearance Fit";
+      els.fitRange.innerHTML = `<span class="fit-range-lbl">Play</span>${fmtUm(res.minClrOrMaxInt)} to ${fmtUm(res.maxClrOrMinInt)} &micro;m`;
+    } else if (res.fitType === "interference") {
+      const minI = Math.abs(res.maxClrOrMinInt);
+      const maxI = Math.abs(res.minClrOrMaxInt);
+      els.fitBadgeText.textContent = "Interference Fit";
+      els.fitRange.innerHTML = `<span class="fit-range-lbl">Press</span>${fmtUm(minI, false)} to ${fmtUm(maxI, false)} &micro;m`;
+    } else {
+      const maxC = res.maxClrOrMinInt;
+      const maxI = Math.abs(res.minClrOrMaxInt);
+      els.fitBadgeText.textContent = "Transition Fit";
+      els.fitRange.innerHTML = `<span class="fit-range-lbl">Range</span>${fmtUm(maxC)} / -${fmtUm(maxI, false)} &micro;m`;
+    }
+
+    els.lcHoleTitle.textContent = "Hole " + res.hole.code;
+    els.lcHoleIT.textContent = `IT ${res.hole.it} µm`;
+    els.lcHoleDevs.textContent = `${fmtUm(res.hole.upper)} / ${fmtUm(res.hole.lower)}`;
+    els.lcHoleMax.textContent = res.hole.maxLimit.toFixed(3);
+    els.lcHoleMin.textContent = res.hole.minLimit.toFixed(3);
+    els.lcHoleMean.textContent = res.hole.meanTarget.toFixed(4) + " mm";
+
+    els.lcShaftTitle.textContent = "Shaft " + res.shaft.code;
+    els.lcShaftIT.textContent = `IT ${res.shaft.it} µm`;
+    els.lcShaftDevs.textContent = `${fmtUm(res.shaft.upper)} / ${fmtUm(res.shaft.lower)}`;
+    els.lcShaftMax.textContent = res.shaft.maxLimit.toFixed(3);
+    els.lcShaftMin.textContent = res.shaft.minLimit.toFixed(3);
+    els.lcShaftMean.textContent = res.shaft.meanTarget.toFixed(4) + " mm";
+
+    els.presets.forEach(p => {
+      const m = Number(p.dataset.d) === state.d && p.dataset.h === res.hole.code && p.dataset.s === res.shaft.code;
+      p.classList.toggle("active", m);
+    });
+
+    renderFitDiagram(res);
+  }
+
+  function renderSheet() {
+    const isHole = state.sheetMode === "hole";
+    const curLetter = isHole ? state.holeLetter : state.shaftLetter;
+    const curGrade = isHole ? state.holeGrade : state.shaftGrade;
+    const validD = (Number.isFinite(state.d) && state.d > 0 && state.d <= 500) ? state.d : 25;
+    const stepIdx = getStepIndex(validD, MAIN_STEPS);
+
+    els.selectionSheet.classList.toggle("shaft-mode", !isHole);
+    els.sheetTitle.textContent = isHole ? "Hole Tolerance" : "Shaft Tolerance";
+    els.sheetIcon.innerHTML = isHole
+      ? `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="13" height="13" rx="3" stroke="var(--hole)" stroke-width="1.6" fill="var(--hole-bg)"/><circle cx="8" cy="8" r="3.2" fill="var(--sheet-bg)" stroke="var(--hole)" stroke-width="1.6"/></svg>`
+      : `<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" fill="var(--shaft-bg)" stroke="var(--shaft)" stroke-width="1.7"/><circle cx="8" cy="8" r="1.6" fill="var(--shaft)"/></svg>`;
+
+    const z = calcZone(validD, curLetter, curGrade, isHole);
+    els.sheetLivePill.textContent = `${z.code} • ${fmtUm(z.upper)} / ${fmtUm(z.lower)} µm`;
+    els.gradeStepHint.textContent = `Widths for Ø${fmtClean(validD)} mm`;
+
+    els.segBtns.forEach(b => b.classList.toggle("active", b.dataset.seg === state.activeSeg));
+
+    let letters = GROUPS[state.sheetMode][state.activeSeg];
+    const q = state.searchQuery.trim().toLowerCase();
+    if (q) {
+      const m = q.match(/^([a-z]+)(\d*)$/);
+      if (m) {
+        letters = GROUPS[state.sheetMode].all.filter(l => l.toLowerCase().startsWith(m[1]));
+      }
+    }
+
+    els.lettersGrid.innerHTML = "";
+    letters.forEach(l => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "letter-chip" + (l === curLetter ? " selected" : "");
+      btn.innerHTML = `<span>${l}</span><span class="letter-zone-dot" style="background:${getZoneBarColor(l)}"></span>`;
+      btn.addEventListener("click", () => {
+        if (isHole) state.holeLetter = l; else state.shaftLetter = l;
+        updateUI();
+        renderSheet();
+      });
+      els.lettersGrid.appendChild(btn);
+    });
+
+    els.gradesGrid.innerHTML = "";
+    IT_GRADES.forEach(g => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "grade-chip" + (g === curGrade ? " selected" : "");
+      const widthUm = IT_TABLE[g][stepIdx];
+      btn.innerHTML = `<span class="grade-num">IT${g}</span><span class="grade-um">${widthUm} &micro;m</span>`;
+      btn.addEventListener("click", () => {
+        if (isHole) state.holeGrade = g; else state.shaftGrade = g;
+        updateUI();
+        renderSheet();
+      });
+      els.gradesGrid.appendChild(btn);
+    });
+
+    const fitRes = solveFit(validD, state.holeLetter, state.holeGrade, state.shaftLetter, state.shaftGrade);
+    if (fitRes.fitType === "clearance") {
+      els.sheetFitPreview.innerHTML = `Resulting fit<strong style="color:var(--clr)">Clearance (${fmtUm(fitRes.minClrOrMaxInt)} to ${fmtUm(fitRes.maxClrOrMinInt)} &micro;m)</strong>`;
+    } else if (fitRes.fitType === "interference") {
+      els.sheetFitPreview.innerHTML = `Resulting fit<strong style="color:var(--int)">Interference (${fmtUm(Math.abs(fitRes.maxClrOrMinInt), false)} to ${fmtUm(Math.abs(fitRes.minClrOrMaxInt), false)} &micro;m)</strong>`;
+    } else {
+      els.sheetFitPreview.innerHTML = `Resulting fit<strong style="color:var(--trn)">Transition (${fmtUm(fitRes.maxClrOrMinInt)} / -${fmtUm(Math.abs(fitRes.minClrOrMaxInt), false)} &micro;m)</strong>`;
+    }
+  }
+
+  function openSheet(mode) {
+    state.sheetMode = mode;
+    state.activeSeg = "all";
+    state.searchQuery = "";
+    els.sheetSearch.value = "";
+    renderSheet();
+    els.sheetBackdrop.classList.add("open");
+    els.sheetBackdrop.setAttribute("aria-hidden", "false");
+  }
+
+  function closeSheet() {
+    els.sheetBackdrop.classList.remove("open");
+    els.sheetBackdrop.setAttribute("aria-hidden", "true");
+  }
+
+  document.getElementById("openHoleSheet").addEventListener("click", () => openSheet("hole"));
+  document.getElementById("openShaftSheet").addEventListener("click", () => openSheet("shaft"));
+  document.getElementById("sheetDoneBtn").addEventListener("click", closeSheet);
+  els.sheetBackdrop.addEventListener("click", (e) => {
+    if (e.target === els.sheetBackdrop) closeSheet();
+  });
+
+  els.segBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.activeSeg = btn.dataset.seg;
+      state.searchQuery = "";
+      els.sheetSearch.value = "";
+      renderSheet();
+    });
+  });
+
+  els.sheetSearch.addEventListener("input", () => {
+    const raw = els.sheetSearch.value.trim();
+    state.searchQuery = raw;
+    const isHole = state.sheetMode === "hole";
+    const m = raw.match(/^([a-zA-Z]+)(\d+)?$/);
+    if (m) {
+      const matchedL = GROUPS[state.sheetMode].all.find(l => l.toLowerCase() === m[1].toLowerCase());
+      if (matchedL) {
+        if (isHole) state.holeLetter = matchedL; else state.shaftLetter = matchedL;
+        if (m[2]) {
+          const g = Number(m[2]);
+          if (IT_GRADES.includes(g)) {
+            if (isHole) state.holeGrade = g; else state.shaftGrade = g;
+          }
+        }
+        updateUI();
+      }
+    }
+    renderSheet();
+  });
+
+  els.nomInput.addEventListener("input", () => {
+    state.d = parseFloat(els.nomInput.value);
+    updateUI();
+  });
+  document.getElementById("btnMinus").addEventListener("click", () => {
+    const cur = Number.isFinite(state.d) ? state.d : 25;
+    const step = cur > 100 ? 10 : cur > 30 ? 5 : 1;
+    state.d = Math.max(1, Math.round((cur - step) * 10) / 10);
+    els.nomInput.value = fmtClean(state.d);
+    updateUI();
+  });
+  document.getElementById("btnPlus").addEventListener("click", () => {
+    const cur = Number.isFinite(state.d) ? state.d : 25;
+    const step = cur >= 100 ? 10 : cur >= 30 ? 5 : 1;
+    state.d = Math.min(500, Math.round((cur + step) * 10) / 10);
+    els.nomInput.value = fmtClean(state.d);
+    updateUI();
+  });
+
+  els.presets.forEach(p => {
+    p.addEventListener("click", () => {
+      state.d = Number(p.dataset.d);
+      const hm = p.dataset.h.match(/^([A-Z]+)(\d+)$/);
+      const sm = p.dataset.s.match(/^([a-z]+)(\d+)$/);
+      state.holeLetter = hm[1]; state.holeGrade = Number(hm[2]);
+      state.shaftLetter = sm[1]; state.shaftGrade = Number(sm[2]);
+      els.nomInput.value = fmtClean(state.d);
+      updateUI();
+    });
+  });
+
+  let toastTimer = null;
+  function showToast(text) {
+    els.toastBody.textContent = text;
+    els.copyToast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => els.copyToast.classList.remove("show"), 3000);
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+  els.copyBtn.addEventListener("click", () => {
+    if (!state.copyText) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(state.copyText).catch(() => fallbackCopy(state.copyText));
+    } else {
+      fallbackCopy(state.copyText);
+    }
+    showToast(state.copyText);
+  });
+
+  // Start in Dark Mode (user preference) with instant Light Mode toggle
+  applyTheme("dark");
+})();
+</script>
+</body>
+</html>
