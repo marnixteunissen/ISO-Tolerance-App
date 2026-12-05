@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ISO 286 Fit Companion — 01 Shop Floor Dark</title>
+<style>
+  :root {
+    --bg-outer: #07090B;
+    --bg-app: #0D1014;
+    --bg-surface: #151A21;
+    --bg-surface-2: #1C232D;
+    --bg-elevated: #222B37;
+    --border: #2B3544;
+    --border-strong: #3E4D63;
+    --text-primary: #F3F6FA;
+    --text-secondary: #9AA8BC;
+    --text-muted: #64748B;
+
+    /* High-contrast industrial accents */
+    --amber: #F59E0B;
+    --amber-bright: #FBBF24;
+    --amber-dim: rgba(245, 158, 11, 0.14);
+    --amber-border: rgba(245, 158, 11, 0.45);
+
+    --cyan: #22D3EE;
+    --cyan-deep: #0891B2;
+    --cyan-dim: rgba(34, 211, 238, 0.14);
+    --cyan-border: rgba(34, 211, 238, 0.48);
+
+    --emerald: #10B981;
+    --emerald-bright: #34D399;
+    --emerald-dim: rgba(16, 185, 129, 0.15);
+    --emerald-border: rgba(16, 185, 129, 0.5);
+
+    --rose: #F43F5E;
+    --rose-bright: #FB7185;
+    --rose-dim: rgba(244, 63, 94, 0.15);
+    --rose-border: rgba(244, 63, 94, 0.5);
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-outer);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+  }
+
+  /* Desktop Presentation Shell (390x844 mobile viewport) */
+  .preview-shell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    padding: 16px 12px 32px;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.08), transparent 45%),
+      radial-gradient(circle at 80% 80%, rgba(34, 211, 238, 0.06), transparent 45%),
+      var(--bg-outer);
+  }
+
+  .preview-bar {
+    width: 390px;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding: 6px 10px;
+    background: rgba(21, 26, 33, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .preview-bar strong {
+    color: var(--amber-bright);
+    letter-spacing: 0.03em;
+  }
+
+  .preview-tag {
+    font-family: var(--font-mono);
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 6px;
+    color: var(--cyan);
+    font-size: 10px;
+  }
+
+  .phone-frame {
+    width: 390px;
+    height: 844px;
+    background: var(--bg-app);
+    border-radius: 36px;
+    border: 3px solid #26303D;
+    box-shadow:
+      0 28px 80px rgba(0, 0, 0, 0.75),
+      0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* On actual mobile screens, remove frame chrome and fill viewport */
+  @media (max-width: 440px) {
+    .preview-shell {
+      padding: 0;
+      background: var(--bg-app);
+    }
+    .preview-bar {
+      display: none;
+    }
+    .phone-frame {
+      width: 100vw;
+      height: 100dvh;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+  }
+
+  /* App Status & Header */
+  .app-header {
+    padding: 14px 16px 10px;
+    background: linear-gradient(180deg, #141920 0%, #0D1014 100%);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--amber-dim);
+    border: 1.5px solid var(--amber);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--amber-bright);
+  }
+
+  .brand-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.1;
+  }
+
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    margin-top: 2px;
+  }
+
+  .unit-pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border);
+    padding: 5px 9px;
+    border-radius: 8px;
+  }
+
+  /* Main Scrollable Body */
+  .app-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 14px 90px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  /* Sample Fits Quick Strip */
+  .preset-strip-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .section-micro {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .preset-strip {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .preset-strip::-webkit-scrollbar { display: none; }
+
+  .preset-chip {
+    flex-shrink: 0;
+    min-height: 38px;
+    padding: 6px 11px;
+    border-radius: 9px;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.14s ease;
+  }
+
+  .preset-chip:active { transform: scale(0.97); }
+
+  .preset-chip.active {
+    background: var(--amber-dim);
+    border-color: var(--amber);
+    color: var(--amber-bright);
+    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2);
+  }
+
+  .preset-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+  .dot-clr { background: var(--emerald-bright); }
+  .dot-trn { background: var(--amber-bright); }
+  .dot-int { background: var(--rose-bright); }
+
+  /* Primary Input Control Deck (Oversized Shop-Floor Touch Targets) */
+  .control-deck {
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .nominal-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .step-btn {
+    width: 52px;
+    min-height: 56px;
+    border-radius: 11px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--bg-surface-2);
+    color: var(--text-primary);
+    font-size: 24px;
+    font-weight: 700;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: background 0.12s, border-color 0.12s, transform 0.08s;
+  }
+
+  .step-btn:hover { border-color: var(--amber); color: var(--amber-bright); }
+  .step-btn:active { transform: scale(0.95); background: var(--amber-dim); }
+
+  .nominal-box {
+    flex: 1;
+    min-height: 56px;
+    background: #0A0D11;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 6px;
+    transition: border-color 0.15s;
+  }
+
+  .nominal-box:focus-within {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+  }
+
+  .nominal-box.invalid {
+    border-color: var(--rose);
+    box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.2);
+  }
+
+  .phi-symbol {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--amber);
+  }
+
+  .nominal-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 26px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .nominal-unit {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .validation-msg {
+    display: none;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--rose-bright);
+    background: var(--rose-dim);
+    border: 1px solid var(--rose-border);
+    padding: 6px 10px;
+    border-radius: 8px;
+  }
+  .validation-msg.visible { display: block; }
+
+  /* Hole & Shaft Oversized Class Trigger Buttons */
+  .class-pair {
+    display: grid;
+    grid-template-columns: 1fr 22px 1fr;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .class-slash {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 300;
+    color: var(--text-muted);
+    user-select: none;
+  }
+
+  .class-btn {
+    min-height: 64px;
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.1s, box-shadow 0.15s;
+  }
+  .class-btn:active { transform: scale(0.98); }
+
+  .class-btn-hole {
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.15), rgba(8, 145, 178, 0.06));
+    border: 1.5px solid var(--cyan-border);
+  }
+
+  .class-btn-shaft {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(245, 158, 11, 0.05));
+    border: 1.5px solid var(--amber-border);
+  }
+
+  .class-role {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .class-btn-hole .class-role { color: var(--cyan); }
+  .class-btn-shaft .class-role { color: var(--amber-bright); }
+
+  .class-code {
+    font-family: var(--font-mono);
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1;
+  }
+
+  .wheel-icon {
+    width: 28px;
+    height: 36px;
+    border-radius: 7px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+  .wheel-icon span {
+    width: 14px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--text-muted);
+  }
+  .wheel-icon span:nth-child(2) {
+    width: 18px;
+    background: var(--text-primary);
+  }
+
+  /* Fit Status Banner */
+  .fit-banner {
+    border-radius: var(--radius-md);
+    padding: 11px 14px;
+    border: 1.5px solid var(--emerald-border);
+    background: var(--emerald-dim);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    transition: all 0.2s ease;
+  }
+
+  .fit-banner.state-clearance {
+    background: var(--emerald-dim);
+    border-color: var(--emerald-border);
+  }
+  .fit-banner.state-transition {
+    background: var(--amber-dim);
+    border-color: var(--amber-border);
+  }
+  .fit-banner.state-interference {
+    background: var(--rose-dim);
+    border-color: var(--rose-border);
+  }
+
+  .fit-badge-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+  .fit-badge-title {
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .state-clearance .fit-badge-title { color: var(--emerald-bright); }
+  .state-transition .fit-badge-title { color: var(--amber-bright); }
+  .state-interference .fit-badge-title { color: var(--rose-bright); }
+
+  .fit-metrics-right {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fit-metric-line {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.35;
+  }
+  .fit-metric-line span {
+    color: var(--text-secondary);
+    font-weight: 500;
+    font-size: 11px;
+  }
+
+  /* Visual Fit Diagram Card */
+  .diagram-card {
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 10px 10px 8px;
+  }
+
+  .diagram-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px 6px;
+  }
+
+  .diagram-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+  }
+
+  .diagram-legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--text-secondary);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+  }
+  .swatch-hole { background: var(--cyan); }
+  .swatch-shaft { background: var(--amber); }
+
+  #fitDiagramSvg {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: #0A0D11;
+    border-radius: 10px;
+    border: 1px solid #202833;
+  }
+
+  /* Hole & Shaft Telemetry Readout Cards */
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .spec-card {
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .spec-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .spec-card.hole-card::before { background: var(--cyan); }
+  .spec-card.shaft-card::before { background: var(--amber); }
+
+  .spec-card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .spec-card-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+  .hole-card .spec-card-title { color: var(--cyan); }
+  .shaft-card .spec-card-title { color: var(--amber-bright); }
+
+  .spec-it-pill {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    background: var(--bg-surface-2);
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+
+  .dev-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    font-weight: 700;
+    background: #0B0E12;
+    padding: 6px 8px;
+    border-radius: 7px;
+    border: 1px solid #222B36;
+  }
+
+  .dev-lbl {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-right: 3px;
+  }
+
+  .limits-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .limit-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 12px;
+  }
+  .limit-row .lbl {
+    font-family: var(--font-sans);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  .limit-row .val {
+    font-weight: 700;
+    color: var(--text-primary);
+    font-size: 13px;
+  }
+
+  .cam-target {
+    margin-top: 2px;
+    padding: 7px 8px;
+    border-radius: 8px;
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .cam-label {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+  .cam-val {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    font-weight: 800;
+    color: #FFFFFF;
+  }
+
+  /* Sticky Bottom One-Tap Copy Action */
+  .bottom-bar {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 10px 14px 14px;
+    background: linear-gradient(180deg, rgba(13, 16, 20, 0) 0%, rgba(13, 16, 20, 0.96) 24%, #0D1014 100%);
+    z-index: 15;
+  }
+
+  .copy-btn {
+    width: 100%;
+    min-height: 54px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%);
+    color: #0D1014;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.32);
+    transition: transform 0.1s, filter 0.15s;
+  }
+  .copy-btn:active { transform: scale(0.98); filter: brightness(0.95); }
+
+  /* Toast Notification */
+  .toast {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 76px;
+    background: #0F2922;
+    border: 1.5px solid var(--emerald);
+    color: #ECFDF5;
+    border-radius: 12px;
+    padding: 10px 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    z-index: 40;
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+    pointer-events: none;
+    transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .toast-head {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--emerald-bright);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 3px;
+  }
+  .toast-body {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.35;
+    color: #D1FAE5;
+    word-break: break-word;
+  }
+
+  /* Rotary-Wheel Bottom Sheet Modal (OD-01 Option B) */
+  .sheet-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 7, 10, 0.76);
+    backdrop-filter: blur(4px);
+    z-index: 30;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    display: flex;
+    align-items: flex-end;
+  }
+  .sheet-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .rotary-sheet {
+    width: 100%;
+    background: #141920;
+    border-top: 2px solid var(--border-strong);
+    border-radius: 22px 22px 0 0;
+    padding: 12px 16px 18px;
+    transform: translateY(100%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sheet-backdrop.open .rotary-sheet {
+    transform: translateY(0);
+  }
+
+  .sheet-handle {
+    width: 42px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--border-strong);
+    margin: 0 auto 10px;
+  }
+
+  .sheet-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .sheet-title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .sheet-preview {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 7px;
+    background: #0A0D11;
+    border: 1px solid var(--border);
+  }
+
+  .wheels-stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 6px 0;
+  }
+
+  .wheel-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .wheel-col-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .wheel-nudge {
+    width: 100%;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-surface-2);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .wheel-nudge:active { background: var(--bg-elevated); color: var(--text-primary); }
+
+  .wheel-viewport {
+    position: relative;
+    width: 100%;
+    height: 180px;
+    background: #0A0D11;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .wheel-viewport::before,
+  .wheel-viewport::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0;
+    height: 58px;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .wheel-viewport::before {
+    top: 0;
+    background: linear-gradient(180deg, rgba(10,13,17,0.96) 0%, rgba(10,13,17,0.15) 100%);
+  }
+  .wheel-viewport::after {
+    bottom: 0;
+    background: linear-gradient(0deg, rgba(10,13,17,0.96) 0%, rgba(10,13,17,0.15) 100%);
+  }
+
+  .wheel-focus-band {
+    position: absolute;
+    left: 6px; right: 6px;
+    top: 50%;
+    height: 44px;
+    transform: translateY(-50%);
+    border-radius: 9px;
+    border: 1.5px solid var(--amber);
+    background: rgba(245, 158, 11, 0.1);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .wheel-list {
+    height: 100%;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    padding: 68px 0;
+    scrollbar-width: none;
+  }
+  .wheel-list::-webkit-scrollbar { display: none; }
+
+  .wheel-item {
+    height: 44px;
+    scroll-snap-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.12s, transform 0.12s;
+  }
+
+  .wheel-item.selected {
+    color: var(--text-primary);
+    font-size: 23px;
+    font-weight: 900;
+  }
+
+  .sheet-actions {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 10px;
+  }
+
+  .btn-cancel {
+    min-height: 48px;
+    border-radius: 11px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--bg-surface-2);
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-apply {
+    min-height: 48px;
+    border-radius: 11px;
+    border: none;
+    background: var(--amber);
+    color: #0D1014;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="preview-shell">
+  <div class="preview-bar">
+    <span><strong>01 / SHOP FLOOR DARK</strong> &bull; Rotary Wheel UX</span>
+    <span class="preview-tag">390&times;844</span>
+  </div>
+
+  <div class="phone-frame" role="application" aria-label="ISO 286 Tolerance Calculator - Shop Floor Dark">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark">&Oslash;</div>
+        <div>
+          <div class="brand-title">ISO Fit Companion</div>
+          <div class="brand-sub">ISO 286-2 &bull; 0–500 mm</div>
+        </div>
+      </div>
+      <div class="unit-pill" id="stepBadge">18–30 mm</div>
+    </header>
+
+    <main class="app-scroll">
+      <!-- Sample Fits Strip -->
+      <section class="preset-strip-wrap" aria-label="Sample Fits">
+        <div class="section-micro">
+          <span>Quick Test Fits</span>
+          <span>Tap to Load</span>
+        </div>
+        <div class="preset-strip" id="presetStrip">
+          <button class="preset-chip active" data-d="25" data-h="H7" data-s="g6">
+            <span class="preset-dot dot-clr"></span>25 H7/g6
+          </button>
+          <button class="preset-chip" data-d="25" data-h="H7" data-s="p6">
+            <span class="preset-dot dot-int"></span>25 H7/p6
+          </button>
+          <button class="preset-chip" data-d="40" data-h="H7" data-s="k6">
+            <span class="preset-dot dot-trn"></span>40 H7/k6
+          </button>
+          <button class="preset-chip" data-d="12" data-h="H8" data-s="f7">
+            <span class="preset-dot dot-clr"></span>12 H8/f7
+          </button>
+          <button class="preset-chip" data-d="50" data-h="H7" data-s="h6">
+            <span class="preset-dot dot-clr"></span>50 H7/h6
+          </button>
+        </div>
+      </section>
+
+      <!-- Primary Control Deck -->
+      <section class="control-deck" aria-label="Fit Parameters">
+        <div class="nominal-row">
+          <button class="step-btn" id="btnDec" type="button" aria-label="Decrease nominal diameter">&minus;</button>
+          <div class="nominal-box" id="nominalBox">
+            <span class="phi-symbol">&Oslash;</span>
+            <input
+              id="nominalInput"
+              class="nominal-input"
+              type="number"
+              inputmode="decimal"
+              step="any"
+              min="0.1"
+              max="500"
+              value="25"
+              aria-label="Nominal diameter in mm"
+            >
+            <span class="nominal-unit">mm</span>
+          </div>
+          <button class="step-btn" id="btnInc" type="button" aria-label="Increase nominal diameter">+</button>
+        </div>
+        <div class="validation-msg" id="validationMsg">Nominal diameter must be &gt; 0 and &le; 500 mm per ISO 286-1.</div>
+
+        <div class="class-pair">
+          <button class="class-btn class-btn-hole" id="holeTrigger" type="button" aria-label="Select Hole tolerance class">
+            <div>
+              <span class="class-role">Hole (Bore)</span>
+              <span class="class-code" id="holeCode">H7</span>
+            </div>
+            <div class="wheel-icon" aria-hidden="true"><span></span><span></span><span></span></div>
+          </button>
+
+          <div class="class-slash">/</div>
+
+          <button class="class-btn class-btn-shaft" id="shaftTrigger" type="button" aria-label="Select Shaft tolerance class">
+            <div>
+              <span class="class-role">Shaft (Pin)</span>
+              <span class="class-code" id="shaftCode">g6</span>
+            </div>
+            <div class="wheel-icon" aria-hidden="true"><span></span><span></span><span></span></div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Fit Type Banner -->
+      <section class="fit-banner state-clearance" id="fitBanner" aria-live="polite">
+        <div>
+          <div class="fit-badge-label">Resulting Fit</div>
+          <div class="fit-badge-title" id="fitTypeLabel">Clearance Fit</div>
+        </div>
+        <div class="fit-metrics-right" id="fitMetricsRight">
+          <div class="fit-metric-line"><span>MIN CLR </span>+7 &micro;m</div>
+          <div class="fit-metric-line"><span>MAX CLR </span>+41 &micro;m</div>
+        </div>
+      </section>
+
+      <!-- Visual Fit Diagram -->
+      <section class="diagram-card" aria-label="Visual Fit Diagram">
+        <div class="diagram-header">
+          <span class="diagram-title">VISUAL FIT DIAGRAM (&micro;m)</span>
+          <div class="diagram-legend">
+            <span class="legend-item"><span class="swatch swatch-hole"></span>Hole</span>
+            <span class="legend-item"><span class="swatch swatch-shaft"></span>Shaft</span>
+          </div>
+        </div>
+        <svg id="fitDiagramSvg" viewBox="0 0 348 184" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Proportional ISO fit tolerance band diagram"></svg>
+      </section>
+
+      <!-- Hole & Shaft Readout Cards -->
+      <section class="telemetry-grid">
+        <article class="spec-card hole-card">
+          <div class="spec-card-head">
+            <span class="spec-card-title" id="holeCardTitle">Hole H7</span>
+            <span class="spec-it-pill" id="holeItPill">IT 21 &micro;m</span>
+          </div>
+          <div class="dev-row">
+            <span><span class="dev-lbl">ES</span><span id="holeES">+21</span></span>
+            <span><span class="dev-lbl">EI</span><span id="holeEI">0</span></span>
+          </div>
+          <div class="limits-stack">
+            <div class="limit-row"><span class="lbl">Max</span><span class="val" id="holeMax">25.021</span></div>
+            <div class="limit-row"><span class="lbl">Min</span><span class="val" id="holeMin">25.000</span></div>
+          </div>
+          <div class="cam-target">
+            <span class="cam-label">CAM Mean Target</span>
+            <span class="cam-val" id="holeMean">25.0105 mm</span>
+          </div>
+        </article>
+
+        <article class="spec-card shaft-card">
+          <div class="spec-card-head">
+            <span class="spec-card-title" id="shaftCardTitle">Shaft g6</span>
+            <span class="spec-it-pill" id="shaftItPill">IT 13 &micro;m</span>
+          </div>
+          <div class="dev-row">
+            <span><span class="dev-lbl">es</span><span id="shaftES">-7</span></span>
+            <span><span class="dev-lbl">ei</span><span id="shaftEI">-20</span></span>
+          </div>
+          <div class="limits-stack">
+            <div class="limit-row"><span class="lbl">Max</span><span class="val" id="shaftMax">24.993</span></div>
+            <div class="limit-row"><span class="lbl">Min</span><span class="val" id="shaftMin">24.980</span></div>
+          </div>
+          <div class="cam-target">
+            <span class="cam-label">CAM Mean Target</span>
+            <span class="cam-val" id="shaftMean">24.9865 mm</span>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="copyToast" role="status" aria-live="polite">
+      <div class="toast-head">&#10003; Copied to Clipboard</div>
+      <div class="toast-body" id="toastBody"></div>
+    </div>
+
+    <!-- Sticky Copy Bar -->
+    <div class="bottom-bar">
+      <button class="copy-btn" id="copyBtn" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        Copy Fit Summary
+      </button>
+    </div>
+
+    <!-- Rotary Wheel Class Picker Sheet (OD-01 Option B) -->
+    <div class="sheet-backdrop" id="wheelSheetBackdrop" aria-hidden="true">
+      <div class="rotary-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="sheet-handle"></div>
+        <div class="sheet-top">
+          <div class="sheet-title" id="sheetTitle">Select Hole Class</div>
+          <div class="sheet-preview" id="sheetPreview">H7 (+21 / 0 &micro;m)</div>
+        </div>
+
+        <div class="wheels-stage">
+          <div class="wheel-col">
+            <div class="wheel-col-label">Deviation Letter</div>
+            <button class="wheel-nudge" id="letterUp" type="button" aria-label="Previous letter">&#9650;</button>
+            <div class="wheel-viewport">
+              <div class="wheel-focus-band" id="letterFocusBand"></div>
+              <div class="wheel-list" id="letterWheel"></div>
+            </div>
+            <button class="wheel-nudge" id="letterDown" type="button" aria-label="Next letter">&#9660;</button>
+          </div>
+
+          <div class="wheel-col">
+            <div class="wheel-col-label">IT Grade</div>
+            <button class="wheel-nudge" id="gradeUp" type="button" aria-label="Previous grade">&#9650;</button>
+            <div class="wheel-viewport">
+              <div class="wheel-focus-band" id="gradeFocusBand"></div>
+              <div class="wheel-list" id="gradeWheel"></div>
+            </div>
+            <button class="wheel-nudge" id="gradeDown" type="button" aria-label="Next grade">&#9660;</button>
+          </div>
+        </div>
+
+        <div class="sheet-actions">
+          <button class="btn-cancel" id="wheelCancel" type="button">Cancel</button>
+          <button class="btn-apply" id="wheelApply" type="button">Apply Class</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  /* =========================================================================
+     ISO 286-2 Exact Lookup Engine (0 < D <= 500 mm, IT4..IT12, D..S / d..s)
+     ========================================================================= */
+  const MAIN_STEPS = [3, 6, 10, 18, 30, 50, 80, 120, 180, 250, 315, 400, 500];
+  const STEP_LABELS = [
+    "0–3 mm", "3–6 mm", "6–10 mm", "10–18 mm", "18–30 mm", "30–50 mm",
+    "50–80 mm", "80–120 mm", "120–180 mm", "180–250 mm", "250–315 mm",
+    "315–400 mm", "400–500 mm"
+  ];
+
+  const IT_TABLE = {
+    4:  [3, 4, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20],
+    5:  [4, 5, 6, 8, 9, 11, 13, 15, 18, 20, 23, 25, 27],
+    6:  [6, 8, 9, 11, 13, 16, 19, 22, 25, 29, 32, 36, 40],
+    7:  [10, 12, 15, 18, 21, 25, 30, 35, 40, 46, 52, 57, 63],
+    8:  [14, 18, 22, 27, 33, 39, 46, 54, 63, 72, 81, 89, 97],
+    9:  [25, 30, 36, 43, 52, 62, 74, 87, 100, 115, 130, 140, 155],
+    10: [40, 48, 58, 70, 84, 100, 120, 140, 160, 185, 210, 230, 250],
+    11: [60, 75, 90, 110, 130, 160, 190, 220, 250, 290, 320, 360, 400],
+    12: [100, 120, 150, 180, 210, 250, 300, 350, 400, 460, 520, 570, 630]
+  };
+
+  // Shaft fundamental deviations (es for d..h; ei for k..p) indexed by MAIN_STEPS
+  const SHAFT_MAIN = {
+    d: [-20, -30, -40, -50, -65, -80, -100, -120, -145, -170, -190, -210, -230],
+    e: [-14, -20, -25, -32, -40, -50, -60, -72, -85, -100, -110, -125, -135],
+    f: [-6, -10, -13, -16, -20, -25, -30, -36, -43, -50, -56, -62, -68],
+    g: [-2, -4, -5, -6, -7, -9, -10, -12, -14, -15, -17, -18, -20],
+    h: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    k: [0, 1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 5],
+    m: [2, 4, 6, 7, 8, 9, 11, 13, 15, 17, 20, 21, 23],
+    n: [4, 8, 10, 12, 15, 17, 20, 23, 27, 31, 34, 37, 40],
+    p: [6, 12, 15, 18, 22, 26, 32, 37, 43, 50, 56, 62, 68]
+  };
+
+  const SUB_STEPS = [3, 6, 10, 18, 30, 50, 65, 80, 100, 120, 140, 160, 180, 200, 225, 250, 280, 315, 355, 400, 450, 500];
+  const SHAFT_SUB = {
+    r: [10, 15, 19, 23, 28, 34, 41, 43, 51, 54, 63, 65, 68, 77, 80, 84, 94, 98, 108, 114, 126, 132],
+    s: [14, 19, 23, 28, 35, 43, 53, 59, 71, 79, 92, 100, 108, 122, 130, 140, 158, 170, 190, 208, 232, 252]
+  };
+
+  const HOLE_LETTERS = ["D", "E", "F", "G", "H", "JS", "K", "M", "N", "P", "R", "S"];
+  const SHAFT_LETTERS = ["d", "e", "f", "g", "h", "js", "k", "m", "n", "p", "r", "s"];
+  const IT_GRADES = [4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+  function getStepIndex(d, steps) {
+    for (let i = 0; i < steps.length; i++) {
+      if (d <= steps[i]) return i;
+    }
+    return steps.length - 1;
+  }
+
+  function getDelta(grade, stepIdx) {
+    if (!IT_TABLE[grade] || !IT_TABLE[grade - 1]) return 0;
+    return IT_TABLE[grade][stepIdx] - IT_TABLE[grade - 1][stepIdx];
+  }
+
+  function calcZone(d, letter, grade, isHole) {
+    const stepIdx = getStepIndex(d, MAIN_STEPS);
+    const subIdx = getStepIndex(d, SUB_STEPS);
+    const it = IT_TABLE[grade][stepIdx];
+    const l = letter.toLowerCase();
+
+    let upper = 0, lower = 0;
+
+    if (l === "js") {
+      upper = it / 2;
+      lower = -it / 2;
+    } else if (!isHole) {
+      if (["d", "e", "f", "g", "h"].includes(l)) {
+        upper = SHAFT_MAIN[l][stepIdx];
+        lower = upper - it;
+      } else if (l === "k") {
+        lower = (grade >= 4 && grade <= 7) ? SHAFT_MAIN.k[stepIdx] : 0;
+        upper = lower + it;
+      } else if (["m", "n", "p"].includes(l)) {
+        lower = SHAFT_MAIN[l][stepIdx];
+        upper = lower + it;
+      } else if (l === "r" || l === "s") {
+        lower = SHAFT_SUB[l][subIdx];
+        upper = lower + it;
+      }
+    } else {
+      if (["d", "e", "f", "g", "h"].includes(l)) {
+        lower = -SHAFT_MAIN[l][stepIdx];
+        upper = lower + it;
+      } else if (l === "k") {
+        if (grade <= 8) {
+          upper = d <= 3 ? 0 : (-SHAFT_MAIN.k[stepIdx] + getDelta(grade, stepIdx));
+        } else {
+          upper = 0;
+        }
+        lower = upper - it;
+      } else if (l === "m") {
+        if (grade <= 8) {
+          upper = -SHAFT_MAIN.m[stepIdx] + getDelta(grade, stepIdx);
+        } else {
+          upper = -SHAFT_MAIN.m[stepIdx];
+        }
+        lower = upper - it;
+      } else if (l === "n") {
+        if (grade <= 8) {
+          upper = d <= 3 ? -SHAFT_MAIN.n[stepIdx] : (-SHAFT_MAIN.n[stepIdx] + getDelta(grade, stepIdx));
+        } else {
+          upper = d <= 3 ? -SHAFT_MAIN.n[stepIdx] : 0;
+        }
+        lower = upper - it;
+      } else if (l === "p" || l === "r" || l === "s") {
+        const baseEi = l === "p" ? SHAFT_MAIN.p[stepIdx] : SHAFT_SUB[l][subIdx];
+        if (grade <= 7 && d > 3) {
+          upper = -baseEi + getDelta(grade, stepIdx);
+        } else {
+          upper = -baseEi;
+        }
+        lower = upper - it;
+      }
+    }
+
+    return {
+      code: letter + grade,
+      upper,
+      lower,
+      it,
+      maxLimit: d + upper / 1000,
+      minLimit: d + lower / 1000,
+      meanTarget: d + (upper + lower) / 2000
+    };
+  }
+
+  function solveFit(d, holeLetter, holeGrade, shaftLetter, shaftGrade) {
+    const hole = calcZone(d, holeLetter, holeGrade, true);
+    const shaft = calcZone(d, shaftLetter, shaftGrade, false);
+
+    // Per SPEC.md 3.2: clearance if EI >= es, interference if ES <= ei, else transition
+    const minClrOrMaxInt = hole.lower - shaft.upper; // EI - es
+    const maxClrOrMinInt = hole.upper - shaft.lower; // ES - ei
+
+    let fitType = "transition";
+    if (hole.lower >= shaft.upper) fitType = "clearance";
+    else if (hole.upper <= shaft.lower) fitType = "interference";
+
+    return {
+      d,
+      stepLabel: STEP_LABELS[getStepIndex(d, MAIN_STEPS)],
+      hole,
+      shaft,
+      fitType,
+      minClrOrMaxInt,
+      maxClrOrMinInt
+    };
+  }
+
+  /* =========================================================================
+     Formatting Helpers
+     ========================================================================= */
+  function fmtUm(val, alwaysSign = true) {
+    const rounded = Math.round(val * 10) / 10;
+    const str = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+    if (rounded > 0 && alwaysSign) return "+" + str;
+    return str;
+  }
+
+  function fmtMm3(val) {
+    return val.toFixed(3);
+  }
+
+  function fmtMm4(val) {
+    return val.toFixed(4);
+  }
+
+  function fmtSignedMm(um) {
+    const mm = um / 1000;
+    if (Math.abs(um) < 1e-9) return "0.000";
+    return (mm > 0 ? "+" : "-") + Math.abs(mm).toFixed(3);
+  }
+
+  function fmtNominalClean(d) {
+    return Number.isInteger(d) ? String(d) : String(Number(d.toFixed(3)));
+  }
+
+  function buildCopyString(res) {
+    const dStr = fmtNominalClean(res.d);
+    const hStr = `${fmtMm3(res.hole.minLimit)}–${fmtMm3(res.hole.maxLimit)}`;
+    const sStr = `${fmtMm3(res.shaft.minLimit)}–${fmtMm3(res.shaft.maxLimit)}`;
+    let fitPart = "";
+    if (res.fitType === "clearance") {
+      fitPart = `Clearance: ${fmtSignedMm(res.minClrOrMaxInt)} to ${fmtSignedMm(res.maxClrOrMinInt)} mm`;
+    } else if (res.fitType === "interference") {
+      const minInt = Math.abs(res.maxClrOrMinInt);
+      const maxInt = Math.abs(res.minClrOrMaxInt);
+      fitPart = `Interference: ${(minInt / 1000).toFixed(3)} to ${(maxInt / 1000).toFixed(3)} mm`;
+    } else {
+      const maxInt = Math.abs(res.minClrOrMaxInt);
+      const maxClr = res.maxClrOrMinInt;
+      fitPart = `Transition: -${(maxInt / 1000).toFixed(3)} to +${(maxClr / 1000).toFixed(3)} mm`;
+    }
+    return `Ø${dStr} ${res.hole.code}/${res.shaft.code} | Hole: ${hStr} | Shaft: ${sStr} | ${fitPart}`;
+  }
+
+  /* =========================================================================
+     Proportional SVG Visual Fit Diagram
+     ========================================================================= */
+  function renderDiagram(res) {
+    const svg = document.getElementById("fitDiagramSvg");
+    const W = 348, H = 184;
+    const topPad = 24, bottomPad = 22, plotH = H - topPad - bottomPad;
+    const leftAxisX = 46, rightPlotX = 256;
+
+    const { hole, shaft, fitType } = res;
+    const rawMax = Math.max(0, hole.upper, shaft.upper);
+    const rawMin = Math.min(0, hole.lower, shaft.lower);
+    const span = Math.max(rawMax - rawMin, 16);
+    const pad = Math.max(span * 0.22, 6);
+    const yMax = rawMax + pad;
+    const yMin = rawMin - pad;
+
+    const toY = (v) => topPad + ((yMax - v) / (yMax - yMin)) * plotH;
+    const zeroY = toY(0);
+
+    // Build clean scale ticks
+    const roughStep = span / 4;
+    const niceSteps = [5, 10, 15, 20, 25, 50, 100, 200, 500];
+    let tickStep = niceSteps.find(s => s >= roughStep) || 500;
+    const ticks = [0];
+    for (let v = tickStep; v <= yMax - 2; v += tickStep) ticks.push(v);
+    for (let v = -tickStep; v >= yMin + 2; v -= tickStep) ticks.push(v);
+
+    // Band geometry
+    const holeX = 64, bandW = 76;
+    const shaftX = 160;
+    const hTop = toY(hole.upper);
+    const hBot = toY(hole.lower);
+    const hHeight = Math.max(hBot - hTop, 4);
+
+    const sTop = toY(shaft.upper);
+    const sBot = toY(shaft.lower);
+    const sHeight = Math.max(sBot - sTop, 4);
+
+    // Fit state accent color
+    const stateColor = fitType === "clearance" ? "#34D399"
+      : fitType === "interference" ? "#FB7185" : "#FBBF24";
+
+    let out = `
+      <defs>
+        <pattern id="holeHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="#22D3EE" stroke-width="1.5" stroke-opacity="0.35"/>
+        </pattern>
+        <pattern id="shaftHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="#F59E0B" stroke-width="1.5" stroke-opacity="0.35"/>
+        </pattern>
+        <pattern id="overlapHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="5" stroke="${stateColor}" stroke-width="1.4" stroke-opacity="0.4"/>
+        </pattern>
+      </defs>
+    `;
+
+    // Horizontal grid lines & Y axis labels
+    ticks.forEach(t => {
+      const y = toY(t);
+      const isZero = t === 0;
+      if (!isZero) {
+        out += `<line x1="${leftAxisX}" y1="${y.toFixed(1)}" x2="${rightPlotX}" y2="${y.toFixed(1)}" stroke="#1D2632" stroke-width="1"/>`;
+        out += `<text x="${leftAxisX - 6}" y="${(y + 3.5).toFixed(1)}" fill="#64748B" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="end">${t > 0 ? "+" + t : t}</text>`;
+      }
+    });
+
+    // Vertical divider before right metric panel
+    out += `<line x1="${rightPlotX}" y1="10" x2="${rightPlotX}" y2="${H - 10}" stroke="#202937" stroke-width="1"/>`;
+
+    // Fit zone shading between Hole and Shaft
+    if (fitType === "clearance") {
+      const gapTop = toY(hole.lower);
+      const gapBot = toY(shaft.upper);
+      if (gapBot - gapTop > 1) {
+        out += `<rect x="${holeX}" y="${gapTop.toFixed(1)}" width="${(shaftX + bandW) - holeX}" height="${(gapBot - gapTop).toFixed(1)}" fill="rgba(16,185,129,0.14)"/>`;
+        out += `<line x1="${holeX}" y1="${gapTop.toFixed(1)}" x2="${shaftX + bandW}" y2="${gapTop.toFixed(1)}" stroke="#34D399" stroke-width="1" stroke-dasharray="3 2"/>`;
+        out += `<line x1="${holeX}" y1="${gapBot.toFixed(1)}" x2="${shaftX + bandW}" y2="${gapBot.toFixed(1)}" stroke="#34D399" stroke-width="1" stroke-dasharray="3 2"/>`;
+      }
+    } else if (fitType === "interference") {
+      const intTop = toY(shaft.lower);
+      const intBot = toY(hole.upper);
+      if (intBot - intTop > 0.5) {
+        out += `<rect x="${holeX}" y="${intTop.toFixed(1)}" width="${(shaftX + bandW) - holeX}" height="${(intBot - intTop).toFixed(1)}" fill="rgba(244,63,94,0.16)"/>`;
+      }
+      // Show overlap indicator line from EI to es
+      out += `<line x1="${holeX + bandW}" y1="${toY(hole.upper).toFixed(1)}" x2="${shaftX}" y2="${toY(hole.upper).toFixed(1)}" stroke="#FB7185" stroke-width="1" stroke-dasharray="2 2"/>`;
+      out += `<line x1="${holeX + bandW}" y1="${toY(shaft.lower).toFixed(1)}" x2="${shaftX}" y2="${toY(shaft.lower).toFixed(1)}" stroke="#FB7185" stroke-width="1" stroke-dasharray="2 2"/>`;
+    } else {
+      // Transition: shade vertical overlap region
+      const ovUpper = Math.min(hole.upper, shaft.upper);
+      const ovLower = Math.max(hole.lower, shaft.lower);
+      const ovTop = toY(ovUpper);
+      const ovBot = toY(ovLower);
+      if (ovBot - ovTop > 1) {
+        out += `<rect x="${holeX + bandW}" y="${ovTop.toFixed(1)}" width="${shaftX - (holeX + bandW)}" height="${(ovBot - ovTop).toFixed(1)}" fill="url(#overlapHatch)" stroke="#FBBF24" stroke-width="0.8" stroke-dasharray="2 2"/>`;
+      }
+    }
+
+    // Zero Datum Line
+    out += `<line x1="${leftAxisX}" y1="${zeroY.toFixed(1)}" x2="${rightPlotX}" y2="${zeroY.toFixed(1)}" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5 3"/>`;
+    out += `<rect x="4" y="${(zeroY - 8.5).toFixed(1)}" width="38" height="17" rx="4" fill="#1E293B" stroke="#475569" stroke-width="1"/>`;
+    out += `<text x="23" y="${(zeroY + 3.5).toFixed(1)}" fill="#F8FAFC" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" text-anchor="middle">0 &micro;m</text>`;
+
+    // Hole Band
+    out += `<rect x="${holeX}" y="${hTop.toFixed(1)}" width="${bandW}" height="${hHeight.toFixed(1)}" rx="3" fill="rgba(34,211,238,0.18)" stroke="#22D3EE" stroke-width="2"/>`;
+    out += `<rect x="${holeX}" y="${hTop.toFixed(1)}" width="${bandW}" height="${hHeight.toFixed(1)}" rx="3" fill="url(#holeHatch)"/>`;
+
+    // Shaft Band
+    out += `<rect x="${shaftX}" y="${sTop.toFixed(1)}" width="${bandW}" height="${sHeight.toFixed(1)}" rx="3" fill="rgba(245,158,11,0.20)" stroke="#F59E0B" stroke-width="2"/>`;
+    out += `<rect x="${shaftX}" y="${sTop.toFixed(1)}" width="${bandW}" height="${sHeight.toFixed(1)}" rx="3" fill="url(#shaftHatch)"/>`;
+
+    // Hole Labels (auto-prevent overlap)
+    const hCenterY = hTop + hHeight / 2;
+    if (hHeight >= 22) {
+      out += `<text x="${holeX + bandW / 2}" y="${(hCenterY + 4.5).toFixed(1)}" fill="#ECFEFF" font-family="ui-monospace, monospace" font-size="13" font-weight="800" text-anchor="middle">${hole.code}</text>`;
+    } else {
+      out += `<text x="${holeX + bandW / 2}" y="${Math.max(12, hTop - 16).toFixed(1)}" fill="#22D3EE" font-family="ui-monospace, monospace" font-size="11" font-weight="800" text-anchor="middle">${hole.code}</text>`;
+    }
+    out += `<text x="${holeX + bandW / 2}" y="${Math.max(13, hTop - 5).toFixed(1)}" fill="#67E8F9" font-family="ui-monospace, monospace" font-size="10" font-weight="700" text-anchor="middle">${fmtUm(hole.upper)}</text>`;
+    out += `<text x="${holeX + bandW / 2}" y="${Math.min(H - 5, hBot + 12).toFixed(1)}" fill="#67E8F9" font-family="ui-monospace, monospace" font-size="10" font-weight="700" text-anchor="middle">${fmtUm(hole.lower)}</text>`;
+
+    // Shaft Labels
+    const sCenterY = sTop + sHeight / 2;
+    if (sHeight >= 22) {
+      out += `<text x="${shaftX + bandW / 2}" y="${(sCenterY + 4.5).toFixed(1)}" fill="#FFFBEB" font-family="ui-monospace, monospace" font-size="13" font-weight="800" text-anchor="middle">${shaft.code}</text>`;
+    } else {
+      out += `<text x="${shaftX + bandW / 2}" y="${Math.max(12, sTop - 16).toFixed(1)}" fill="#FBBF24" font-family="ui-monospace, monospace" font-size="11" font-weight="800" text-anchor="middle">${shaft.code}</text>`;
+    }
+    out += `<text x="${shaftX + bandW / 2}" y="${Math.max(13, sTop - 5).toFixed(1)}" fill="#FCD34D" font-family="ui-monospace, monospace" font-size="10" font-weight="700" text-anchor="middle">${fmtUm(shaft.upper)}</text>`;
+    out += `<text x="${shaftX + bandW / 2}" y="${Math.min(H - 5, sBot + 12).toFixed(1)}" fill="#FCD34D" font-family="ui-monospace, monospace" font-size="10" font-weight="700" text-anchor="middle">${fmtUm(shaft.lower)}</text>`;
+
+    // Right Telemetry Summary inside SVG
+    const rx = 266;
+    out += `<text x="${rx}" y="24" fill="#94A3B8" font-family="sans-serif" font-size="8.5" font-weight="800" letter-spacing="0.06em">NOMINAL</text>`;
+    out += `<text x="${rx}" y="39" fill="#F8FAFC" font-family="ui-monospace, monospace" font-size="12" font-weight="800">&Oslash;${fmtNominalClean(res.d)}</text>`;
+
+    out += `<line x1="${rx}" y1="48" x2="${W - 10}" y2="48" stroke="#222C3A" stroke-width="1"/>`;
+
+    if (fitType === "clearance") {
+      out += `<text x="${rx}" y="66" fill="#34D399" font-family="sans-serif" font-size="8.5" font-weight="800">MIN CLEAR.</text>`;
+      out += `<text x="${rx}" y="82" fill="#ECFDF5" font-family="ui-monospace, monospace" font-size="13" font-weight="800">${fmtUm(res.minClrOrMaxInt)} &micro;m</text>`;
+      out += `<text x="${rx}" y="108" fill="#34D399" font-family="sans-serif" font-size="8.5" font-weight="800">MAX CLEAR.</text>`;
+      out += `<text x="${rx}" y="124" fill="#ECFDF5" font-family="ui-monospace, monospace" font-size="13" font-weight="800">${fmtUm(res.maxClrOrMinInt)} &micro;m</text>`;
+    } else if (fitType === "interference") {
+      const minInt = Math.abs(res.maxClrOrMinInt);
+      const maxInt = Math.abs(res.minClrOrMaxInt);
+      out += `<text x="${rx}" y="66" fill="#FB7185" font-family="sans-serif" font-size="8.5" font-weight="800">MIN INTERF.</text>`;
+      out += `<text x="${rx}" y="82" fill="#FFF1F2" font-family="ui-monospace, monospace" font-size="13" font-weight="800">${fmtUm(minInt, false)} &micro;m</text>`;
+      out += `<text x="${rx}" y="108" fill="#FB7185" font-family="sans-serif" font-size="8.5" font-weight="800">MAX INTERF.</text>`;
+      out += `<text x="${rx}" y="124" fill="#FFF1F2" font-family="ui-monospace, monospace" font-size="13" font-weight="800">${fmtUm(maxInt, false)} &micro;m</text>`;
+    } else {
+      const maxClr = res.maxClrOrMinInt;
+      const maxInt = Math.abs(res.minClrOrMaxInt);
+      out += `<text x="${rx}" y="66" fill="#34D399" font-family="sans-serif" font-size="8.5" font-weight="800">MAX CLEAR.</text>`;
+      out += `<text x="${rx}" y="82" fill="#ECFDF5" font-family="ui-monospace, monospace" font-size="13" font-weight="800">${fmtUm(maxClr)} &micro;m</text>`;
+      out += `<text x="${rx}" y="108" fill="#FB7185" font-family="sans-serif" font-size="8.5" font-weight="800">MAX INTERF.</text>`;
+      out += `<text x="${rx}" y="124" fill="#FFF1F2" font-family="ui-monospace, monospace" font-size="13" font-weight="800">${fmtUm(maxInt, false)} &micro;m</text>`;
+    }
+
+    // Mini status pill at bottom right of SVG
+    const pillText = fitType === "clearance" ? "FREE PLAY" : fitType === "interference" ? "PRESS FIT" : "MIXED ZONE";
+    out += `<rect x="${rx}" y="146" width="72" height="22" rx="5" fill="${stateColor}" fill-opacity="0.18" stroke="${stateColor}" stroke-width="1"/>`;
+    out += `<text x="${rx + 36}" y="160.5" fill="${stateColor}" font-family="ui-monospace, monospace" font-size="9" font-weight="800" text-anchor="middle">${pillText}</text>`;
+
+    svg.innerHTML = out;
+  }
+
+  /* =========================================================================
+     App State & UI Binding
+     ========================================================================= */
+  const state = {
+    d: 25,
+    holeLetter: "H",
+    holeGrade: 7,
+    shaftLetter: "g",
+    shaftGrade: 6,
+    lastCopyText: ""
+  };
+
+  const els = {
+    nominalInput: document.getElementById("nominalInput"),
+    nominalBox: document.getElementById("nominalBox"),
+    validationMsg: document.getElementById("validationMsg"),
+    stepBadge: document.getElementById("stepBadge"),
+    holeCode: document.getElementById("holeCode"),
+    shaftCode: document.getElementById("shaftCode"),
+    fitBanner: document.getElementById("fitBanner"),
+    fitTypeLabel: document.getElementById("fitTypeLabel"),
+    fitMetricsRight: document.getElementById("fitMetricsRight"),
+    holeCardTitle: document.getElementById("holeCardTitle"),
+    holeItPill: document.getElementById("holeItPill"),
+    holeES: document.getElementById("holeES"),
+    holeEI: document.getElementById("holeEI"),
+    holeMax: document.getElementById("holeMax"),
+    holeMin: document.getElementById("holeMin"),
+    holeMean: document.getElementById("holeMean"),
+    shaftCardTitle: document.getElementById("shaftCardTitle"),
+    shaftItPill: document.getElementById("shaftItPill"),
+    shaftES: document.getElementById("shaftES"),
+    shaftEI: document.getElementById("shaftEI"),
+    shaftMax: document.getElementById("shaftMax"),
+    shaftMin: document.getElementById("shaftMin"),
+    shaftMean: document.getElementById("shaftMean"),
+    presetChips: Array.from(document.querySelectorAll(".preset-chip")),
+    copyBtn: document.getElementById("copyBtn"),
+    copyToast: document.getElementById("copyToast"),
+    toastBody: document.getElementById("toastBody")
+  };
+
+  function syncPresetsHighlight() {
+    const h = state.holeLetter + state.holeGrade;
+    const s = state.shaftLetter + state.shaftGrade;
+    els.presetChips.forEach(chip => {
+      const match = Number(chip.dataset.d) === state.d && chip.dataset.h === h && chip.dataset.s === s;
+      chip.classList.toggle("active", match);
+    });
+  }
+
+  function updateUI() {
+    const valid = Number.isFinite(state.d) && state.d > 0 && state.d <= 500;
+    els.nominalBox.classList.toggle("invalid", !valid);
+    els.validationMsg.classList.toggle("visible", !valid);
+    if (!valid) return;
+
+    const res = solveFit(state.d, state.holeLetter, state.holeGrade, state.shaftLetter, state.shaftGrade);
+    state.lastCopyText = buildCopyString(res);
+
+    els.stepBadge.textContent = res.stepLabel;
+    els.holeCode.textContent = res.hole.code;
+    els.shaftCode.textContent = res.shaft.code;
+
+    // Fit Banner
+    els.fitBanner.className = "fit-banner state-" + res.fitType;
+    if (res.fitType === "clearance") {
+      els.fitTypeLabel.textContent = "Clearance Fit";
+      els.fitMetricsRight.innerHTML = `
+        <div class="fit-metric-line"><span>MIN CLR </span>${fmtUm(res.minClrOrMaxInt)} &micro;m</div>
+        <div class="fit-metric-line"><span>MAX CLR </span>${fmtUm(res.maxClrOrMinInt)} &micro;m</div>
+      `;
+    } else if (res.fitType === "interference") {
+      els.fitTypeLabel.textContent = "Interference Fit";
+      els.fitMetricsRight.innerHTML = `
+        <div class="fit-metric-line"><span>MIN INT </span>${fmtUm(Math.abs(res.maxClrOrMinInt), false)} &micro;m</div>
+        <div class="fit-metric-line"><span>MAX INT </span>${fmtUm(Math.abs(res.minClrOrMaxInt), false)} &micro;m</div>
+      `;
+    } else {
+      els.fitTypeLabel.textContent = "Transition Fit";
+      els.fitMetricsRight.innerHTML = `
+        <div class="fit-metric-line"><span>MAX CLR </span>${fmtUm(res.maxClrOrMinInt)} &micro;m</div>
+        <div class="fit-metric-line"><span>MAX INT </span>${fmtUm(Math.abs(res.minClrOrMaxInt), false)} &micro;m</div>
+      `;
+    }
+
+    // Hole Card
+    els.holeCardTitle.textContent = "Hole " + res.hole.code;
+    els.holeItPill.textContent = `IT ${res.hole.it} µm`;
+    els.holeES.textContent = fmtUm(res.hole.upper);
+    els.holeEI.textContent = fmtUm(res.hole.lower);
+    els.holeMax.textContent = fmtMm3(res.hole.maxLimit);
+    els.holeMin.textContent = fmtMm3(res.hole.minLimit);
+    els.holeMean.textContent = fmtMm4(res.hole.meanTarget) + " mm";
+
+    // Shaft Card
+    els.shaftCardTitle.textContent = "Shaft " + res.shaft.code;
+    els.shaftItPill.textContent = `IT ${res.shaft.it} µm`;
+    els.shaftES.textContent = fmtUm(res.shaft.upper);
+    els.shaftEI.textContent = fmtUm(res.shaft.lower);
+    els.shaftMax.textContent = fmtMm3(res.shaft.maxLimit);
+    els.shaftMin.textContent = fmtMm3(res.shaft.minLimit);
+    els.shaftMean.textContent = fmtMm4(res.shaft.meanTarget) + " mm";
+
+    renderDiagram(res);
+    syncPresetsHighlight();
+  }
+
+  // Nominal Input & Stepper Buttons
+  els.nominalInput.addEventListener("input", () => {
+    const v = parseFloat(els.nominalInput.value);
+    state.d = v;
+    updateUI();
+  });
+
+  document.getElementById("btnDec").addEventListener("click", () => {
+    const cur = Number.isFinite(state.d) ? state.d : 25;
+    const step = cur > 100 ? 10 : cur > 30 ? 5 : 1;
+    state.d = Math.max(1, Math.round((cur - step) * 10) / 10);
+    els.nominalInput.value = fmtNominalClean(state.d);
+    updateUI();
+  });
+
+  document.getElementById("btnInc").addEventListener("click", () => {
+    const cur = Number.isFinite(state.d) ? state.d : 25;
+    const step = cur >= 100 ? 10 : cur >= 30 ? 5 : 1;
+    state.d = Math.min(500, Math.round((cur + step) * 10) / 10);
+    els.nominalInput.value = fmtNominalClean(state.d);
+    updateUI();
+  });
+
+  // Preset Chips
+  els.presetChips.forEach(chip => {
+    chip.addEventListener("click", () => {
+      state.d = Number(chip.dataset.d);
+      const hMatch = chip.dataset.h.match(/^([A-Z]+)(\d+)$/);
+      const sMatch = chip.dataset.s.match(/^([a-z]+)(\d+)$/);
+      state.holeLetter = hMatch[1];
+      state.holeGrade = Number(hMatch[2]);
+      state.shaftLetter = sMatch[1];
+      state.shaftGrade = Number(sMatch[2]);
+      els.nominalInput.value = fmtNominalClean(state.d);
+      updateUI();
+    });
+  });
+
+  /* =========================================================================
+     Rotary-Wheel Class Picker (OD-01 Option B)
+     ========================================================================= */
+  const sheet = {
+    backdrop: document.getElementById("wheelSheetBackdrop"),
+    title: document.getElementById("sheetTitle"),
+    preview: document.getElementById("sheetPreview"),
+    letterWheel: document.getElementById("letterWheel"),
+    gradeWheel: document.getElementById("gradeWheel"),
+    letterFocus: document.getElementById("letterFocusBand"),
+    gradeFocus: document.getElementById("gradeFocusBand"),
+    mode: "hole", // 'hole' | 'shaft'
+    tempLetter: "H",
+    tempGrade: 7
+  };
+
+  const ITEM_H = 44;
+
+  function renderWheelItems(container, items, selectedVal, onPick) {
+    container.innerHTML = "";
+    items.forEach((val, idx) => {
+      const div = document.createElement("div");
+      div.className = "wheel-item" + (val === selectedVal ? " selected" : "");
+      div.textContent = typeof val === "number" ? "IT" + val : val;
+      div.dataset.index = idx;
+      div.addEventListener("click", () => {
+        container.scrollTo({ top: idx * ITEM_H, behavior: "smooth" });
+        onPick(val);
+      });
+      container.appendChild(div);
+    });
+    const idx = items.indexOf(selectedVal);
+    if (idx >= 0) {
+      container.scrollTop = idx * ITEM_H;
+    }
+  }
+
+  function highlightWheelSelection(container, items, selectedVal) {
+    const children = container.children;
+    for (let i = 0; i < children.length; i++) {
+      children[i].classList.toggle("selected", items[i] === selectedVal);
+    }
+  }
+
+  function updateSheetPreview() {
+    const validD = (Number.isFinite(state.d) && state.d > 0 && state.d <= 500) ? state.d : 25;
+    const z = calcZone(validD, sheet.tempLetter, sheet.tempGrade, sheet.mode === "hole");
+    sheet.preview.textContent = `${z.code} (${fmtUm(z.upper)} / ${fmtUm(z.lower)} µm)`;
+    sheet.preview.style.color = sheet.mode === "hole" ? "var(--cyan)" : "var(--amber-bright)";
+  }
+
+  function openWheelSheet(mode) {
+    sheet.mode = mode;
+    const isHole = mode === "hole";
+    const letters = isHole ? HOLE_LETTERS : SHAFT_LETTERS;
+    sheet.tempLetter = isHole ? state.holeLetter : state.shaftLetter;
+    sheet.tempGrade = isHole ? state.holeGrade : state.shaftGrade;
+
+    sheet.title.textContent = isHole ? "Select Hole Class" : "Select Shaft Class";
+    sheet.title.style.color = isHole ? "var(--cyan)" : "var(--amber-bright)";
+    const accent = isHole ? "var(--cyan)" : "var(--amber)";
+    sheet.letterFocus.style.borderColor = accent;
+    sheet.gradeFocus.style.borderColor = accent;
+    document.getElementById("wheelApply").style.background = accent;
+
+    renderWheelItems(sheet.letterWheel, letters, sheet.tempLetter, (val) => {
+      sheet.tempLetter = val;
+      highlightWheelSelection(sheet.letterWheel, letters, val);
+      updateSheetPreview();
+    });
+
+    renderWheelItems(sheet.gradeWheel, IT_GRADES, sheet.tempGrade, (val) => {
+      sheet.tempGrade = val;
+      highlightWheelSelection(sheet.gradeWheel, IT_GRADES, val);
+      updateSheetPreview();
+    });
+
+    updateSheetPreview();
+    sheet.backdrop.classList.add("open");
+    sheet.backdrop.setAttribute("aria-hidden", "false");
+  }
+
+  function closeWheelSheet() {
+    sheet.backdrop.classList.remove("open");
+    sheet.backdrop.setAttribute("aria-hidden", "true");
+  }
+
+  let scrollTimerL = null, scrollTimerG = null;
+  sheet.letterWheel.addEventListener("scroll", () => {
+    clearTimeout(scrollTimerL);
+    scrollTimerL = setTimeout(() => {
+      const letters = sheet.mode === "hole" ? HOLE_LETTERS : SHAFT_LETTERS;
+      const idx = Math.max(0, Math.min(letters.length - 1, Math.round(sheet.letterWheel.scrollTop / ITEM_H)));
+      sheet.tempLetter = letters[idx];
+      highlightWheelSelection(sheet.letterWheel, letters, sheet.tempLetter);
+      updateSheetPreview();
+    }, 55);
+  });
+
+  sheet.gradeWheel.addEventListener("scroll", () => {
+    clearTimeout(scrollTimerG);
+    scrollTimerG = setTimeout(() => {
+      const idx = Math.max(0, Math.min(IT_GRADES.length - 1, Math.round(sheet.gradeWheel.scrollTop / ITEM_H)));
+      sheet.tempGrade = IT_GRADES[idx];
+      highlightWheelSelection(sheet.gradeWheel, IT_GRADES, sheet.tempGrade);
+      updateSheetPreview();
+    }, 55);
+  });
+
+  function nudgeWheel(which, delta) {
+    if (which === "letter") {
+      const letters = sheet.mode === "hole" ? HOLE_LETTERS : SHAFT_LETTERS;
+      const idx = Math.max(0, Math.min(letters.length - 1, letters.indexOf(sheet.tempLetter) + delta));
+      sheet.tempLetter = letters[idx];
+      sheet.letterWheel.scrollTo({ top: idx * ITEM_H, behavior: "smooth" });
+      highlightWheelSelection(sheet.letterWheel, letters, sheet.tempLetter);
+    } else {
+      const idx = Math.max(0, Math.min(IT_GRADES.length - 1, IT_GRADES.indexOf(sheet.tempGrade) + delta));
+      sheet.tempGrade = IT_GRADES[idx];
+      sheet.gradeWheel.scrollTo({ top: idx * ITEM_H, behavior: "smooth" });
+      highlightWheelSelection(sheet.gradeWheel, IT_GRADES, sheet.tempGrade);
+    }
+    updateSheetPreview();
+  }
+
+  document.getElementById("letterUp").addEventListener("click", () => nudgeWheel("letter", -1));
+  document.getElementById("letterDown").addEventListener("click", () => nudgeWheel("letter", 1));
+  document.getElementById("gradeUp").addEventListener("click", () => nudgeWheel("grade", -1));
+  document.getElementById("gradeDown").addEventListener("click", () => nudgeWheel("grade", 1));
+
+  document.getElementById("holeTrigger").addEventListener("click", () => openWheelSheet("hole"));
+  document.getElementById("shaftTrigger").addEventListener("click", () => openWheelSheet("shaft"));
+  document.getElementById("wheelCancel").addEventListener("click", closeWheelSheet);
+  sheet.backdrop.addEventListener("click", (e) => {
+    if (e.target === sheet.backdrop) closeWheelSheet();
+  });
+
+  document.getElementById("wheelApply").addEventListener("click", () => {
+    if (sheet.mode === "hole") {
+      state.holeLetter = sheet.tempLetter;
+      state.holeGrade = sheet.tempGrade;
+    } else {
+      state.shaftLetter = sheet.tempLetter;
+      state.shaftGrade = sheet.tempGrade;
+    }
+    closeWheelSheet();
+    updateUI();
+  });
+
+  /* =========================================================================
+     One-Tap Formatted Copy + Confirmation Toast
+     ========================================================================= */
+  let toastTimer = null;
+
+  function showToast(text) {
+    els.toastBody.textContent = text;
+    els.copyToast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      els.copyToast.classList.remove("show");
+    }, 3000);
+  }
+
+  function copyTextFallback(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+
+  els.copyBtn.addEventListener("click", () => {
+    if (!state.lastCopyText) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(state.lastCopyText).catch(() => copyTextFallback(state.lastCopyText));
+    } else {
+      copyTextFallback(state.lastCopyText);
+    }
+    showToast(state.lastCopyText);
+  });
+
+  // Initial render: Ø25 H7/g6 (per OD-03)
+  updateUI();
+})();
+</script>
+</body>
+</html>
