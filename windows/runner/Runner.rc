@@ -89,11 +89,11 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "io.github.yourname" "\0"
+            VALUE "CompanyName", "io.github.marnixteunissen" "\0"
             VALUE "FileDescription", "iso_tolerance_app" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "iso_tolerance_app" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 io.github.yourname. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 io.github.marnixteunissen. All rights reserved." "\0"
             VALUE "OriginalFilename", "iso_tolerance_app.exe" "\0"
             VALUE "ProductName", "iso_tolerance_app" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
