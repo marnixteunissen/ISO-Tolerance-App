@@ -1,0 +1,3 @@
+{
+  "install": "if ! command -v flutter >/dev/null 2>&1; then git clone --depth 1 -b stable https://github.com/flutter/flutter.git /home/antigravity/flutter && sudo ln -sf /home/antigravity/flutter/bin/flutter /usr/local/bin/flutter && sudo ln -sf /home/antigravity/flutter/bin/dart /usr/local/bin/dart; fi && flutter precache --no-android --no-ios --no-web && flutter pub get"
+}
