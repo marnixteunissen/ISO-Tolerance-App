@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ISO 286 Fit Companion — 02 Technical CAD Blueprint</title>
+<style>
+  :root {
+    --bg-outer: #050E18;
+    --bp-deep: #091B2E;
+    --bp-surface: #0D243D;
+    --bp-surface-2: #112D4B;
+    --bp-cell: #0A1E33;
+    --bp-grid-minor: rgba(125, 211, 252, 0.055);
+    --bp-grid-major: rgba(125, 211, 252, 0.13);
+    --bp-line: rgba(147, 197, 253, 0.28);
+    --bp-line-strong: rgba(147, 197, 253, 0.56);
+
+    --ink-white: #F0F7FF;
+    --ink-soft: #9BC4E6;
+    --ink-muted: #5F89B0;
+
+    --cad-cyan: #38BDF8;
+    --cad-cyan-bg: rgba(56, 189, 248, 0.14);
+    --cad-gold: #FACC15;
+    --cad-gold-bg: rgba(250, 204, 21, 0.14);
+    --cad-teal: #2DD4BF;
+    --cad-teal-bg: rgba(45, 212, 191, 0.14);
+    --cad-coral: #FB7185;
+    --cad-coral-bg: rgba(251, 113, 133, 0.15);
+
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --font-tech: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-outer);
+    color: var(--ink-white);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    min-height: 100vh;
+  }
+
+  /* Desktop 390x844 Mobile Frame Shell */
+  .preview-shell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 16px 12px 32px;
+    background:
+      linear-gradient(var(--bp-grid-minor) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bp-grid-minor) 1px, transparent 1px),
+      var(--bg-outer);
+    background-size: 20px 20px;
+  }
+
+  .preview-bar {
+    width: 390px;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding: 6px 10px;
+    background: var(--bp-surface);
+    border: 1px solid var(--bp-line);
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+
+  .preview-bar strong {
+    color: var(--cad-cyan);
+    letter-spacing: 0.04em;
+  }
+
+  .preview-tag {
+    border: 1px solid var(--bp-line);
+    padding: 1px 6px;
+    color: var(--cad-gold);
+    font-size: 10px;
+  }
+
+  .phone-frame {
+    width: 390px;
+    height: 844px;
+    background-color: var(--bp-deep);
+    background-image:
+      linear-gradient(var(--bp-grid-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bp-grid-major) 1px, transparent 1px),
+      linear-gradient(var(--bp-grid-minor) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bp-grid-minor) 1px, transparent 1px);
+    background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+    border-radius: 28px;
+    border: 2px solid var(--bp-line-strong);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(56, 189, 248, 0.15);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (max-width: 440px) {
+    .preview-shell { padding: 0; }
+    .preview-bar { display: none; }
+    .phone-frame {
+      width: 100vw;
+      height: 100dvh;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+  }
+
+  /* Blueprint Drafting Title Block Header */
+  .title-block {
+    background: rgba(9, 27, 46, 0.94);
+    border-bottom: 1.5px solid var(--bp-line-strong);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    flex-shrink: 0;
+  }
+
+  .tb-main {
+    padding: 10px 12px;
+    border-right: 1px solid var(--bp-line);
+  }
+
+  .tb-code {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: var(--cad-cyan);
+    text-transform: uppercase;
+  }
+
+  .tb-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ink-white);
+    margin-top: 2px;
+  }
+
+  .tb-meta {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    font-size: 9.5px;
+    color: var(--ink-soft);
+    min-width: 104px;
+  }
+
+  .tb-meta-cell {
+    padding: 4px 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .tb-meta-cell:first-child {
+    border-bottom: 1px solid var(--bp-line);
+  }
+  .tb-meta-cell strong {
+    color: var(--cad-gold);
+    font-weight: 700;
+  }
+
+  /* Scroll Body */
+  .bp-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px 78px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--bp-line) transparent;
+  }
+
+  /* Sample Fits Bar */
+  .presets-bar {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .presets-bar::-webkit-scrollbar { display: none; }
+
+  .bp-preset {
+    flex-shrink: 0;
+    background: rgba(13, 36, 61, 0.9);
+    border: 1px solid var(--bp-line);
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 9px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .bp-preset:hover { border-color: var(--cad-cyan); color: var(--ink-white); }
+  .bp-preset.active {
+    background: var(--cad-cyan-bg);
+    border-color: var(--cad-cyan);
+    color: var(--ink-white);
+    box-shadow: inset 0 -2px 0 var(--cad-cyan);
+  }
+
+  /* Blueprint Frame Box */
+  .bp-box {
+    background: rgba(10, 30, 51, 0.88);
+    border: 1px solid var(--bp-line-strong);
+    position: relative;
+  }
+
+  /* Subtle CAD corner ticks */
+  .bp-box::before,
+  .bp-box::after {
+    content: "";
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    pointer-events: none;
+  }
+  .bp-box::before {
+    top: -1px; left: -1px;
+    border-top: 2px solid var(--cad-cyan);
+    border-left: 2px solid var(--cad-cyan);
+  }
+  .bp-box::after {
+    bottom: -1px; right: -1px;
+    border-bottom: 2px solid var(--cad-cyan);
+    border-right: 2px solid var(--cad-cyan);
+  }
+
+  .bp-box-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 9px;
+    border-bottom: 1px solid var(--bp-line);
+    background: rgba(17, 45, 75, 0.65);
+    font-size: 9.5px;
+    letter-spacing: 0.07em;
+    color: var(--ink-soft);
+  }
+
+  /* Input Spec Row */
+  .spec-inputs {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 1fr;
+  }
+
+  .spec-cell {
+    padding: 8px 9px;
+    border-right: 1px solid var(--bp-line);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .spec-cell:last-child { border-right: none; }
+
+  .cell-label {
+    font-size: 9px;
+    letter-spacing: 0.09em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+
+  .nom-edit-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    border-bottom: 1px dashed var(--bp-line-strong);
+    padding-bottom: 2px;
+  }
+  .nom-edit-wrap:focus-within {
+    border-bottom-color: var(--cad-gold);
+  }
+  .nom-edit-wrap.invalid {
+    border-bottom-color: var(--cad-coral);
+  }
+
+  .nom-phi {
+    font-size: 16px;
+    color: var(--cad-cyan);
+    font-weight: 700;
+  }
+
+  .nom-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--ink-white);
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 700;
+    padding: 0;
+  }
+
+  .nom-unit {
+    font-size: 10px;
+    color: var(--ink-muted);
+  }
+
+  .class-cell-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 8px 9px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: var(--ink-white);
+    font-family: var(--font-mono);
+    border-right: 1px solid var(--bp-line);
+    transition: background 0.12s;
+  }
+  .class-cell-btn:last-child { border-right: none; }
+  .class-cell-btn:hover { background: rgba(56, 189, 248, 0.08); }
+  .class-cell-btn.active-edit {
+    background: rgba(56, 189, 248, 0.16);
+    box-shadow: inset 0 -2px 0 var(--cad-cyan);
+  }
+  .class-cell-btn.shaft-btn.active-edit {
+    background: rgba(250, 204, 21, 0.14);
+    box-shadow: inset 0 -2px 0 var(--cad-gold);
+  }
+
+  .class-cell-val {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .class-cell-code {
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .hole-btn .class-cell-code { color: var(--cad-cyan); }
+  .shaft-btn .class-cell-code { color: var(--cad-gold); }
+
+  .edit-caret {
+    font-size: 9px;
+    color: var(--ink-muted);
+  }
+
+  .err-strip {
+    display: none;
+    padding: 5px 9px;
+    font-size: 10px;
+    color: var(--cad-coral);
+    background: var(--cad-coral-bg);
+    border-top: 1px solid var(--cad-coral);
+  }
+  .err-strip.visible { display: block; }
+
+  /* Quick-Tap Letter + IT-Grade Matrix Picker (OD-01 Option A) */
+  .matrix-panel {
+    display: none;
+    border-top: 1.5px solid var(--bp-line-strong);
+    background: rgba(8, 22, 38, 0.96);
+    padding: 8px 9px 10px;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .matrix-panel.open { display: flex; }
+
+  .matrix-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+  }
+  .matrix-mode-lbl {
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .matrix-close {
+    background: transparent;
+    border: 1px solid var(--bp-line);
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    cursor: pointer;
+  }
+  .matrix-close:hover { border-color: var(--ink-white); color: var(--ink-white); }
+
+  .matrix-subhead {
+    font-size: 8.5px;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .fav-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .fav-btn {
+    background: var(--bp-surface);
+    border: 1px solid var(--bp-line);
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    cursor: pointer;
+  }
+  .fav-btn.active {
+    background: var(--cad-cyan);
+    color: #061524;
+    border-color: var(--cad-cyan);
+  }
+  .matrix-panel.shaft-mode .fav-btn.active {
+    background: var(--cad-gold);
+    border-color: var(--cad-gold);
+  }
+
+  .matrix-grid-letters {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    border-top: 1px solid var(--bp-line);
+    border-left: 1px solid var(--bp-line);
+  }
+
+  .matrix-grid-grades {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    border-top: 1px solid var(--bp-line);
+    border-left: 1px solid var(--bp-line);
+  }
+
+  .m-cell {
+    height: 32px;
+    background: var(--bp-cell);
+    border: none;
+    border-right: 1px solid var(--bp-line);
+    border-bottom: 1px solid var(--bp-line);
+    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .m-cell:hover {
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--ink-white);
+  }
+  .m-cell.selected {
+    background: var(--cad-cyan);
+    color: #051322;
+  }
+  .matrix-panel.shaft-mode .m-cell.selected {
+    background: var(--cad-gold);
+    color: #051322;
+  }
+
+  /* CAD Diagram Container */
+  #cadSvg {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: rgba(7, 21, 37, 0.72);
+  }
+
+  /* Engineering Fit Status Bar */
+  .fit-strip {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    border: 1px solid var(--bp-line-strong);
+    background: rgba(10, 30, 51, 0.92);
+  }
+
+  .fit-tag-box {
+    padding: 8px 11px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-right: 1px solid var(--bp-line);
+    min-width: 118px;
+  }
+  .fit-tag-sub {
+    font-size: 8.5px;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+  .fit-tag-val {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .fit-strip.clearance .fit-tag-box { background: var(--cad-teal-bg); }
+  .fit-strip.clearance .fit-tag-val { color: var(--cad-teal); }
+  .fit-strip.transition .fit-tag-box { background: var(--cad-gold-bg); }
+  .fit-strip.transition .fit-tag-val { color: var(--cad-gold); }
+  .fit-strip.interference .fit-tag-box { background: var(--cad-coral-bg); }
+  .fit-strip.interference .fit-tag-val { color: var(--cad-coral); }
+
+  .fit-nums-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .fit-num-cell {
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .fit-num-cell:first-child { border-right: 1px solid var(--bp-line); }
+  .fit-num-lbl {
+    font-size: 8.5px;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+  .fit-num-val {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-white);
+    margin-top: 2px;
+  }
+  .fit-num-mm {
+    font-size: 9.5px;
+    color: var(--ink-soft);
+  }
+
+  /* Technical Data Table */
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+  .spec-table th,
+  .spec-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--bp-line);
+    border-right: 1px solid var(--bp-line);
+    text-align: right;
+  }
+  .spec-table th:first-child,
+  .spec-table td:first-child {
+    text-align: left;
+    color: var(--ink-soft);
+    font-size: 10px;
+    letter-spacing: 0.03em;
+  }
+  .spec-table th:last-child,
+  .spec-table td:last-child { border-right: none; }
+  .spec-table tr:last-child td { border-bottom: none; }
+
+  .spec-table thead th {
+    background: rgba(17, 45, 75, 0.72);
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+  .th-hole { color: var(--cad-cyan) !important; }
+  .th-shaft { color: var(--cad-gold) !important; }
+
+  .row-cam td {
+    background: rgba(56, 189, 248, 0.08);
+    font-weight: 700;
+    color: var(--ink-white);
+  }
+  .row-cam td:first-child {
+    color: var(--cad-cyan);
+  }
+
+  /* Bottom Action Bar */
+  .bp-footer {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 9px 12px 12px;
+    background: rgba(9, 27, 46, 0.96);
+    border-top: 1.5px solid var(--bp-line-strong);
+    display: flex;
+    gap: 8px;
+    z-index: 10;
+  }
+
+  .bp-copy-btn {
+    flex: 1;
+    height: 44px;
+    background: var(--cad-cyan);
+    border: 1px solid #7DD3FC;
+    color: #051322;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: filter 0.12s, transform 0.08s;
+  }
+  .bp-copy-btn:active { transform: scale(0.985); filter: brightness(0.92); }
+
+  /* Blueprint Toast */
+  .bp-toast {
+    position: absolute;
+    left: 12px; right: 12px;
+    bottom: 68px;
+    background: #072233;
+    border: 1.5px solid var(--cad-teal);
+    padding: 9px 11px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+    z-index: 30;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+  }
+  .bp-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .bp-toast-title {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--cad-teal);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .bp-toast-msg {
+    font-size: 10.5px;
+    color: var(--ink-white);
+    line-height: 1.35;
+    word-break: break-word;
+  }
+</style>
+</head>
+<body>
+<div class="preview-shell">
+  <div class="preview-bar">
+    <span><strong>02 / CAD BLUEPRINT</strong> &bull; Letter + IT Matrix UX</span>
+    <span class="preview-tag">390&times;844</span>
+  </div>
+
+  <div class="phone-frame" role="application" aria-label="ISO 286 Tolerance Calculator - Technical CAD Blueprint">
+    <!-- Drafting Title Block -->
+    <header class="title-block">
+      <div class="tb-main">
+        <div class="tb-code">ISO 286-1 / 286-2 &bull; DWG SHEET 01</div>
+        <div class="tb-title">LIMITS &amp; FITS CALCULATOR</div>
+      </div>
+      <div class="tb-meta">
+        <div class="tb-meta-cell"><span>STEP</span><strong id="bpStep">18–30</strong></div>
+        <div class="tb-meta-cell"><span>UNIT</span><strong>mm / &micro;m</strong></div>
+      </div>
+    </header>
+
+    <main class="bp-scroll">
+      <!-- 5 Sample Fits Strip -->
+      <div class="presets-bar" aria-label="Sample Fits">
+        <button class="bp-preset active" data-d="25" data-h="H7" data-s="g6">25 H7/g6</button>
+        <button class="bp-preset" data-d="25" data-h="H7" data-s="p6">25 H7/p6</button>
+        <button class="bp-preset" data-d="40" data-h="H7" data-s="k6">40 H7/k6</button>
+        <button class="bp-preset" data-d="12" data-h="H8" data-s="f7">12 H8/f7</button>
+        <button class="bp-preset" data-d="50" data-h="H7" data-s="h6">50 H7/h6</button>
+      </div>
+
+      <!-- Nominal & Matrix Class Selector Block -->
+      <section class="bp-box" aria-label="Input Specification">
+        <div class="bp-box-head">
+          <span>01 // SPEC INPUT</span>
+          <span id="pickerHint">TAP CLASS FOR MATRIX</span>
+        </div>
+
+        <div class="spec-inputs">
+          <div class="spec-cell">
+            <span class="cell-label">Nominal (D)</span>
+            <div class="nom-edit-wrap" id="nomWrap">
+              <span class="nom-phi">&Oslash;</span>
+              <input
+                id="nomInput"
+                class="nom-input"
+                type="number"
+                inputmode="decimal"
+                step="any"
+                min="0.1"
+                max="500"
+                value="25"
+                aria-label="Nominal diameter in millimeters"
+              >
+              <span class="nom-unit">mm</span>
+            </div>
+          </div>
+
+          <button class="class-cell-btn hole-btn" id="btnHoleMatrix" type="button" aria-expanded="false">
+            <span class="cell-label">Hole Class</span>
+            <div class="class-cell-val">
+              <span class="class-cell-code" id="holeDisp">H7</span>
+              <span class="edit-caret">&#9662;</span>
+            </div>
+          </button>
+
+          <button class="class-cell-btn shaft-btn" id="btnShaftMatrix" type="button" aria-expanded="false">
+            <span class="cell-label">Shaft Class</span>
+            <div class="class-cell-val">
+              <span class="class-cell-code" id="shaftDisp">g6</span>
+              <span class="edit-caret">&#9662;</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="err-strip" id="errStrip">ERR: D OUT OF ISO 286 RANGE (0 &lt; D &le; 500 mm)</div>
+
+        <!-- Inline Quick-Tap Letter + IT-Grade Matrix Picker (OD-01 Option A) -->
+        <div class="matrix-panel" id="matrixPanel" aria-label="Tolerance Class Matrix Picker">
+          <div class="matrix-top">
+            <span class="matrix-mode-lbl" id="matrixModeLbl">HOLE MATRIX // TAP LETTER + IT</span>
+            <button class="matrix-close" id="matrixClose" type="button">DONE [&times;]</button>
+          </div>
+
+          <div>
+            <div class="matrix-subhead">Preferred ISO Favorites</div>
+            <div class="fav-row" id="favRow"></div>
+          </div>
+
+          <div>
+            <div class="matrix-subhead">Fundamental Deviation Letter</div>
+            <div class="matrix-grid-letters" id="letterMatrix"></div>
+          </div>
+
+          <div>
+            <div class="matrix-subhead">Tolerance Grade (IT)</div>
+            <div class="matrix-grid-grades" id="gradeMatrix"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Visual Fit Diagram (CAD Blueprint Style) -->
+      <section class="bp-box" aria-label="Proportional Fit Diagram">
+        <div class="bp-box-head">
+          <span>02 // TOLERANCE ZONE DIAGRAM</span>
+          <span id="diagCallout">&Oslash;25 H7/g6</span>
+        </div>
+        <svg id="cadSvg" viewBox="0 0 364 192" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CAD Blueprint proportional tolerance zone diagram"></svg>
+      </section>
+
+      <!-- Fit Classification Strip -->
+      <section class="fit-strip clearance" id="fitStrip" aria-live="polite">
+        <div class="fit-tag-box">
+          <span class="fit-tag-sub">FIT CLASS</span>
+          <span class="fit-tag-val" id="fitClassVal">CLEARANCE</span>
+        </div>
+        <div class="fit-nums-grid" id="fitNumsGrid">
+          <div class="fit-num-cell">
+            <span class="fit-num-lbl">MIN CLEARANCE</span>
+            <span class="fit-num-val">+7 &micro;m</span>
+            <span class="fit-num-mm">+0.007 mm</span>
+          </div>
+          <div class="fit-num-cell">
+            <span class="fit-num-lbl">MAX CLEARANCE</span>
+            <span class="fit-num-val">+41 &micro;m</span>
+            <span class="fit-num-mm">+0.041 mm</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Engineering Inspection Table -->
+      <section class="bp-box" aria-label="Dimensional Tolerance Table">
+        <div class="bp-box-head">
+          <span>03 // INSPECTION &amp; CAM TABLE</span>
+          <span>REF: ISO 286-2</span>
+        </div>
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th>PARAMETER</th>
+              <th class="th-hole" id="thHole">HOLE H7</th>
+              <th class="th-shaft" id="thShaft">SHAFT g6</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Upper Dev (ES / es)</td>
+              <td id="tdHoleES">+21 &micro;m</td>
+              <td id="tdShaftES">-7 &micro;m</td>
+            </tr>
+            <tr>
+              <td>Lower Dev (EI / ei)</td>
+              <td id="tdHoleEI">0 &micro;m</td>
+              <td id="tdShaftEI">-20 &micro;m</td>
+            </tr>
+            <tr>
+              <td>Tol. Width (IT)</td>
+              <td id="tdHoleIT">21 &micro;m</td>
+              <td id="tdShaftIT">13 &micro;m</td>
+            </tr>
+            <tr>
+              <td>Max Limit (mm)</td>
+              <td id="tdHoleMax">25.021</td>
+              <td id="tdShaftMax">24.993</td>
+            </tr>
+            <tr>
+              <td>Min Limit (mm)</td>
+              <td id="tdHoleMin">25.000</td>
+              <td id="tdShaftMin">24.980</td>
+            </tr>
+            <tr class="row-cam">
+              <td>CAM Mean Target</td>
+              <td id="tdHoleMean">25.0105</td>
+              <td id="tdShaftMean">24.9865</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <!-- Toast -->
+    <div class="bp-toast" id="bpToast" role="status" aria-live="polite">
+      <div class="bp-toast-title">[COPIED] CLIPBOARD READY</div>
+      <div class="bp-toast-msg" id="bpToastMsg"></div>
+    </div>
+
+    <!-- Bottom Copy Action -->
+    <footer class="bp-footer">
+      <button class="bp-copy-btn" id="bpCopyBtn" type="button">
+        <span>[&#9112;] COPY FORMATTED FIT SPEC</span>
+      </button>
+    </footer>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  const MAIN_STEPS = [3, 6, 10, 18, 30, 50, 80, 120, 180, 250, 315, 400, 500];
+  const STEP_LABELS = [
+    "0–3", "3–6", "6–10", "10–18", "18–30", "30–50",
+    "50–80", "80–120", "120–180", "180–250", "250–315", "315–400", "400–500"
+  ];
+  const IT_TABLE = {
+    4:  [3, 4, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20],
+    5:  [4, 5, 6, 8, 9, 11, 13, 15, 18, 20, 23, 25, 27],
+    6:  [6, 8, 9, 11, 13, 16, 19, 22, 25, 29, 32, 36, 40],
+    7:  [10, 12, 15, 18, 21, 25, 30, 35, 40, 46, 52, 57, 63],
+    8:  [14, 18, 22, 27, 33, 39, 46, 54, 63, 72, 81, 89, 97],
+    9:  [25, 30, 36, 43, 52, 62, 74, 87, 100, 115, 130, 140, 155],
+    10: [40, 48, 58, 70, 84, 100, 120, 140, 160, 185, 210, 230, 250],
+    11: [60, 75, 90, 110, 130, 160, 190, 220, 250, 290, 320, 360, 400],
+    12: [100, 120, 150, 180, 210, 250, 300, 350, 400, 460, 520, 570, 630]
+  };
+  const SHAFT_MAIN = {
+    d: [-20, -30, -40, -50, -65, -80, -100, -120, -145, -170, -190, -210, -230],
+    e: [-14, -20, -25, -32, -40, -50, -60, -72, -85, -100, -110, -125, -135],
+    f: [-6, -10, -13, -16, -20, -25, -30, -36, -43, -50, -56, -62, -68],
+    g: [-2, -4, -5, -6, -7, -9, -10, -12, -14, -15, -17, -18, -20],
+    h: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    k: [0, 1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 5],
+    m: [2, 4, 6, 7, 8, 9, 11, 13, 15, 17, 20, 21, 23],
+    n: [4, 8, 10, 12, 15, 17, 20, 23, 27, 31, 34, 37, 40],
+    p: [6, 12, 15, 18, 22, 26, 32, 37, 43, 50, 56, 62, 68]
+  };
+  const SUB_STEPS = [3, 6, 10, 18, 30, 50, 65, 80, 100, 120, 140, 160, 180, 200, 225, 250, 280, 315, 355, 400, 450, 500];
+  const SHAFT_SUB = {
+    r: [10, 15, 19, 23, 28, 34, 41, 43, 51, 54, 63, 65, 68, 77, 80, 84, 94, 98, 108, 114, 126, 132],
+    s: [14, 19, 23, 28, 35, 43, 53, 59, 71, 79, 92, 100, 108, 122, 130, 140, 158, 170, 190, 208, 232, 252]
+  };
+
+  const HOLE_LETTERS = ["D", "E", "F", "G", "H", "JS", "K", "M", "N", "P", "R", "S"];
+  const SHAFT_LETTERS = ["d", "e", "f", "g", "h", "js", "k", "m", "n", "p", "r", "s"];
+  const IT_GRADES = [4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const HOLE_FAVS = ["H6", "H7", "H8", "H9", "G7", "JS7", "K7", "N7"];
+  const SHAFT_FAVS = ["f7", "g6", "h6", "js6", "k6", "m6", "n6", "p6", "s6"];
+
+  function getStepIndex(d, steps) {
+    for (let i = 0; i < steps.length; i++) if (d <= steps[i]) return i;
+    return steps.length - 1;
+  }
+
+  function getDelta(grade, stepIdx) {
+    if (!IT_TABLE[grade] || !IT_TABLE[grade - 1]) return 0;
+    return IT_TABLE[grade][stepIdx] - IT_TABLE[grade - 1][stepIdx];
+  }
+
+  function calcZone(d, letter, grade, isHole) {
+    const stepIdx = getStepIndex(d, MAIN_STEPS);
+    const subIdx = getStepIndex(d, SUB_STEPS);
+    const it = IT_TABLE[grade][stepIdx];
+    const l = letter.toLowerCase();
+    let upper = 0, lower = 0;
+
+    if (l === "js") {
+      upper = it / 2;
+      lower = -it / 2;
+    } else if (!isHole) {
+      if (["d", "e", "f", "g", "h"].includes(l)) {
+        upper = SHAFT_MAIN[l][stepIdx];
+        lower = upper - it;
+      } else if (l === "k") {
+        lower = (grade >= 4 && grade <= 7) ? SHAFT_MAIN.k[stepIdx] : 0;
+        upper = lower + it;
+      } else if (["m", "n", "p"].includes(l)) {
+        lower = SHAFT_MAIN[l][stepIdx];
+        upper = lower + it;
+      } else {
+        lower = SHAFT_SUB[l][subIdx];
+        upper = lower + it;
+      }
+    } else {
+      if (["d", "e", "f", "g", "h"].includes(l)) {
+        lower = -SHAFT_MAIN[l][stepIdx];
+        upper = lower + it;
+      } else if (l === "k") {
+        upper = grade <= 8 ? (d <= 3 ? 0 : -SHAFT_MAIN.k[stepIdx] + getDelta(grade, stepIdx)) : 0;
+        lower = upper - it;
+      } else if (l === "m") {
+        upper = grade <= 8 ? (-SHAFT_MAIN.m[stepIdx] + getDelta(grade, stepIdx)) : -SHAFT_MAIN.m[stepIdx];
+        lower = upper - it;
+      } else if (l === "n") {
+        upper = grade <= 8 ? (d <= 3 ? -SHAFT_MAIN.n[stepIdx] : -SHAFT_MAIN.n[stepIdx] + getDelta(grade, stepIdx)) : (d <= 3 ? -SHAFT_MAIN.n[stepIdx] : 0);
+        lower = upper - it;
+      } else {
+        const baseEi = l === "p" ? SHAFT_MAIN.p[stepIdx] : SHAFT_SUB[l][subIdx];
+        upper = (grade <= 7 && d > 3) ? (-baseEi + getDelta(grade, stepIdx)) : -baseEi;
+        lower = upper - it;
+      }
+    }
+
+    return {
+      code: letter + grade,
+      upper, lower, it,
+      maxLimit: d + upper / 1000,
+      minLimit: d + lower / 1000,
+      meanTarget: d + (upper + lower) / 2000
+    };
+  }
+
+  function solveFit(d, hl, hg, sl, sg) {
+    const hole = calcZone(d, hl, hg, true);
+    const shaft = calcZone(d, sl, sg, false);
+    const minClrOrMaxInt = hole.lower - shaft.upper;
+    const maxClrOrMinInt = hole.upper - shaft.lower;
+    let fitType = "transition";
+    if (hole.lower >= shaft.upper) fitType = "clearance";
+    else if (hole.upper <= shaft.lower) fitType = "interference";
+    return {
+      d,
+      stepLabel: STEP_LABELS[getStepIndex(d, MAIN_STEPS)],
+      hole, shaft, fitType, minClrOrMaxInt, maxClrOrMinInt
+    };
+  }
+
+  function fmtUm(v, sign = true) {
+    const r = Math.round(v * 10) / 10;
+    const s = Number.isInteger(r) ? String(r) : r.toFixed(1);
+    return (r > 0 && sign) ? "+" + s : s;
+  }
+  function fmtSignedMm(um) {
+    if (Math.abs(um) < 1e-9) return "0.000";
+    return (um > 0 ? "+" : "-") + (Math.abs(um) / 1000).toFixed(3);
+  }
+  function fmtClean(d) {
+    return Number.isInteger(d) ? String(d) : String(Number(d.toFixed(3)));
+  }
+
+  function buildCopyString(res) {
+    const dStr = fmtClean(res.d);
+    const hStr = `${res.hole.minLimit.toFixed(3)}–${res.hole.maxLimit.toFixed(3)}`;
+    const sStr = `${res.shaft.minLimit.toFixed(3)}–${res.shaft.maxLimit.toFixed(3)}`;
+    let tail = "";
+    if (res.fitType === "clearance") {
+      tail = `Clearance: ${fmtSignedMm(res.minClrOrMaxInt)} to ${fmtSignedMm(res.maxClrOrMinInt)} mm`;
+    } else if (res.fitType === "interference") {
+      tail = `Interference: ${(Math.abs(res.maxClrOrMinInt) / 1000).toFixed(3)} to ${(Math.abs(res.minClrOrMaxInt) / 1000).toFixed(3)} mm`;
+    } else {
+      tail = `Transition: -${(Math.abs(res.minClrOrMaxInt) / 1000).toFixed(3)} to +${(res.maxClrOrMinInt / 1000).toFixed(3)} mm`;
+    }
+    return `Ø${dStr} ${res.hole.code}/${res.shaft.code} | Hole: ${hStr} | Shaft: ${sStr} | ${tail}`;
+  }
+
+  /* =========================================================================
+     Technical CAD Drawing SVG Diagram
+     ========================================================================= */
+  function renderCadDiagram(res) {
+    const svg = document.getElementById("cadSvg");
+    const W = 364, H = 192;
+    const topPad = 26, botPad = 24, plotH = H - topPad - botPad;
+    const axisX = 48, endX = 276;
+    const { hole, shaft, fitType } = res;
+
+    const rawMax = Math.max(0, hole.upper, shaft.upper);
+    const rawMin = Math.min(0, hole.lower, shaft.lower);
+    const span = Math.max(rawMax - rawMin, 16);
+    const pad = Math.max(span * 0.22, 6);
+    const yMax = rawMax + pad;
+    const yMin = rawMin - pad;
+    const toY = (v) => topPad + ((yMax - v) / (yMax - yMin)) * plotH;
+    const zeroY = toY(0);
+
+    const holeX = 72, bandW = 72;
+    const shaftX = 174;
+    const hTop = toY(hole.upper), hBot = toY(hole.lower), hH = Math.max(hBot - hTop, 4);
+    const sTop = toY(shaft.upper), sBot = toY(shaft.lower), sH = Math.max(sBot - sTop, 4);
+
+    const roughStep = span / 4;
+    const niceSteps = [5, 10, 15, 20, 25, 50, 100, 200, 500];
+    const tickStep = niceSteps.find(s => s >= roughStep) || 500;
+    const ticks = [];
+    for (let v = tickStep; v <= yMax - 2; v += tickStep) ticks.push(v);
+    for (let v = -tickStep; v >= yMin + 2; v -= tickStep) ticks.push(v);
+
+    const accent = fitType === "clearance" ? "#2DD4BF" : fitType === "interference" ? "#FB7185" : "#FACC15";
+
+    let out = `
+      <defs>
+        <pattern id="cadHoleHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="7" stroke="#38BDF8" stroke-width="1" stroke-opacity="0.55"/>
+        </pattern>
+        <pattern id="cadShaftHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+          <line x1="0" y1="0" x2="0" y2="7" stroke="#FACC15" stroke-width="1" stroke-opacity="0.55"/>
+        </pattern>
+        <marker id="arrowCad" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M 0 1 L 8 4 L 0 7 z" fill="${accent}"/>
+        </marker>
+      </defs>
+    `;
+
+    // Hairline axis & ticks
+    out += `<line x1="${axisX}" y1="10" x2="${axisX}" y2="${H - 12}" stroke="rgba(147,197,253,0.4)" stroke-width="1"/>`;
+    out += `<text x="${axisX - 6}" y="15" fill="#5F89B0" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="end">&micro;m</text>`;
+
+    ticks.forEach(t => {
+      const y = toY(t);
+      out += `<line x1="${axisX - 4}" y1="${y.toFixed(1)}" x2="${endX}" y2="${y.toFixed(1)}" stroke="rgba(125,211,252,0.12)" stroke-width="1"/>`;
+      out += `<text x="${axisX - 7}" y="${(y + 3).toFixed(1)}" fill="#7FA9CE" font-family="ui-monospace, monospace" font-size="9" text-anchor="end">${t > 0 ? "+" + t : t}</text>`;
+    });
+
+    // Zero Datum Line + CAD datum triangle
+    out += `<line x1="${axisX - 5}" y1="${zeroY.toFixed(1)}" x2="${W - 8}" y2="${zeroY.toFixed(1)}" stroke="#E0F2FE" stroke-width="1.2" stroke-dasharray="7 3 1.5 3"/>`;
+    out += `<polygon points="${axisX - 6},${zeroY.toFixed(1)} ${axisX - 13},${(zeroY - 4).toFixed(1)} ${axisX - 13},${(zeroY + 4).toFixed(1)}" fill="#38BDF8"/>`;
+    out += `<text x="${axisX - 16}" y="${(zeroY + 3).toFixed(1)}" fill="#F0F7FF" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" text-anchor="end">0</text>`;
+    out += `<text x="${W - 10}" y="${(zeroY - 4).toFixed(1)}" fill="#9BC4E6" font-family="ui-monospace, monospace" font-size="8.5" text-anchor="end">DATUM &Oslash;${fmtClean(res.d)}</text>`;
+
+    // Hole Zone (45 deg CAD hatch)
+    out += `<rect x="${holeX}" y="${hTop.toFixed(1)}" width="${bandW}" height="${hH.toFixed(1)}" fill="rgba(56,189,248,0.12)" stroke="#38BDF8" stroke-width="1.6"/>`;
+    out += `<rect x="${holeX}" y="${hTop.toFixed(1)}" width="${bandW}" height="${hH.toFixed(1)}" fill="url(#cadHoleHatch)"/>`;
+
+    // Shaft Zone (-45 deg CAD hatch)
+    out += `<rect x="${shaftX}" y="${sTop.toFixed(1)}" width="${bandW}" height="${sH.toFixed(1)}" fill="rgba(250,204,21,0.12)" stroke="#FACC15" stroke-width="1.6"/>`;
+    out += `<rect x="${shaftX}" y="${sTop.toFixed(1)}" width="${bandW}" height="${sH.toFixed(1)}" fill="url(#cadShaftHatch)"/>`;
+
+    // Labels with dark plate for high legibility over hatch
+    const drawPlateLabel = (cx, cy, text, color) => {
+      const pw = Math.max(28, text.length * 8 + 10);
+      return `<rect x="${(cx - pw / 2).toFixed(1)}" y="${(cy - 8).toFixed(1)}" width="${pw}" height="16" fill="#091B2E" stroke="${color}" stroke-width="1"/>` +
+        `<text x="${cx}" y="${(cy + 3.5).toFixed(1)}" fill="${color}" font-family="ui-monospace, monospace" font-size="11" font-weight="700" text-anchor="middle">${text}</text>`;
+    };
+
+    out += drawPlateLabel(holeX + bandW / 2, hH >= 20 ? (hTop + hH / 2) : Math.max(18, hTop - 16), hole.code, "#38BDF8");
+    out += drawPlateLabel(shaftX + bandW / 2, sH >= 20 ? (sTop + sH / 2) : Math.max(18, sTop - 16), shaft.code, "#FACC15");
+
+    // Deviation Dimension Callouts (ES/EI, es/ei)
+    out += `<text x="${holeX + bandW / 2}" y="${Math.max(12, hTop - 5).toFixed(1)}" fill="#BAE6FD" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="middle">ES ${fmtUm(hole.upper)}</text>`;
+    out += `<text x="${holeX + bandW / 2}" y="${Math.min(H - 5, hBot + 12).toFixed(1)}" fill="#BAE6FD" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="middle">EI ${fmtUm(hole.lower)}</text>`;
+
+    out += `<text x="${shaftX + bandW / 2}" y="${Math.max(12, sTop - 5).toFixed(1)}" fill="#FEF08A" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="middle">es ${fmtUm(shaft.upper)}</text>`;
+    out += `<text x="${shaftX + bandW / 2}" y="${Math.min(H - 5, sBot + 12).toFixed(1)}" fill="#FEF08A" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="middle">ei ${fmtUm(shaft.lower)}</text>`;
+
+    // Right CAD Dimension Bracket (Extension lines + double arrows)
+    const dimX = 294;
+    if (fitType === "clearance") {
+      const yA = toY(hole.lower);
+      const yB = toY(shaft.upper);
+      out += `<line x1="${holeX + bandW}" y1="${yA.toFixed(1)}" x2="${dimX + 6}" y2="${yA.toFixed(1)}" stroke="${accent}" stroke-width="0.9" stroke-dasharray="3 2"/>`;
+      out += `<line x1="${shaftX + bandW}" y1="${yB.toFixed(1)}" x2="${dimX + 6}" y2="${yB.toFixed(1)}" stroke="${accent}" stroke-width="0.9" stroke-dasharray="3 2"/>`;
+      if (Math.abs(yB - yA) >= 6) {
+        out += `<line x1="${dimX}" y1="${(yA + 2).toFixed(1)}" x2="${dimX}" y2="${(yB - 2).toFixed(1)}" stroke="${accent}" stroke-width="1.3" marker-start="url(#arrowCad)" marker-end="url(#arrowCad)"/>`;
+      }
+      const midY = (yA + yB) / 2;
+      out += `<text x="${dimX + 6}" y="${(midY - 2).toFixed(1)}" fill="${accent}" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700">MIN</text>`;
+      out += `<text x="${dimX + 6}" y="${(midY + 9).toFixed(1)}" fill="#F0F7FF" font-family="ui-monospace, monospace" font-size="10" font-weight="700">${fmtUm(res.minClrOrMaxInt)}&micro;m</text>`;
+    } else if (fitType === "interference") {
+      const yA = toY(shaft.upper);
+      const yB = toY(hole.lower);
+      out += `<line x1="${shaftX + bandW}" y1="${yA.toFixed(1)}" x2="${dimX + 6}" y2="${yA.toFixed(1)}" stroke="${accent}" stroke-width="0.9" stroke-dasharray="3 2"/>`;
+      out += `<line x1="${holeX + bandW}" y1="${yB.toFixed(1)}" x2="${dimX + 6}" y2="${yB.toFixed(1)}" stroke="${accent}" stroke-width="0.9" stroke-dasharray="3 2"/>`;
+      out += `<line x1="${dimX}" y1="${(yA + 2).toFixed(1)}" x2="${dimX}" y2="${(yB - 2).toFixed(1)}" stroke="${accent}" stroke-width="1.3" marker-start="url(#arrowCad)" marker-end="url(#arrowCad)"/>`;
+      const midY = (yA + yB) / 2;
+      out += `<text x="${dimX + 6}" y="${(midY - 2).toFixed(1)}" fill="${accent}" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700">MAX INT</text>`;
+      out += `<text x="${dimX + 6}" y="${(midY + 9).toFixed(1)}" fill="#F0F7FF" font-family="ui-monospace, monospace" font-size="10" font-weight="700">${fmtUm(Math.abs(res.minClrOrMaxInt), false)}&micro;m</text>`;
+    } else {
+      // Transition: shade overlap between Hole & Shaft + dimension span
+      const ovTop = toY(Math.min(hole.upper, shaft.upper));
+      const ovBot = toY(Math.max(hole.lower, shaft.lower));
+      if (ovBot - ovTop > 1) {
+        out += `<rect x="${holeX + bandW}" y="${ovTop.toFixed(1)}" width="${shaftX - (holeX + bandW)}" height="${(ovBot - ovTop).toFixed(1)}" fill="rgba(250,204,21,0.16)" stroke="#FACC15" stroke-width="0.8" stroke-dasharray="2 2"/>`;
+      }
+      const yTop = toY(Math.max(hole.upper, shaft.upper));
+      const yBot = toY(Math.min(hole.lower, shaft.lower));
+      out += `<line x1="${dimX}" y1="${(yTop + 2).toFixed(1)}" x2="${dimX}" y2="${(yBot - 2).toFixed(1)}" stroke="${accent}" stroke-width="1.3" marker-start="url(#arrowCad)" marker-end="url(#arrowCad)"/>`;
+      const midY = (yTop + yBot) / 2;
+      out += `<text x="${dimX + 6}" y="${(midY - 4).toFixed(1)}" fill="#2DD4BF" font-family="ui-monospace, monospace" font-size="9" font-weight="700">+${fmtUm(res.maxClrOrMinInt, false)}</text>`;
+      out += `<text x="${dimX + 6}" y="${(midY + 8).toFixed(1)}" fill="#FB7185" font-family="ui-monospace, monospace" font-size="9" font-weight="700">-${fmtUm(Math.abs(res.minClrOrMaxInt), false)}</text>`;
+    }
+
+    svg.innerHTML = out;
+  }
+
+  /* =========================================================================
+     State, Matrix Picker & Live Updates
+     ========================================================================= */
+  const state = {
+    d: 25,
+    holeLetter: "H",
+    holeGrade: 7,
+    shaftLetter: "g",
+    shaftGrade: 6,
+    matrixMode: null, // null | 'hole' | 'shaft'
+    copyText: ""
+  };
+
+  const els = {
+    nomInput: document.getElementById("nomInput"),
+    nomWrap: document.getElementById("nomWrap"),
+    errStrip: document.getElementById("errStrip"),
+    bpStep: document.getElementById("bpStep"),
+    holeDisp: document.getElementById("holeDisp"),
+    shaftDisp: document.getElementById("shaftDisp"),
+    btnHoleMatrix: document.getElementById("btnHoleMatrix"),
+    btnShaftMatrix: document.getElementById("btnShaftMatrix"),
+    matrixPanel: document.getElementById("matrixPanel"),
+    matrixModeLbl: document.getElementById("matrixModeLbl"),
+    favRow: document.getElementById("favRow"),
+    letterMatrix: document.getElementById("letterMatrix"),
+    gradeMatrix: document.getElementById("gradeMatrix"),
+    diagCallout: document.getElementById("diagCallout"),
+    fitStrip: document.getElementById("fitStrip"),
+    fitClassVal: document.getElementById("fitClassVal"),
+    fitNumsGrid: document.getElementById("fitNumsGrid"),
+    thHole: document.getElementById("thHole"),
+    thShaft: document.getElementById("thShaft"),
+    tdHoleES: document.getElementById("tdHoleES"),
+    tdShaftES: document.getElementById("tdShaftES"),
+    tdHoleEI: document.getElementById("tdHoleEI"),
+    tdShaftEI: document.getElementById("tdShaftEI"),
+    tdHoleIT: document.getElementById("tdHoleIT"),
+    tdShaftIT: document.getElementById("tdShaftIT"),
+    tdHoleMax: document.getElementById("tdHoleMax"),
+    tdShaftMax: document.getElementById("tdShaftMax"),
+    tdHoleMin: document.getElementById("tdHoleMin"),
+    tdShaftMin: document.getElementById("tdShaftMin"),
+    tdHoleMean: document.getElementById("tdHoleMean"),
+    tdShaftMean: document.getElementById("tdShaftMean"),
+    presets: Array.from(document.querySelectorAll(".bp-preset")),
+    bpCopyBtn: document.getElementById("bpCopyBtn"),
+    bpToast: document.getElementById("bpToast"),
+    bpToastMsg: document.getElementById("bpToastMsg")
+  };
+
+  function renderMatrix() {
+    if (!state.matrixMode) {
+      els.matrixPanel.classList.remove("open", "shaft-mode");
+      els.btnHoleMatrix.classList.remove("active-edit");
+      els.btnShaftMatrix.classList.remove("active-edit");
+      els.btnHoleMatrix.setAttribute("aria-expanded", "false");
+      els.btnShaftMatrix.setAttribute("aria-expanded", "false");
+      return;
+    }
+
+    const isHole = state.matrixMode === "hole";
+    els.matrixPanel.classList.add("open");
+    els.matrixPanel.classList.toggle("shaft-mode", !isHole);
+    els.btnHoleMatrix.classList.toggle("active-edit", isHole);
+    els.btnShaftMatrix.classList.toggle("active-edit", !isHole);
+    els.btnHoleMatrix.setAttribute("aria-expanded", String(isHole));
+    els.btnShaftMatrix.setAttribute("aria-expanded", String(!isHole));
+
+    const curLetter = isHole ? state.holeLetter : state.shaftLetter;
+    const curGrade = isHole ? state.holeGrade : state.shaftGrade;
+    const curCode = curLetter + curGrade;
+
+    els.matrixModeLbl.textContent = isHole ? "HOLE MATRIX // TAP LETTER + IT" : "SHAFT MATRIX // TAP LETTER + IT";
+    els.matrixModeLbl.style.color = isHole ? "var(--cad-cyan)" : "var(--cad-gold)";
+
+    // Favorites
+    const favs = isHole ? HOLE_FAVS : SHAFT_FAVS;
+    els.favRow.innerHTML = "";
+    favs.forEach(code => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "fav-btn" + (code === curCode ? " active" : "");
+      btn.textContent = code;
+      btn.addEventListener("click", () => {
+        const m = code.match(/^([A-Za-z]+)(\d+)$/);
+        if (isHole) { state.holeLetter = m[1]; state.holeGrade = Number(m[2]); }
+        else { state.shaftLetter = m[1]; state.shaftGrade = Number(m[2]); }
+        updateUI();
+        renderMatrix();
+      });
+      els.favRow.appendChild(btn);
+    });
+
+    // Letter Matrix
+    const letters = isHole ? HOLE_LETTERS : SHAFT_LETTERS;
+    els.letterMatrix.innerHTML = "";
+    letters.forEach(l => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "m-cell" + (l === curLetter ? " selected" : "");
+      btn.textContent = l;
+      btn.addEventListener("click", () => {
+        if (isHole) state.holeLetter = l; else state.shaftLetter = l;
+        updateUI();
+        renderMatrix();
+      });
+      els.letterMatrix.appendChild(btn);
+    });
+
+    // IT Grade Matrix
+    els.gradeMatrix.innerHTML = "";
+    IT_GRADES.forEach(g => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "m-cell" + (g === curGrade ? " selected" : "");
+      btn.textContent = String(g);
+      btn.addEventListener("click", () => {
+        if (isHole) state.holeGrade = g; else state.shaftGrade = g;
+        updateUI();
+        renderMatrix();
+      });
+      els.gradeMatrix.appendChild(btn);
+    });
+  }
+
+  function toggleMatrix(mode) {
+    state.matrixMode = state.matrixMode === mode ? null : mode;
+    renderMatrix();
+  }
+
+  els.btnHoleMatrix.addEventListener("click", () => toggleMatrix("hole"));
+  els.btnShaftMatrix.addEventListener("click", () => toggleMatrix("shaft"));
+  document.getElementById("matrixClose").addEventListener("click", () => {
+    state.matrixMode = null;
+    renderMatrix();
+  });
+
+  function updateUI() {
+    const valid = Number.isFinite(state.d) && state.d > 0 && state.d <= 500;
+    els.nomWrap.classList.toggle("invalid", !valid);
+    els.errStrip.classList.toggle("visible", !valid);
+    if (!valid) return;
+
+    const res = solveFit(state.d, state.holeLetter, state.holeGrade, state.shaftLetter, state.shaftGrade);
+    state.copyText = buildCopyString(res);
+
+    els.bpStep.textContent = res.stepLabel;
+    els.holeDisp.textContent = res.hole.code;
+    els.shaftDisp.textContent = res.shaft.code;
+    els.diagCallout.textContent = `Ø${fmtClean(res.d)} ${res.hole.code}/${res.shaft.code}`;
+
+    // Fit strip
+    els.fitStrip.className = "fit-strip " + res.fitType;
+    if (res.fitType === "clearance") {
+      els.fitClassVal.textContent = "CLEARANCE";
+      els.fitNumsGrid.innerHTML = `
+        <div class="fit-num-cell">
+          <span class="fit-num-lbl">MIN CLEARANCE</span>
+          <span class="fit-num-val">${fmtUm(res.minClrOrMaxInt)} &micro;m</span>
+          <span class="fit-num-mm">${fmtSignedMm(res.minClrOrMaxInt)} mm</span>
+        </div>
+        <div class="fit-num-cell">
+          <span class="fit-num-lbl">MAX CLEARANCE</span>
+          <span class="fit-num-val">${fmtUm(res.maxClrOrMinInt)} &micro;m</span>
+          <span class="fit-num-mm">${fmtSignedMm(res.maxClrOrMinInt)} mm</span>
+        </div>
+      `;
+    } else if (res.fitType === "interference") {
+      const minI = Math.abs(res.maxClrOrMinInt);
+      const maxI = Math.abs(res.minClrOrMaxInt);
+      els.fitClassVal.textContent = "INTERFERENCE";
+      els.fitNumsGrid.innerHTML = `
+        <div class="fit-num-cell">
+          <span class="fit-num-lbl">MIN INTERF.</span>
+          <span class="fit-num-val">${fmtUm(minI, false)} &micro;m</span>
+          <span class="fit-num-mm">${(minI / 1000).toFixed(3)} mm</span>
+        </div>
+        <div class="fit-num-cell">
+          <span class="fit-num-lbl">MAX INTERF.</span>
+          <span class="fit-num-val">${fmtUm(maxI, false)} &micro;m</span>
+          <span class="fit-num-mm">${(maxI / 1000).toFixed(3)} mm</span>
+        </div>
+      `;
+    } else {
+      const maxC = res.maxClrOrMinInt;
+      const maxI = Math.abs(res.minClrOrMaxInt);
+      els.fitClassVal.textContent = "TRANSITION";
+      els.fitNumsGrid.innerHTML = `
+        <div class="fit-num-cell">
+          <span class="fit-num-lbl">MAX CLEARANCE</span>
+          <span class="fit-num-val">${fmtUm(maxC)} &micro;m</span>
+          <span class="fit-num-mm">+${(maxC / 1000).toFixed(3)} mm</span>
+        </div>
+        <div class="fit-num-cell">
+          <span class="fit-num-lbl">MAX INTERF.</span>
+          <span class="fit-num-val">${fmtUm(maxI, false)} &micro;m</span>
+          <span class="fit-num-mm">-${(maxI / 1000).toFixed(3)} mm</span>
+        </div>
+      `;
+    }
+
+    // Table
+    els.thHole.textContent = "HOLE " + res.hole.code;
+    els.thShaft.textContent = "SHAFT " + res.shaft.code;
+    els.tdHoleES.textContent = fmtUm(res.hole.upper) + " µm";
+    els.tdShaftES.textContent = fmtUm(res.shaft.upper) + " µm";
+    els.tdHoleEI.textContent = fmtUm(res.hole.lower) + " µm";
+    els.tdShaftEI.textContent = fmtUm(res.shaft.lower) + " µm";
+    els.tdHoleIT.textContent = res.hole.it + " µm";
+    els.tdShaftIT.textContent = res.shaft.it + " µm";
+    els.tdHoleMax.textContent = res.hole.maxLimit.toFixed(3);
+    els.tdShaftMax.textContent = res.shaft.maxLimit.toFixed(3);
+    els.tdHoleMin.textContent = res.hole.minLimit.toFixed(3);
+    els.tdShaftMin.textContent = res.shaft.minLimit.toFixed(3);
+    els.tdHoleMean.textContent = res.hole.meanTarget.toFixed(4);
+    els.tdShaftMean.textContent = res.shaft.meanTarget.toFixed(4);
+
+    // Preset highlight
+    els.presets.forEach(p => {
+      const m = Number(p.dataset.d) === state.d && p.dataset.h === res.hole.code && p.dataset.s === res.shaft.code;
+      p.classList.toggle("active", m);
+    });
+
+    renderCadDiagram(res);
+  }
+
+  els.nomInput.addEventListener("input", () => {
+    state.d = parseFloat(els.nomInput.value);
+    updateUI();
+  });
+
+  els.presets.forEach(p => {
+    p.addEventListener("click", () => {
+      state.d = Number(p.dataset.d);
+      const hm = p.dataset.h.match(/^([A-Z]+)(\d+)$/);
+      const sm = p.dataset.s.match(/^([a-z]+)(\d+)$/);
+      state.holeLetter = hm[1]; state.holeGrade = Number(hm[2]);
+      state.shaftLetter = sm[1]; state.shaftGrade = Number(sm[2]);
+      els.nomInput.value = fmtClean(state.d);
+      updateUI();
+      if (state.matrixMode) renderMatrix();
+    });
+  });
+
+  // Copy & Toast
+  let toastTimer = null;
+  function showToast(text) {
+    els.bpToastMsg.textContent = text;
+    els.bpToast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => els.bpToast.classList.remove("show"), 3000);
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+  els.bpCopyBtn.addEventListener("click", () => {
+    if (!state.copyText) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(state.copyText).catch(() => fallbackCopy(state.copyText));
+    } else {
+      fallbackCopy(state.copyText);
+    }
+    showToast(state.copyText);
+  });
+
+  updateUI();
+})();
+</script>
+</body>
+</html>

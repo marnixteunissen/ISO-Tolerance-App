@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ISO 286 Fit Companion — 03 Modern Industrial Light</title>
+<style>
+  :root {
+    --bg-outer: #DDE3EC;
+    --bg-app: #F1F4F8;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #F8FAFC;
+    --bg-muted: #E6ECF4;
+
+    --border: #D0D9E6;
+    --border-strong: #94A3B8;
+
+    --ink-primary: #0F172A;
+    --ink-secondary: #334155;
+    --ink-muted: #64748B;
+
+    /* High-contrast daylight semantic accents */
+    --hole-blue: #1D4ED8;
+    --hole-blue-dark: #1E40AF;
+    --hole-bg: #EFF6FF;
+    --hole-border: #93C5FD;
+
+    --shaft-orange: #C2410C;
+    --shaft-orange-bright: #EA580C;
+    --shaft-bg: #FFF7ED;
+    --shaft-border: #FDBA74;
+
+    --clr-green: #047857;
+    --clr-bg: #ECFDF5;
+    --clr-border: #6EE7B7;
+
+    --trn-amber: #B45309;
+    --trn-bg: #FFFBEB;
+    --trn-border: #FCD34D;
+
+    --int-red: #BE123C;
+    --int-bg: #FFF1F2;
+    --int-border: #FDA4AF;
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-outer);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+  }
+
+  /* Desktop 390x844 Mobile Frame Shell */
+  .preview-shell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 16px 12px 32px;
+    background: linear-gradient(180deg, #E2E8F0 0%, #CBD5E1 100%);
+  }
+
+  .preview-bar {
+    width: 390px;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding: 6px 10px;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    font-size: 11px;
+    color: var(--ink-secondary);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  }
+
+  .preview-bar strong {
+    color: var(--ink-primary);
+    letter-spacing: 0.02em;
+  }
+
+  .preview-tag {
+    font-family: var(--font-mono);
+    background: var(--bg-app);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 6px;
+    color: var(--hole-blue);
+    font-weight: 700;
+    font-size: 10px;
+  }
+
+  .phone-frame {
+    width: 390px;
+    height: 844px;
+    background: var(--bg-app);
+    border-radius: 36px;
+    border: 3px solid #94A3B8;
+    box-shadow:
+      0 24px 64px rgba(15, 23, 42, 0.22),
+      0 2px 8px rgba(15, 23, 42, 0.08);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (max-width: 440px) {
+    .preview-shell { padding: 0; background: var(--bg-app); }
+    .preview-bar { display: none; }
+    .phone-frame {
+      width: 100vw;
+      height: 100dvh;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+  }
+
+  /* Daylight Metrology Top Bar */
+  .top-bar {
+    background: var(--bg-card);
+    border-bottom: 1.5px solid var(--border);
+    padding: 13px 16px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .top-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--ink-primary);
+    color: #FFFFFF;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 16px;
+  }
+
+  .app-name {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink-primary);
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+
+  .app-std {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+
+  .step-chip {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-secondary);
+    background: var(--bg-app);
+    border: 1px solid var(--border);
+    padding: 4px 8px;
+    border-radius: 7px;
+  }
+
+  /* Scroll Container */
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 14px 86px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  /* Quick Sample Fits Row */
+  .sample-row {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .sample-row::-webkit-scrollbar { display: none; }
+
+  .sample-pill {
+    flex-shrink: 0;
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    color: var(--ink-secondary);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.14s ease;
+  }
+  .sample-pill:hover { border-color: var(--ink-secondary); color: var(--ink-primary); }
+  .sample-pill.active {
+    background: var(--ink-primary);
+    border-color: var(--ink-primary);
+    color: #FFFFFF;
+  }
+
+  .s-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+  .s-clr { background: #10B981; }
+  .s-trn { background: #F59E0B; }
+  .s-int { background: #F43F5E; }
+
+  /* Primary Input Card */
+  .input-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .nom-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nom-field {
+    flex: 1;
+    height: 48px;
+    background: var(--bg-subtle);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .nom-field:focus-within {
+    border-color: var(--hole-blue);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    background: #FFFFFF;
+  }
+  .nom-field.invalid {
+    border-color: var(--int-red);
+    box-shadow: 0 0 0 3px rgba(190, 18, 60, 0.12);
+  }
+
+  .nom-lbl-inline {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--ink-muted);
+  }
+
+  .nom-input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--ink-primary);
+    font-family: var(--font-mono);
+    font-size: 23px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nom-unit {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .nudge-group {
+    display: flex;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    height: 48px;
+  }
+  .nudge-btn {
+    width: 40px;
+    border: none;
+    background: var(--bg-subtle);
+    color: var(--ink-primary);
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .nudge-btn:first-child { border-right: 1px solid var(--border); }
+  .nudge-btn:hover { background: var(--bg-muted); }
+  .nudge-btn:active { background: #CBD5E1; }
+
+  .error-banner {
+    display: none;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--int-red);
+    background: var(--int-bg);
+    border: 1px solid var(--int-border);
+    padding: 6px 10px;
+    border-radius: 8px;
+  }
+  .error-banner.visible { display: block; }
+
+  /* Hole / Shaft Trigger Cards */
+  .selector-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .zone-trigger {
+    border-radius: 11px;
+    padding: 9px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.1s, box-shadow 0.15s;
+  }
+  .zone-trigger:active { transform: scale(0.985); }
+
+  .zone-trigger.hole-trig {
+    background: var(--hole-bg);
+    border: 1.5px solid var(--hole-border);
+  }
+  .zone-trigger.shaft-trig {
+    background: var(--shaft-bg);
+    border: 1.5px solid var(--shaft-border);
+  }
+
+  .zt-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .zt-kicker {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .hole-trig .zt-kicker { color: var(--hole-blue); }
+  .shaft-trig .zt-kicker { color: var(--shaft-orange); }
+
+  .zt-code {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--ink-primary);
+    line-height: 1.05;
+  }
+  .zt-sub {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+  }
+
+  .zt-chev {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+
+  /* Fit Status Summary Card */
+  .status-card {
+    border-radius: var(--radius-md);
+    padding: 11px 13px;
+    border: 1.5px solid var(--clr-border);
+    background: var(--clr-bg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .status-card.clearance { background: var(--clr-bg); border-color: var(--clr-border); }
+  .status-card.transition { background: var(--trn-bg); border-color: var(--trn-border); }
+  .status-card.interference { background: var(--int-bg); border-color: var(--int-border); }
+
+  .status-pill {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 5px;
+    color: #FFFFFF;
+    margin-bottom: 3px;
+  }
+  .clearance .status-pill { background: var(--clr-green); }
+  .transition .status-pill { background: var(--trn-amber); }
+  .interference .status-pill { background: var(--int-red); }
+
+  .status-headline {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink-primary);
+  }
+
+  .status-nums {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .status-num-row {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink-primary);
+    line-height: 1.4;
+  }
+  .status-num-row span {
+    font-weight: 600;
+    font-size: 10.5px;
+    color: var(--ink-secondary);
+  }
+
+  /* Visual Fit Diagram Card (Daylight Metrology) */
+  .diagram-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 10px 10px 8px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+
+  .diag-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px 6px;
+  }
+  .diag-title {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--ink-secondary);
+  }
+  .diag-legend {
+    display: flex;
+    gap: 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-secondary);
+  }
+  .leg-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  #daylightSvg {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+  }
+
+  /* Side-by-Side Daylight Spec Cards */
+  .specs-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .metric-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .mc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--bg-muted);
+    padding-bottom: 6px;
+  }
+
+  .mc-title {
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .mc-hole .mc-title { color: var(--hole-blue); }
+  .mc-shaft .mc-title { color: var(--shaft-orange); }
+
+  .mc-it {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-secondary);
+    background: var(--bg-app);
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+
+  .mc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12.5px;
+  }
+  .mc-k {
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .mc-v {
+    font-weight: 800;
+    color: var(--ink-primary);
+  }
+
+  .mc-cam {
+    margin-top: 2px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--bg-app);
+    border: 1px solid var(--border);
+  }
+  .mc-cam-lbl {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    display: block;
+  }
+  .mc-cam-val {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--ink-primary);
+  }
+
+  /* Bottom Copy Bar */
+  .bottom-dock {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 10px 14px 14px;
+    background: linear-gradient(180deg, rgba(241, 244, 248, 0) 0%, rgba(241, 244, 248, 0.96) 24%, #F1F4F8 100%);
+    z-index: 15;
+  }
+
+  .primary-copy-btn {
+    width: 100%;
+    height: 50px;
+    border: none;
+    border-radius: 12px;
+    background: var(--ink-primary);
+    color: #FFFFFF;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+    transition: transform 0.1s, background 0.14s;
+  }
+  .primary-copy-btn:hover { background: #1E293B; }
+  .primary-copy-btn:active { transform: scale(0.985); }
+
+  /* Toast */
+  .light-toast {
+    position: absolute;
+    left: 14px; right: 14px;
+    bottom: 74px;
+    background: #0F172A;
+    color: #F8FAFC;
+    border-radius: 12px;
+    padding: 10px 13px;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.35);
+    z-index: 40;
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .light-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .lt-head {
+    font-size: 11px;
+    font-weight: 800;
+    color: #34D399;
+    margin-bottom: 2px;
+  }
+  .lt-body {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #E2E8F0;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+
+  /* Segmented Quick-Filter Class Picker Drawer */
+  .drawer-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(2px);
+    z-index: 30;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    display: flex;
+    align-items: flex-end;
+  }
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .filter-drawer {
+    width: 100%;
+    background: #FFFFFF;
+    border-top: 2px solid var(--border);
+    border-radius: 22px 22px 0 0;
+    padding: 12px 15px 18px;
+    transform: translateY(100%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .drawer-backdrop.open .filter-drawer {
+    transform: translateY(0);
+  }
+
+  .drawer-handle {
+    width: 40px;
+    height: 4px;
+    border-radius: 4px;
+    background: #CBD5E1;
+    margin: 0 auto;
+  }
+
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .drawer-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink-primary);
+  }
+
+  .drawer-live-badge {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: var(--hole-bg);
+    color: var(--hole-blue);
+    border: 1px solid var(--hole-border);
+  }
+  .filter-drawer.shaft-drawer .drawer-live-badge {
+    background: var(--shaft-bg);
+    color: var(--shaft-orange);
+    border-color: var(--shaft-border);
+  }
+
+  /* Quick Autocomplete Search Bar (exploring OD-01 Option C hybrid) */
+  .quick-search {
+    height: 38px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border);
+    background: var(--bg-subtle);
+    padding: 0 11px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    outline: none;
+  }
+  .quick-search:focus {
+    border-color: var(--hole-blue);
+    background: #FFFFFF;
+  }
+
+  /* Segmented Quick-Filter Control */
+  .segmented-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--bg-app);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .seg-btn {
+    height: 32px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .seg-btn.active {
+    background: #FFFFFF;
+    color: var(--ink-primary);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+  }
+
+  .picker-section-lbl {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 5px;
+  }
+
+  .pill-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .choice-pill {
+    min-width: 48px;
+    height: 38px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--ink-primary);
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .choice-pill:hover { border-color: var(--ink-secondary); }
+  .choice-pill.selected {
+    background: var(--hole-blue);
+    border-color: var(--hole-blue);
+    color: #FFFFFF;
+  }
+  .filter-drawer.shaft-drawer .choice-pill.selected {
+    background: var(--shaft-orange);
+    border-color: var(--shaft-orange);
+    color: #FFFFFF;
+  }
+
+  .grade-row {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 4px;
+  }
+  .grade-pill {
+    height: 36px;
+    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--ink-primary);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .grade-pill.selected {
+    background: var(--hole-blue);
+    border-color: var(--hole-blue);
+    color: #FFFFFF;
+  }
+  .filter-drawer.shaft-drawer .grade-pill.selected {
+    background: var(--shaft-orange);
+    border-color: var(--shaft-orange);
+    color: #FFFFFF;
+  }
+
+  .drawer-done-btn {
+    height: 46px;
+    border: none;
+    border-radius: 11px;
+    background: var(--ink-primary);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="preview-shell">
+  <div class="preview-bar">
+    <span><strong>03 / MODERN INDUSTRIAL LIGHT</strong> &bull; Segmented Filter UX</span>
+    <span class="preview-tag">390&times;844</span>
+  </div>
+
+  <div class="phone-frame" role="application" aria-label="ISO 286 Tolerance Calculator - Modern Industrial Light">
+    <header class="top-bar">
+      <div class="top-brand">
+        <div class="logo-badge">&Oslash;</div>
+        <div>
+          <div class="app-name">ISO Fit Companion</div>
+          <div class="app-std">ISO 286-2 &bull; Daylight Inspection</div>
+        </div>
+      </div>
+      <div class="step-chip" id="stepChip">18–30 mm</div>
+    </header>
+
+    <main class="scroll-area">
+      <!-- 5 Sample Fits Strip -->
+      <div class="sample-row" aria-label="Quick Sample Fits">
+        <button class="sample-pill active" data-d="25" data-h="H7" data-s="g6">
+          <span class="s-dot s-clr"></span>25 H7/g6
+        </button>
+        <button class="sample-pill" data-d="25" data-h="H7" data-s="p6">
+          <span class="s-dot s-int"></span>25 H7/p6
+        </button>
+        <button class="sample-pill" data-d="40" data-h="H7" data-s="k6">
+          <span class="s-dot s-trn"></span>40 H7/k6
+        </button>
+        <button class="sample-pill" data-d="12" data-h="H8" data-s="f7">
+          <span class="s-dot s-clr"></span>12 H8/f7
+        </button>
+        <button class="sample-pill" data-d="50" data-h="H7" data-s="h6">
+          <span class="s-dot s-clr"></span>50 H7/h6
+        </button>
+      </div>
+
+      <!-- Nominal & Hole/Shaft Selector Card -->
+      <section class="input-card" aria-label="Fit Inputs">
+        <div class="nom-row">
+          <div class="nom-field" id="nomField">
+            <span class="nom-lbl-inline">&Oslash;</span>
+            <input
+              id="nomInput"
+              class="nom-input"
+              type="number"
+              inputmode="decimal"
+              step="any"
+              min="0.1"
+              max="500"
+              value="25"
+              aria-label="Nominal diameter in millimeters"
+            >
+            <span class="nom-unit">mm</span>
+          </div>
+          <div class="nudge-group">
+            <button class="nudge-btn" id="btnMinus" type="button" aria-label="Decrease diameter">&minus;</button>
+            <button class="nudge-btn" id="btnPlus" type="button" aria-label="Increase diameter">+</button>
+          </div>
+        </div>
+        <div class="error-banner" id="errorBanner">Enter a valid nominal diameter: &gt; 0 and &le; 500 mm.</div>
+
+        <div class="selector-grid">
+          <button class="zone-trigger hole-trig" id="openHolePicker" type="button">
+            <div class="zt-meta">
+              <span class="zt-kicker">Hole Class</span>
+              <span class="zt-code" id="holeCodeLbl">H7</span>
+              <span class="zt-sub" id="holeDevSub">+21 / 0 &micro;m</span>
+            </div>
+            <div class="zt-chev" aria-hidden="true">&#9662;</div>
+          </button>
+
+          <button class="zone-trigger shaft-trig" id="openShaftPicker" type="button">
+            <div class="zt-meta">
+              <span class="zt-kicker">Shaft Class</span>
+              <span class="zt-code" id="shaftCodeLbl">g6</span>
+              <span class="zt-sub" id="shaftDevSub">-7 / -20 &micro;m</span>
+            </div>
+            <div class="zt-chev" aria-hidden="true">&#9662;</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Fit Classification Status Card -->
+      <section class="status-card clearance" id="statusCard" aria-live="polite">
+        <div>
+          <span class="status-pill" id="statusPill">Clearance</span>
+          <div class="status-headline" id="statusHeadline">Guaranteed Play</div>
+        </div>
+        <div class="status-nums" id="statusNums">
+          <div class="status-num-row"><span>Min </span>+7 &micro;m</div>
+          <div class="status-num-row"><span>Max </span>+41 &micro;m</div>
+        </div>
+      </section>
+
+      <!-- Proportional Visual Fit Diagram -->
+      <section class="diagram-card" aria-label="Proportional Fit Diagram">
+        <div class="diag-head">
+          <span class="diag-title">TOLERANCE BAND DIAGRAM (&micro;m)</span>
+          <div class="diag-legend">
+            <span><span class="leg-dot" style="background:var(--hole-blue)"></span>Hole</span>
+            <span><span class="leg-dot" style="background:var(--shaft-orange-bright)"></span>Shaft</span>
+          </div>
+        </div>
+        <svg id="daylightSvg" viewBox="0 0 348 182" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Daylight proportional ISO fit diagram"></svg>
+      </section>
+
+      <!-- Hole & Shaft Readout Cards -->
+      <section class="specs-pair">
+        <article class="metric-card mc-hole">
+          <div class="mc-head">
+            <span class="mc-title" id="mcHoleTitle">Hole H7</span>
+            <span class="mc-it" id="mcHoleIT">IT 21 &micro;m</span>
+          </div>
+          <div class="mc-row"><span class="mc-k">ES / EI</span><span class="mc-v" id="mcHoleDevs">+21 / 0</span></div>
+          <div class="mc-row"><span class="mc-k">Max Limit</span><span class="mc-v" id="mcHoleMax">25.021</span></div>
+          <div class="mc-row"><span class="mc-k">Min Limit</span><span class="mc-v" id="mcHoleMin">25.000</span></div>
+          <div class="mc-cam">
+            <span class="mc-cam-lbl">CAM Mean Target</span>
+            <span class="mc-cam-val" id="mcHoleMean">25.0105 mm</span>
+          </div>
+        </article>
+
+        <article class="metric-card mc-shaft">
+          <div class="mc-head">
+            <span class="mc-title" id="mcShaftTitle">Shaft g6</span>
+            <span class="mc-it" id="mcShaftIT">IT 13 &micro;m</span>
+          </div>
+          <div class="mc-row"><span class="mc-k">es / ei</span><span class="mc-v" id="mcShaftDevs">-7 / -20</span></div>
+          <div class="mc-row"><span class="mc-k">Max Limit</span><span class="mc-v" id="mcShaftMax">24.993</span></div>
+          <div class="mc-row"><span class="mc-k">Min Limit</span><span class="mc-v" id="mcShaftMin">24.980</span></div>
+          <div class="mc-cam">
+            <span class="mc-cam-lbl">CAM Mean Target</span>
+            <span class="mc-cam-val" id="mcShaftMean">24.9865 mm</span>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Confirmation Toast -->
+    <div class="light-toast" id="lightToast" role="status" aria-live="polite">
+      <div class="lt-head">&#10003; Formatted Fit Copied</div>
+      <div class="lt-body" id="ltBody"></div>
+    </div>
+
+    <!-- Sticky Bottom Copy Button -->
+    <div class="bottom-dock">
+      <button class="primary-copy-btn" id="copyResultBtn" type="button">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        Copy Fit Summary
+      </button>
+    </div>
+
+    <!-- Segmented Quick-Filter Class Picker Drawer -->
+    <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true">
+      <div class="filter-drawer" id="filterDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+        <div class="drawer-handle"></div>
+        <div class="drawer-head">
+          <div class="drawer-title" id="drawerTitle">Select Hole Class</div>
+          <div class="drawer-live-badge" id="drawerLiveBadge">H7 (+21 / 0 &micro;m)</div>
+        </div>
+
+        <input
+          type="text"
+          id="quickSearchInput"
+          class="quick-search"
+          placeholder="Type class directly (e.g. H7, g6, p6, js7)..."
+          autocomplete="off"
+          aria-label="Quick type tolerance class"
+        >
+
+        <div class="segmented-bar" id="segmentedBar" role="tablist" aria-label="Filter classes by fit zone">
+          <button class="seg-btn active" data-seg="all" type="button">All</button>
+          <button class="seg-btn" data-seg="clearance" type="button">Clearance</button>
+          <button class="seg-btn" data-seg="transition" type="button">Transition</button>
+          <button class="seg-btn" data-seg="interference" type="button">Interf.</button>
+        </div>
+
+        <div>
+          <div class="picker-section-lbl" id="letterSectionLbl">Deviation Letter</div>
+          <div class="pill-grid" id="letterPills"></div>
+        </div>
+
+        <div>
+          <div class="picker-section-lbl">IT Tolerance Grade</div>
+          <div class="grade-row" id="gradePills"></div>
+        </div>
+
+        <button class="drawer-done-btn" id="drawerDoneBtn" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  const MAIN_STEPS = [3, 6, 10, 18, 30, 50, 80, 120, 180, 250, 315, 400, 500];
+  const STEP_LABELS = [
+    "0–3 mm", "3–6 mm", "6–10 mm", "10–18 mm", "18–30 mm", "30–50 mm",
+    "50–80 mm", "80–120 mm", "120–180 mm", "180–250 mm", "250–315 mm",
+    "315–400 mm", "400–500 mm"
+  ];
+  const IT_TABLE = {
+    4:  [3, 4, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, 20],
+    5:  [4, 5, 6, 8, 9, 11, 13, 15, 18, 20, 23, 25, 27],
+    6:  [6, 8, 9, 11, 13, 16, 19, 22, 25, 29, 32, 36, 40],
+    7:  [10, 12, 15, 18, 21, 25, 30, 35, 40, 46, 52, 57, 63],
+    8:  [14, 18, 22, 27, 33, 39, 46, 54, 63, 72, 81, 89, 97],
+    9:  [25, 30, 36, 43, 52, 62, 74, 87, 100, 115, 130, 140, 155],
+    10: [40, 48, 58, 70, 84, 100, 120, 140, 160, 185, 210, 230, 250],
+    11: [60, 75, 90, 110, 130, 160, 190, 220, 250, 290, 320, 360, 400],
+    12: [100, 120, 150, 180, 210, 250, 300, 350, 400, 460, 520, 570, 630]
+  };
+  const SHAFT_MAIN = {
+    d: [-20, -30, -40, -50, -65, -80, -100, -120, -145, -170, -190, -210, -230],
+    e: [-14, -20, -25, -32, -40, -50, -60, -72, -85, -100, -110, -125, -135],
+    f: [-6, -10, -13, -16, -20, -25, -30, -36, -43, -50, -56, -62, -68],
+    g: [-2, -4, -5, -6, -7, -9, -10, -12, -14, -15, -17, -18, -20],
+    h: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    k: [0, 1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 5],
+    m: [2, 4, 6, 7, 8, 9, 11, 13, 15, 17, 20, 21, 23],
+    n: [4, 8, 10, 12, 15, 17, 20, 23, 27, 31, 34, 37, 40],
+    p: [6, 12, 15, 18, 22, 26, 32, 37, 43, 50, 56, 62, 68]
+  };
+  const SUB_STEPS = [3, 6, 10, 18, 30, 50, 65, 80, 100, 120, 140, 160, 180, 200, 225, 250, 280, 315, 355, 400, 450, 500];
+  const SHAFT_SUB = {
+    r: [10, 15, 19, 23, 28, 34, 41, 43, 51, 54, 63, 65, 68, 77, 80, 84, 94, 98, 108, 114, 126, 132],
+    s: [14, 19, 23, 28, 35, 43, 53, 59, 71, 79, 92, 100, 108, 122, 130, 140, 158, 170, 190, 208, 232, 252]
+  };
+
+  const GROUPS = {
+    hole: {
+      all: ["D", "E", "F", "G", "H", "JS", "K", "M", "N", "P", "R", "S"],
+      clearance: ["D", "E", "F", "G", "H"],
+      transition: ["JS", "K", "M", "N"],
+      interference: ["P", "R", "S"]
+    },
+    shaft: {
+      all: ["d", "e", "f", "g", "h", "js", "k", "m", "n", "p", "r", "s"],
+      clearance: ["d", "e", "f", "g", "h"],
+      transition: ["js", "k", "m", "n"],
+      interference: ["p", "r", "s"]
+    }
+  };
+  const IT_GRADES = [4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+  function getStepIndex(d, steps) {
+    for (let i = 0; i < steps.length; i++) if (d <= steps[i]) return i;
+    return steps.length - 1;
+  }
+  function getDelta(grade, stepIdx) {
+    if (!IT_TABLE[grade] || !IT_TABLE[grade - 1]) return 0;
+    return IT_TABLE[grade][stepIdx] - IT_TABLE[grade - 1][stepIdx];
+  }
+
+  function calcZone(d, letter, grade, isHole) {
+    const stepIdx = getStepIndex(d, MAIN_STEPS);
+    const subIdx = getStepIndex(d, SUB_STEPS);
+    const it = IT_TABLE[grade][stepIdx];
+    const l = letter.toLowerCase();
+    let upper = 0, lower = 0;
+
+    if (l === "js") {
+      upper = it / 2;
+      lower = -it / 2;
+    } else if (!isHole) {
+      if (["d", "e", "f", "g", "h"].includes(l)) {
+        upper = SHAFT_MAIN[l][stepIdx];
+        lower = upper - it;
+      } else if (l === "k") {
+        lower = (grade >= 4 && grade <= 7) ? SHAFT_MAIN.k[stepIdx] : 0;
+        upper = lower + it;
+      } else if (["m", "n", "p"].includes(l)) {
+        lower = SHAFT_MAIN[l][stepIdx];
+        upper = lower + it;
+      } else {
+        lower = SHAFT_SUB[l][subIdx];
+        upper = lower + it;
+      }
+    } else {
+      if (["d", "e", "f", "g", "h"].includes(l)) {
+        lower = -SHAFT_MAIN[l][stepIdx];
+        upper = lower + it;
+      } else if (l === "k") {
+        upper = grade <= 8 ? (d <= 3 ? 0 : -SHAFT_MAIN.k[stepIdx] + getDelta(grade, stepIdx)) : 0;
+        lower = upper - it;
+      } else if (l === "m") {
+        upper = grade <= 8 ? (-SHAFT_MAIN.m[stepIdx] + getDelta(grade, stepIdx)) : -SHAFT_MAIN.m[stepIdx];
+        lower = upper - it;
+      } else if (l === "n") {
+        upper = grade <= 8 ? (d <= 3 ? -SHAFT_MAIN.n[stepIdx] : -SHAFT_MAIN.n[stepIdx] + getDelta(grade, stepIdx)) : (d <= 3 ? -SHAFT_MAIN.n[stepIdx] : 0);
+        lower = upper - it;
+      } else {
+        const baseEi = l === "p" ? SHAFT_MAIN.p[stepIdx] : SHAFT_SUB[l][subIdx];
+        upper = (grade <= 7 && d > 3) ? (-baseEi + getDelta(grade, stepIdx)) : -baseEi;
+        lower = upper - it;
+      }
+    }
+
+    return {
+      code: letter + grade,
+      upper, lower, it,
+      maxLimit: d + upper / 1000,
+      minLimit: d + lower / 1000,
+      meanTarget: d + (upper + lower) / 2000
+    };
+  }
+
+  function solveFit(d, hl, hg, sl, sg) {
+    const hole = calcZone(d, hl, hg, true);
+    const shaft = calcZone(d, sl, sg, false);
+    const minClrOrMaxInt = hole.lower - shaft.upper;
+    const maxClrOrMinInt = hole.upper - shaft.lower;
+    let fitType = "transition";
+    if (hole.lower >= shaft.upper) fitType = "clearance";
+    else if (hole.upper <= shaft.lower) fitType = "interference";
+    return {
+      d,
+      stepLabel: STEP_LABELS[getStepIndex(d, MAIN_STEPS)],
+      hole, shaft, fitType, minClrOrMaxInt, maxClrOrMinInt
+    };
+  }
+
+  function fmtUm(v, sign = true) {
+    const r = Math.round(v * 10) / 10;
+    const s = Number.isInteger(r) ? String(r) : r.toFixed(1);
+    return (r > 0 && sign) ? "+" + s : s;
+  }
+  function fmtSignedMm(um) {
+    if (Math.abs(um) < 1e-9) return "0.000";
+    return (um > 0 ? "+" : "-") + (Math.abs(um) / 1000).toFixed(3);
+  }
+  function fmtClean(d) {
+    return Number.isInteger(d) ? String(d) : String(Number(d.toFixed(3)));
+  }
+
+  function buildCopyString(res) {
+    const dStr = fmtClean(res.d);
+    const hStr = `${res.hole.minLimit.toFixed(3)}–${res.hole.maxLimit.toFixed(3)}`;
+    const sStr = `${res.shaft.minLimit.toFixed(3)}–${res.shaft.maxLimit.toFixed(3)}`;
+    let tail = "";
+    if (res.fitType === "clearance") {
+      tail = `Clearance: ${fmtSignedMm(res.minClrOrMaxInt)} to ${fmtSignedMm(res.maxClrOrMinInt)} mm`;
+    } else if (res.fitType === "interference") {
+      tail = `Interference: ${(Math.abs(res.maxClrOrMinInt) / 1000).toFixed(3)} to ${(Math.abs(res.minClrOrMaxInt) / 1000).toFixed(3)} mm`;
+    } else {
+      tail = `Transition: -${(Math.abs(res.minClrOrMaxInt) / 1000).toFixed(3)} to +${(res.maxClrOrMinInt / 1000).toFixed(3)} mm`;
+    }
+    return `Ø${dStr} ${res.hole.code}/${res.shaft.code} | Hole: ${hStr} | Shaft: ${sStr} | ${tail}`;
+  }
+
+  /* =========================================================================
+     Daylight Metrology Proportional SVG Fit Diagram
+     ========================================================================= */
+  function renderDaylightDiagram(res) {
+    const svg = document.getElementById("daylightSvg");
+    const W = 348, H = 182;
+    const topPad = 24, botPad = 22, plotH = H - topPad - botPad;
+    const axisX = 44, splitX = 252;
+    const { hole, shaft, fitType } = res;
+
+    const rawMax = Math.max(0, hole.upper, shaft.upper);
+    const rawMin = Math.min(0, hole.lower, shaft.lower);
+    const span = Math.max(rawMax - rawMin, 16);
+    const pad = Math.max(span * 0.22, 6);
+    const yMax = rawMax + pad;
+    const yMin = rawMin - pad;
+    const toY = (v) => topPad + ((yMax - v) / (yMax - yMin)) * plotH;
+    const zeroY = toY(0);
+
+    const holeX = 64, bandW = 74;
+    const shaftX = 160;
+    const hTop = toY(hole.upper), hBot = toY(hole.lower), hH = Math.max(hBot - hTop, 4);
+    const sTop = toY(shaft.upper), sBot = toY(shaft.lower), sH = Math.max(sBot - sTop, 4);
+
+    const roughStep = span / 4;
+    const niceSteps = [5, 10, 15, 20, 25, 50, 100, 200, 500];
+    const tickStep = niceSteps.find(s => s >= roughStep) || 500;
+    const ticks = [];
+    for (let v = tickStep; v <= yMax - 2; v += tickStep) ticks.push(v);
+    for (let v = -tickStep; v >= yMin + 2; v -= tickStep) ticks.push(v);
+
+    const stateHex = fitType === "clearance" ? "#047857" : fitType === "interference" ? "#BE123C" : "#B45309";
+    const stateBg = fitType === "clearance" ? "#D1FAE5" : fitType === "interference" ? "#FFE4E6" : "#FEF3C7";
+
+    let out = "";
+
+    // Horizontal subtle gridlines
+    ticks.forEach(t => {
+      const y = toY(t);
+      out += `<line x1="${axisX}" y1="${y.toFixed(1)}" x2="${splitX}" y2="${y.toFixed(1)}" stroke="#E2E8F0" stroke-width="1"/>`;
+      out += `<text x="${axisX - 6}" y="${(y + 3).toFixed(1)}" fill="#64748B" font-family="ui-monospace, monospace" font-size="9.5" text-anchor="end">${t > 0 ? "+" + t : t}</text>`;
+    });
+
+    // Fit gap / overlap shading
+    if (fitType === "clearance") {
+      const y1 = toY(hole.lower), y2 = toY(shaft.upper);
+      if (y2 - y1 > 1) {
+        out += `<rect x="${holeX}" y="${y1.toFixed(1)}" width="${(shaftX + bandW) - holeX}" height="${(y2 - y1).toFixed(1)}" fill="#D1FAE5" fill-opacity="0.75"/>`;
+      }
+    } else if (fitType === "interference") {
+      const y1 = toY(shaft.lower), y2 = toY(hole.upper);
+      if (y2 - y1 > 0.5) {
+        out += `<rect x="${holeX}" y="${y1.toFixed(1)}" width="${(shaftX + bandW) - holeX}" height="${(y2 - y1).toFixed(1)}" fill="#FFE4E6" fill-opacity="0.85"/>`;
+      }
+    } else {
+      const ov1 = toY(Math.min(hole.upper, shaft.upper));
+      const ov2 = toY(Math.max(hole.lower, shaft.lower));
+      if (ov2 - ov1 > 1) {
+        out += `<rect x="${holeX + bandW}" y="${ov1.toFixed(1)}" width="${shaftX - (holeX + bandW)}" height="${(ov2 - ov1).toFixed(1)}" fill="#FEF3C7" stroke="#D97706" stroke-width="0.9" stroke-dasharray="2 2"/>`;
+      }
+    }
+
+    // Divider line before right telemetry
+    out += `<line x1="${splitX}" y1="10" x2="${splitX}" y2="${H - 10}" stroke="#CBD5E1" stroke-width="1"/>`;
+
+    // Zero Datum Line
+    out += `<line x1="${axisX}" y1="${zeroY.toFixed(1)}" x2="${splitX}" y2="${zeroY.toFixed(1)}" stroke="#334155" stroke-width="1.5" stroke-dasharray="5 3"/>`;
+    out += `<rect x="4" y="${(zeroY - 8.5).toFixed(1)}" width="36" height="17" rx="4" fill="#0F172A"/>`;
+    out += `<text x="22" y="${(zeroY + 3.5).toFixed(1)}" fill="#FFFFFF" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" text-anchor="middle">0 &micro;m</text>`;
+
+    // Hole Band (Cobalt Blue)
+    out += `<rect x="${holeX}" y="${hTop.toFixed(1)}" width="${bandW}" height="${hH.toFixed(1)}" rx="4" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>`;
+    if (hH >= 20) {
+      out += `<text x="${holeX + bandW / 2}" y="${(hTop + hH / 2 + 4.5).toFixed(1)}" fill="#1E3A8A" font-family="ui-monospace, monospace" font-size="13" font-weight="800" text-anchor="middle">${hole.code}</text>`;
+    } else {
+      out += `<text x="${holeX + bandW / 2}" y="${Math.max(11, hTop - 15).toFixed(1)}" fill="#1D4ED8" font-family="ui-monospace, monospace" font-size="10.5" font-weight="800" text-anchor="middle">${hole.code}</text>`;
+    }
+    out += `<text x="${holeX + bandW / 2}" y="${Math.max(12, hTop - 5).toFixed(1)}" fill="#1E40AF" font-family="ui-monospace, monospace" font-size="10" font-weight="700" text-anchor="middle">${fmtUm(hole.upper)}</text>`;
+    out += `<text x="${holeX + bandW / 2}" y="${Math.min(H - 5, hBot + 12).toFixed(1)}" fill="#1E40AF" font-family="ui-monospace, monospace" font-size="10" font-weight="700" text-anchor="middle">${fmtUm(hole.lower)}</text>`;
+
+    // Shaft Band (Signal Orange)
+    out += `<rect x="${shaftX}" y="${sTop.toFixed(1)}" width="${bandW}" height="${sH.toFixed(1)}" rx="4" fill="#FFEDD5" stroke="#EA580C" stroke-width="2"/>`;
+    if (sH >= 20) {
+      out += `<text x="${shaftX + bandW / 2}" y="${(sTop + sH / 2 + 4.5).toFixed(1)}" fill="#7C2D12" font-family="ui-monospace, monospace" font-size="13" font-weight="800" text-anchor="middle">${shaft.code}</text>`;
+    } else {
+      out += `<text x="${shaftX + bandW / 2}" y="${Math.max(11, sTop - 15).toFixed(1)}" fill="#C2410C" font-family="ui-monospace, monospace" font-size="10.5" font-weight="800" text-anchor="middle">${shaft.code}</text>`;
+    }
+    out += `<text x="${shaftX + bandW / 2}" y="${Math.max(12, sTop - 5).toFixed(1)}" fill="#9A3412" font-family="ui-monospace, monospace" font-size="10" font-weight="700" text-anchor="middle">${fmtUm(shaft.upper)}</text>`;
+    out += `<text x="${shaftX + bandW / 2}" y="${Math.min(H - 5, sBot + 12).toFixed(1)}" fill="#9A3412" font-family="ui-monospace, monospace" font-size="10" font-weight="700" text-anchor="middle">${fmtUm(shaft.lower)}</text>`;
+
+    // Right Daylight Callout Column
+    const rx = 262;
+    out += `<text x="${rx}" y="24" fill="#64748B" font-family="sans-serif" font-size="8.5" font-weight="800">NOMINAL</text>`;
+    out += `<text x="${rx}" y="39" fill="#0F172A" font-family="ui-monospace, monospace" font-size="12.5" font-weight="800">&Oslash;${fmtClean(res.d)} mm</text>`;
+    out += `<line x1="${rx}" y1="48" x2="${W - 10}" y2="48" stroke="#E2E8F0" stroke-width="1"/>`;
+
+    if (fitType === "clearance") {
+      out += `<text x="${rx}" y="66" fill="#047857" font-family="sans-serif" font-size="8.5" font-weight="800">MIN PLAY</text>`;
+      out += `<text x="${rx}" y="82" fill="#0F172A" font-family="ui-monospace, monospace" font-size="13" font-weight="800">${fmtUm(res.minClrOrMaxInt)} &micro;m</text>`;
+      out += `<text x="${rx}" y="106" fill="#047857" font-family="sans-serif" font-size="8.5" font-weight="800">MAX PLAY</text>`;
+      out += `<text x="${rx}" y="122" fill="#0F172A" font-family="ui-monospace, monospace" font-size="13" font-weight="800">${fmtUm(res.maxClrOrMinInt)} &micro;m</text>`;
+    } else if (fitType === "interference") {
+      out += `<text x="${rx}" y="66" fill="#BE123C" font-family="sans-serif" font-size="8.5" font-weight="800">MIN INTERF.</text>`;
+      out += `<text x="${rx}" y="82" fill="#0F172A" font-family="ui-monospace, monospace" font-size="13" font-weight="800">${fmtUm(Math.abs(res.maxClrOrMinInt), false)} &micro;m</text>`;
+      out += `<text x="${rx}" y="106" fill="#BE123C" font-family="sans-serif" font-size="8.5" font-weight="800">MAX INTERF.</text>`;
+      out += `<text x="${rx}" y="122" fill="#0F172A" font-family="ui-monospace, monospace" font-size="13" font-weight="800">${fmtUm(Math.abs(res.minClrOrMaxInt), false)} &micro;m</text>`;
+    } else {
+      out += `<text x="${rx}" y="66" fill="#047857" font-family="sans-serif" font-size="8.5" font-weight="800">MAX PLAY</text>`;
+      out += `<text x="${rx}" y="82" fill="#0F172A" font-family="ui-monospace, monospace" font-size="13" font-weight="800">${fmtUm(res.maxClrOrMinInt)} &micro;m</text>`;
+      out += `<text x="${rx}" y="106" fill="#BE123C" font-family="sans-serif" font-size="8.5" font-weight="800">MAX INTERF.</text>`;
+      out += `<text x="${rx}" y="122" fill="#0F172A" font-family="ui-monospace, monospace" font-size="13" font-weight="800">${fmtUm(Math.abs(res.minClrOrMaxInt), false)} &micro;m</text>`;
+    }
+
+    const badgeTxt = fitType === "clearance" ? "CLEARANCE" : fitType === "interference" ? "PRESS FIT" : "TRANSITION";
+    out += `<rect x="${rx}" y="144" width="76" height="22" rx="6" fill="${stateBg}" stroke="${stateHex}" stroke-width="1"/>`;
+    out += `<text x="${rx + 38}" y="158.5" fill="${stateHex}" font-family="ui-monospace, monospace" font-size="9" font-weight="800" text-anchor="middle">${badgeTxt}</text>`;
+
+    svg.innerHTML = out;
+  }
+
+  /* =========================================================================
+     State, Segmented Filter Picker & Live Render
+     ========================================================================= */
+  const state = {
+    d: 25,
+    holeLetter: "H",
+    holeGrade: 7,
+    shaftLetter: "g",
+    shaftGrade: 6,
+    pickerMode: "hole",
+    activeSegment: "all",
+    searchQuery: "",
+    copyText: ""
+  };
+
+  const els = {
+    nomInput: document.getElementById("nomInput"),
+    nomField: document.getElementById("nomField"),
+    errorBanner: document.getElementById("errorBanner"),
+    stepChip: document.getElementById("stepChip"),
+    holeCodeLbl: document.getElementById("holeCodeLbl"),
+    holeDevSub: document.getElementById("holeDevSub"),
+    shaftCodeLbl: document.getElementById("shaftCodeLbl"),
+    shaftDevSub: document.getElementById("shaftDevSub"),
+    statusCard: document.getElementById("statusCard"),
+    statusPill: document.getElementById("statusPill"),
+    statusHeadline: document.getElementById("statusHeadline"),
+    statusNums: document.getElementById("statusNums"),
+    mcHoleTitle: document.getElementById("mcHoleTitle"),
+    mcHoleIT: document.getElementById("mcHoleIT"),
+    mcHoleDevs: document.getElementById("mcHoleDevs"),
+    mcHoleMax: document.getElementById("mcHoleMax"),
+    mcHoleMin: document.getElementById("mcHoleMin"),
+    mcHoleMean: document.getElementById("mcHoleMean"),
+    mcShaftTitle: document.getElementById("mcShaftTitle"),
+    mcShaftIT: document.getElementById("mcShaftIT"),
+    mcShaftDevs: document.getElementById("mcShaftDevs"),
+    mcShaftMax: document.getElementById("mcShaftMax"),
+    mcShaftMin: document.getElementById("mcShaftMin"),
+    mcShaftMean: document.getElementById("mcShaftMean"),
+    samplePills: Array.from(document.querySelectorAll(".sample-pill")),
+    drawerBackdrop: document.getElementById("drawerBackdrop"),
+    filterDrawer: document.getElementById("filterDrawer"),
+    drawerTitle: document.getElementById("drawerTitle"),
+    drawerLiveBadge: document.getElementById("drawerLiveBadge"),
+    quickSearchInput: document.getElementById("quickSearchInput"),
+    segBtns: Array.from(document.querySelectorAll(".seg-btn")),
+    letterPills: document.getElementById("letterPills"),
+    gradePills: document.getElementById("gradePills"),
+    copyBtn: document.getElementById("copyResultBtn"),
+    toast: document.getElementById("lightToast"),
+    toastBody: document.getElementById("ltBody")
+  };
+
+  function updateUI() {
+    const valid = Number.isFinite(state.d) && state.d > 0 && state.d <= 500;
+    els.nomField.classList.toggle("invalid", !valid);
+    els.errorBanner.classList.toggle("visible", !valid);
+    if (!valid) return;
+
+    const res = solveFit(state.d, state.holeLetter, state.holeGrade, state.shaftLetter, state.shaftGrade);
+    state.copyText = buildCopyString(res);
+
+    els.stepChip.textContent = res.stepLabel;
+    els.holeCodeLbl.textContent = res.hole.code;
+    els.holeDevSub.textContent = `${fmtUm(res.hole.upper)} / ${fmtUm(res.hole.lower)} µm`;
+    els.shaftCodeLbl.textContent = res.shaft.code;
+    els.shaftDevSub.textContent = `${fmtUm(res.shaft.upper)} / ${fmtUm(res.shaft.lower)} µm`;
+
+    // Status Banner
+    els.statusCard.className = "status-card " + res.fitType;
+    if (res.fitType === "clearance") {
+      els.statusPill.textContent = "Clearance Fit";
+      els.statusHeadline.textContent = res.minClrOrMaxInt === 0 ? "Sliding / Zero-Min" : "Guaranteed Play";
+      els.statusNums.innerHTML = `
+        <div class="status-num-row"><span>Min </span>${fmtUm(res.minClrOrMaxInt)} &micro;m</div>
+        <div class="status-num-row"><span>Max </span>${fmtUm(res.maxClrOrMinInt)} &micro;m</div>
+      `;
+    } else if (res.fitType === "interference") {
+      els.statusPill.textContent = "Interference Fit";
+      els.statusHeadline.textContent = "Press / Shrink Fit";
+      els.statusNums.innerHTML = `
+        <div class="status-num-row"><span>Min </span>${fmtUm(Math.abs(res.maxClrOrMinInt), false)} &micro;m</div>
+        <div class="status-num-row"><span>Max </span>${fmtUm(Math.abs(res.minClrOrMaxInt), false)} &micro;m</div>
+      `;
+    } else {
+      els.statusPill.textContent = "Transition Fit";
+      els.statusHeadline.textContent = "Locational Overlap";
+      els.statusNums.innerHTML = `
+        <div class="status-num-row"><span>Max Clr </span>${fmtUm(res.maxClrOrMinInt)} &micro;m</div>
+        <div class="status-num-row"><span>Max Int </span>${fmtUm(Math.abs(res.minClrOrMaxInt), false)} &micro;m</div>
+      `;
+    }
+
+    // Spec Cards
+    els.mcHoleTitle.textContent = "Hole " + res.hole.code;
+    els.mcHoleIT.textContent = `IT ${res.hole.it} µm`;
+    els.mcHoleDevs.textContent = `${fmtUm(res.hole.upper)} / ${fmtUm(res.hole.lower)}`;
+    els.mcHoleMax.textContent = res.hole.maxLimit.toFixed(3);
+    els.mcHoleMin.textContent = res.hole.minLimit.toFixed(3);
+    els.mcHoleMean.textContent = res.hole.meanTarget.toFixed(4) + " mm";
+
+    els.mcShaftTitle.textContent = "Shaft " + res.shaft.code;
+    els.mcShaftIT.textContent = `IT ${res.shaft.it} µm`;
+    els.mcShaftDevs.textContent = `${fmtUm(res.shaft.upper)} / ${fmtUm(res.shaft.lower)}`;
+    els.mcShaftMax.textContent = res.shaft.maxLimit.toFixed(3);
+    els.mcShaftMin.textContent = res.shaft.minLimit.toFixed(3);
+    els.mcShaftMean.textContent = res.shaft.meanTarget.toFixed(4) + " mm";
+
+    // Sample highlight
+    els.samplePills.forEach(pill => {
+      const match = Number(pill.dataset.d) === state.d && pill.dataset.h === res.hole.code && pill.dataset.s === res.shaft.code;
+      pill.classList.toggle("active", match);
+    });
+
+    renderDaylightDiagram(res);
+  }
+
+  /* =========================================================================
+     Segmented Quick-Filter Class Picker
+     ========================================================================= */
+  function renderDrawerContent() {
+    const isHole = state.pickerMode === "hole";
+    const curLetter = isHole ? state.holeLetter : state.shaftLetter;
+    const curGrade = isHole ? state.holeGrade : state.shaftGrade;
+
+    els.filterDrawer.classList.toggle("shaft-drawer", !isHole);
+    els.drawerTitle.textContent = isHole ? "Select Hole Class" : "Select Shaft Class";
+
+    const validD = (Number.isFinite(state.d) && state.d > 0 && state.d <= 500) ? state.d : 25;
+    const z = calcZone(validD, curLetter, curGrade, isHole);
+    els.drawerLiveBadge.textContent = `${z.code} (${fmtUm(z.upper)} / ${fmtUm(z.lower)} µm)`;
+
+    // Update segment button active states
+    els.segBtns.forEach(b => b.classList.toggle("active", b.dataset.seg === state.activeSegment));
+
+    // Filter letters by segment + search query
+    let letters = GROUPS[state.pickerMode][state.activeSegment];
+    const q = state.searchQuery.trim().toLowerCase();
+    if (q) {
+      const m = q.match(/^([a-z]+)(\d*)$/);
+      if (m) {
+        const lq = m[1];
+        letters = GROUPS[state.pickerMode].all.filter(l => l.toLowerCase().startsWith(lq));
+      }
+    }
+
+    els.letterPills.innerHTML = "";
+    letters.forEach(l => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "choice-pill" + (l === curLetter ? " selected" : "");
+      btn.textContent = l;
+      btn.addEventListener("click", () => {
+        if (isHole) state.holeLetter = l; else state.shaftLetter = l;
+        updateUI();
+        renderDrawerContent();
+      });
+      els.letterPills.appendChild(btn);
+    });
+
+    els.gradePills.innerHTML = "";
+    IT_GRADES.forEach(g => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "grade-pill" + (g === curGrade ? " selected" : "");
+      btn.textContent = String(g);
+      btn.addEventListener("click", () => {
+        if (isHole) state.holeGrade = g; else state.shaftGrade = g;
+        updateUI();
+        renderDrawerContent();
+      });
+      els.gradePills.appendChild(btn);
+    });
+  }
+
+  function openDrawer(mode) {
+    state.pickerMode = mode;
+    state.activeSegment = "all";
+    state.searchQuery = "";
+    els.quickSearchInput.value = "";
+    renderDrawerContent();
+    els.drawerBackdrop.classList.add("open");
+    els.drawerBackdrop.setAttribute("aria-hidden", "false");
+  }
+
+  function closeDrawer() {
+    els.drawerBackdrop.classList.remove("open");
+    els.drawerBackdrop.setAttribute("aria-hidden", "true");
+  }
+
+  document.getElementById("openHolePicker").addEventListener("click", () => openDrawer("hole"));
+  document.getElementById("openShaftPicker").addEventListener("click", () => openDrawer("shaft"));
+  document.getElementById("drawerDoneBtn").addEventListener("click", closeDrawer);
+  els.drawerBackdrop.addEventListener("click", (e) => {
+    if (e.target === els.drawerBackdrop) closeDrawer();
+  });
+
+  els.segBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.activeSegment = btn.dataset.seg;
+      state.searchQuery = "";
+      els.quickSearchInput.value = "";
+      renderDrawerContent();
+    });
+  });
+
+  els.quickSearchInput.addEventListener("input", () => {
+    const raw = els.quickSearchInput.value.trim();
+    state.searchQuery = raw;
+    const isHole = state.pickerMode === "hole";
+    const m = raw.match(/^([a-zA-Z]+)(\d+)?$/);
+    if (m) {
+      const typedL = m[1].toLowerCase();
+      const matchedL = GROUPS[state.pickerMode].all.find(l => l.toLowerCase() === typedL);
+      if (matchedL) {
+        if (isHole) state.holeLetter = matchedL; else state.shaftLetter = matchedL;
+        if (m[2]) {
+          const g = Number(m[2]);
+          if (IT_GRADES.includes(g)) {
+            if (isHole) state.holeGrade = g; else state.shaftGrade = g;
+          }
+        }
+        updateUI();
+      }
+    }
+    renderDrawerContent();
+  });
+
+  // Nominal input & nudgers
+  els.nomInput.addEventListener("input", () => {
+    state.d = parseFloat(els.nomInput.value);
+    updateUI();
+  });
+  document.getElementById("btnMinus").addEventListener("click", () => {
+    const cur = Number.isFinite(state.d) ? state.d : 25;
+    const step = cur > 100 ? 10 : cur > 30 ? 5 : 1;
+    state.d = Math.max(1, Math.round((cur - step) * 10) / 10);
+    els.nomInput.value = fmtClean(state.d);
+    updateUI();
+  });
+  document.getElementById("btnPlus").addEventListener("click", () => {
+    const cur = Number.isFinite(state.d) ? state.d : 25;
+    const step = cur >= 100 ? 10 : cur >= 30 ? 5 : 1;
+    state.d = Math.min(500, Math.round((cur + step) * 10) / 10);
+    els.nomInput.value = fmtClean(state.d);
+    updateUI();
+  });
+
+  // Sample pills
+  els.samplePills.forEach(pill => {
+    pill.addEventListener("click", () => {
+      state.d = Number(pill.dataset.d);
+      const hm = pill.dataset.h.match(/^([A-Z]+)(\d+)$/);
+      const sm = pill.dataset.s.match(/^([a-z]+)(\d+)$/);
+      state.holeLetter = hm[1]; state.holeGrade = Number(hm[2]);
+      state.shaftLetter = sm[1]; state.shaftGrade = Number(sm[2]);
+      els.nomInput.value = fmtClean(state.d);
+      updateUI();
+    });
+  });
+
+  // Copy & Toast
+  let toastTimer = null;
+  function showToast(text) {
+    els.toastBody.textContent = text;
+    els.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => els.toast.classList.remove("show"), 3000);
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+  els.copyBtn.addEventListener("click", () => {
+    if (!state.copyText) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(state.copyText).catch(() => fallbackCopy(state.copyText));
+    } else {
+      fallbackCopy(state.copyText);
+    }
+    showToast(state.copyText);
+  });
+
+  updateUI();
+})();
+</script>
+</body>
+</html>
