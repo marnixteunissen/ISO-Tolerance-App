@@ -1,0 +1,87 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:iso_tolerance_app/main.dart';
+import 'package:iso_tolerance_app/state/calculator_providers.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<void> _pumpApp(WidgetTester tester) async {
+  SharedPreferences.setMockInitialValues(const <String, Object>{});
+  final prefs = await SharedPreferences.getInstance();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      child: const IsoToleranceApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets(
+    'navigates to Threads tab, switches families, searches, and copies summary',
+    (tester) async {
+      String? copiedText;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copiedText =
+                (call.arguments as Map<Object?, Object?>)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      await _pumpApp(tester);
+
+      // Default tab is still Fits calculator with all required keys.
+      expect(find.byKey(const Key('nominal_input')), findsOneWidget);
+
+      // Navigate to Threads tab.
+      await tester.tap(find.byKey(const Key('nav_tab_threads')));
+      await tester.pumpAndSettle();
+
+      // Default selected thread is M8 (predrill Ø6.8, pitch 1.25).
+      expect(find.byKey(const Key('thread_detail_card')), findsOneWidget);
+      expect(find.text('Ø6.8'), findsOneWidget);
+      expect(find.text('1.25'), findsOneWidget);
+
+      // Switch to Metric Fine and search for M10x1.25.
+      await tester.tap(find.byKey(const Key('thread_family_MF')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('thread_search_input')),
+        'M10x1.25',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Ø8.8'), findsOneWidget);
+
+      // Clear search and switch to BSPP (G) gas threads, select G 1/2".
+      await tester.enterText(find.byKey(const Key('thread_search_input')), '');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('thread_family_G')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('thread_item_G 1/2"')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Ø19'), findsOneWidget);
+      expect(find.text('mm (14 TPI)'), findsOneWidget);
+
+      // Copy summary.
+      await tester.ensureVisible(find.byKey(const Key('copy_thread_btn')));
+      await tester.tap(find.byKey(const Key('copy_thread_btn')));
+      await tester.pumpAndSettle();
+
+      expect(copiedText, contains('G 1/2"'));
+      expect(copiedText, contains('Predrill: Ø19 mm'));
+    },
+  );
+}
