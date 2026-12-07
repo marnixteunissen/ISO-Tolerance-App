@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'state/calculator_providers.dart';
-import 'ui/screens/calculator_screen.dart';
+import 'ui/screens/app_shell.dart';
 import 'ui/theme/iso_theme.dart';
 
 Future<void> main() async {
@@ -33,7 +33,7 @@ class IsoToleranceApp extends ConsumerWidget {
       theme: IsoTheme.light(),
       darkTheme: IsoTheme.dark(),
       themeMode: themeMode,
-      home: const CalculatorScreen(),
+      home: const AppShell(),
     );
   }
 }
