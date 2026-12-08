@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ISO Tolerance &amp; Fit — Unified Radius Wear Mockup (Monolith Dark / Alabaster Light)</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS — Exact match to 06_approved_minimal_fit.html & iso_theme_tokens.dart
+       ========================================================================= */
+    :root,
+    [data-theme="dark"] {
+      --page-bg: #09090B;
+      --surface-canvas: #111113;
+      --surface-elevated: #18181B;
+      --surface-recessed: #141417;
+      --surface-diagram: #151518;
+      --surface-hover: #222227;
+      --border-hairline: #26262B;
+      --border-strong: #34343C;
+
+      --text-primary: #F4F4F5;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+
+      --accent-hole: #60A5FA;
+      --accent-hole-fill: rgba(96, 165, 250, 0.22);
+      --accent-indicator: #60A5FA;
+      --accent-mean: #F4F4F5;
+
+      --fit-clearance: #4ADE80;
+      --fit-clearance-bg: #13291E;
+      --fit-clearance-fill: rgba(74, 222, 128, 0.18);
+
+      --fit-transition: #FBBF24;
+      --fit-transition-bg: #2B2212;
+      --fit-transition-fill: rgba(251, 191, 36, 0.18);
+
+      --fit-interference: #F87171;
+      --fit-interference-bg: #2E1618;
+      --fit-interference-fill: rgba(248, 113, 113, 0.20);
+
+      --btn-primary-bg: #F4F4F5;
+      --btn-primary-fg: #111113;
+      --btn-primary-hover: #FFFFFF;
+
+      --hatch-stroke: rgba(255, 255, 255, 0.11);
+      --body-stroke: rgba(255, 255, 255, 0.18);
+      --axis-stroke: #52525B;
+      --ruler-tick: #52525B;
+      --ruler-major: #A1A1AA;
+      --chip-selected-fg: #09090B;
+      --phone-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    [data-theme="light"] {
+      --page-bg: #ECEAE3;
+      --surface-canvas: #F7F6F2;
+      --surface-elevated: #FFFFFF;
+      --surface-recessed: #EFECE5;
+      --surface-diagram: #FBFBF9;
+      --surface-hover: #F2EFE8;
+      --border-hairline: #E4E1D9;
+      --border-strong: #CFCBC0;
+
+      --text-primary: #18181B;
+      --text-secondary: #52525B;
+      --text-muted: #8A877F;
+
+      --accent-hole: #2B547E;
+      --accent-hole-fill: rgba(43, 84, 126, 0.14);
+      --accent-indicator: #D95326;
+      --accent-mean: #D95326;
+
+      --fit-clearance: #1F6E54;
+      --fit-clearance-bg: #E6F4EE;
+      --fit-clearance-fill: rgba(31, 110, 84, 0.13);
+
+      --fit-transition: #B45309;
+      --fit-transition-bg: #FEF3C7;
+      --fit-transition-fill: rgba(180, 83, 9, 0.13);
+
+      --fit-interference: #C63D2F;
+      --fit-interference-bg: #FDECEC;
+      --fit-interference-fill: rgba(198, 61, 47, 0.14);
+
+      --btn-primary-bg: #18181B;
+      --btn-primary-fg: #FFFFFF;
+      --btn-primary-hover: #D95326;
+
+      --hatch-stroke: rgba(24, 24, 27, 0.10);
+      --body-stroke: rgba(24, 24, 27, 0.18);
+      --axis-stroke: #A19E95;
+      --ruler-tick: #BDB8AC;
+      --ruler-major: #52525B;
+      --chip-selected-fg: #FFFFFF;
+      --phone-shadow: 0 28px 65px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--page-bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 12px 32px;
+      gap: 14px;
+      transition: background 180ms ease, color 180ms ease;
+    }
+
+    .mono {
+      font-family: 'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Desktop Review Helper Strip */
+    .preview-bar {
+      width: 100%;
+      max-width: 392px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .preset-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chip-btn {
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 10.5px;
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+    .chip-btn:hover {
+      border-color: var(--accent-indicator);
+      color: var(--text-primary);
+    }
+
+    /* Mobile App Frame (392px target width, identical to Page 1) */
+    .app-frame {
+      width: 100%;
+      max-width: 392px;
+      background: var(--surface-canvas);
+      border-radius: 32px;
+      box-shadow: var(--phone-shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background 180ms ease, box-shadow 180ms ease;
+    }
+
+    /* Quiet Header */
+    .app-header {
+      padding: 20px 20px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-tag {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      transition: background 180ms ease, color 180ms ease;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+    .theme-toggle {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .theme-toggle:hover {
+      background: var(--surface-hover);
+      color: var(--text-primary);
+    }
+
+    /* Top Control Section */
+    .controls-section {
+      padding: 4px 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Floating Callout Pill — identical anatomy to Page 1 */
+    .callout-pill {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: 18px;
+      padding: 6px;
+      display: flex;
+      align-items: stretch;
+      gap: 4px;
+    }
+    .nom-box {
+      flex: 1.35;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: var(--surface-recessed);
+      border: 1px solid transparent;
+      transition: border-color 140ms ease;
+      min-width: 0;
+    }
+    .nom-box:focus-within { border-color: var(--accent-indicator); }
+    .nom-box.invalid { border-color: var(--fit-interference); }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9.5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+      white-space: nowrap;
+    }
+    .nom-input-row {
+      display: flex;
+      align-items: baseline;
+      gap: 2px;
+    }
+    .phi {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .nom-input {
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 18px;
+      font-weight: 600;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+
+    .class-trigger {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 9px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .class-trigger:hover { background: var(--surface-hover); }
+    .class-trigger.active {
+      background: var(--surface-recessed);
+      border-color: var(--border-strong);
+    }
+    .class-trigger-val {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      font-size: 15px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .trigger-sub {
+      font-size: 9.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .val-hole { color: var(--accent-hole); }
+    .val-primary { color: var(--text-primary); }
+    .caret { font-size: 9px; opacity: 0.45; }
+
+    .active-dot {
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent-hole);
+      vertical-align: middle;
+      margin-left: 3px;
+    }
+
+    /* Expandable Inline Drawer (identical to Page 1 picker-panel) */
+    .drawer-panel {
+      display: none;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 12px;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .drawer-panel.open { display: flex; }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-title {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+    .drawer-done {
+      border: none;
+      background: transparent;
+      color: var(--accent-indicator);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .seg-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .seg-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 120ms ease;
+    }
+    .seg-btn.active {
+      background: var(--accent-hole);
+      color: var(--chip-selected-fg);
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .q-chip {
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-recessed);
+      color: var(--text-secondary);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 120ms ease;
+    }
+    .q-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+    .q-chip.selected {
+      background: var(--accent-hole-fill);
+      border-color: var(--accent-hole);
+      color: var(--accent-hole);
+      font-weight: 600;
+    }
+
+    .mini-input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+    .mini-input-grid.two {
+      grid-template-columns: 1fr 1fr;
+    }
+    .mini-field {
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 6px 8px;
+      transition: border-color 140ms ease;
+    }
+    .mini-field:focus-within { border-color: var(--accent-indicator); }
+    .mini-field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .mini-field input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: 'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Compact Aim Strip (analogous to Page 1's Vernier Scrubber) */
+    .aim-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .aim-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+    .aim-target-val {
+      color: var(--accent-hole);
+      font-weight: 600;
+    }
+    .aim-rail {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .aim-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 5px 2px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 120ms ease;
+    }
+    .aim-btn:hover { color: var(--text-primary); }
+    .aim-btn.active {
+      background: var(--surface-elevated);
+      color: var(--accent-hole);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+
+    .error-msg {
+      display: none;
+      font-size: 11px;
+      color: var(--fit-interference);
+      padding: 0 4px;
+    }
+    .error-msg.visible { display: block; }
+
+    /* Open-Air Diagram Zone — identical full-bleed architecture to Page 1 */
+    .diagram-section {
+      padding: 12px 16px 10px;
+      background: var(--surface-diagram);
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .diagram-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px 6px;
+    }
+    .diagram-title {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .diagram-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .diagram-readout {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .hatch-btn {
+      border: 1px solid var(--border-hairline);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .hatch-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    /* Two-Column Hairline Typographic Readout — identical to Page 1 */
+    .readout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .readout-col {
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .readout-col + .readout-col {
+      border-left: 1px solid var(--border-hairline);
+    }
+    .readout-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .readout-name {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .readout-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+    .cam-value {
+      font-size: 23px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+    .limits-value {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Compact Secondary Context Strip (hairline rows, zero nested boxes) */
+    .context-strip {
+      border-top: 1px solid var(--border-hairline);
+      padding: 10px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ctx-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      gap: 8px;
+    }
+    .ctx-lbl { color: var(--text-secondary); }
+    .ctx-val { font-weight: 600; color: var(--text-primary); }
+    .guidance-line {
+      font-size: 11.5px;
+      line-height: 1.38;
+      color: var(--text-secondary);
+      padding-top: 2px;
+    }
+
+    /* Footer Actions */
+    .footer-actions {
+      padding: 6px 20px 14px;
+      display: flex;
+      gap: 8px;
+    }
+    .btn-copy {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: none;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-fg);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: background 140ms ease, transform 80ms ease;
+    }
+    .btn-copy:hover { background: var(--btn-primary-hover); }
+    .btn-copy:active { transform: scale(0.985); }
+
+    /* Unified 3-Tab Bottom Navigation Bar (matches AppShell) */
+    .bottom-nav {
+      background: var(--surface-elevated);
+      border-top: 1px solid var(--border-hairline);
+      padding: 6px 16px 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+    .nav-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 4px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .nav-tab.active {
+      background: var(--accent-hole-fill);
+      color: var(--accent-hole);
+    }
+    .nav-tab svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text-primary);
+      color: var(--surface-canvas);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 11px;
+      max-width: 92vw;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease;
+      z-index: 20;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- Desktop Review Helper Strip -->
+  <div class="preview-bar">
+    <span class="mono">Wear Scenarios (Click to test):</span>
+    <div class="preset-group">
+      <button class="chip-btn mono" onclick="applyScenario('hole_rework')">Hole · Reworkable</button>
+      <button class="chip-btn mono" onclick="applyScenario('hole_stock')">Hole · 0.10 Stock</button>
+      <button class="chip-btn mono" onclick="applyScenario('boss_cutless')">Boss · Out of Spec</button>
+      <button class="chip-btn mono" onclick="applyScenario('custom_current')">Custom · Current R</button>
+    </div>
+  </div>
+
+  <!-- Main Mobile App Surface -->
+  <main class="app-frame" role="application" aria-label="CNC Radius Wear Compensation Calculator">
+
+    <!-- Quiet Header -->
+    <header class="app-header">
+      <span class="brand-tag">RADIUS WEAR</span>
+      <div class="header-right">
+        <span id="status-badge" class="status-badge">
+          <span id="status-dot" class="status-dot"></span>
+          <span id="status-word">Reworkable</span>
+        </span>
+        <button id="theme-btn" class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark / Light Theme">☀</button>
+      </div>
+    </header>
+
+    <!-- Floating Callout Pill + Expandable Drawers + Aim Strip -->
+    <section class="controls-section">
+      <div class="callout-pill">
+        <!-- Primary Input: Probed Diameter -->
+        <div id="probed-box" class="nom-box">
+          <div class="field-label-row">
+            <span>Probed Ø</span>
+            <span class="mono">mm</span>
+          </div>
+          <div class="nom-input-row">
+            <span class="phi">Ø</span>
+            <input id="probed-input" class="nom-input" type="number" step="0.001" value="24.996" oninput="onProbedInput(this.value)" />
+          </div>
+        </div>
+
+        <!-- Target / Tolerance Trigger -->
+        <button id="target-trigger" class="class-trigger" onclick="toggleDrawer('target')">
+          <div class="field-label-row">
+            <span id="target-mode-lbl">Hole · ISO</span>
+          </div>
+          <div class="class-trigger-val val-hole">
+            <span id="target-val">Ø25 H7</span>
+            <span class="caret">▾</span>
+          </div>
+        </button>
+
+        <!-- Setup / Pre-Finish Stock & Current R Trigger -->
+        <button id="setup-trigger" class="class-trigger" onclick="toggleDrawer('setup')">
+          <div class="field-label-row">
+            <span>Setup<span id="setup-dot" class="active-dot" style="display:none;"></span></span>
+          </div>
+          <div class="class-trigger-val val-primary">
+            <span id="setup-val">Finish</span>
+            <span class="caret">▾</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Drawer 1: Target Feature & Tolerance Limits -->
+      <div id="drawer-target" class="drawer-panel">
+        <div class="drawer-header">
+          <span class="drawer-title">Feature &amp; Tolerance Limits</span>
+          <button class="drawer-done" onclick="toggleDrawer(null)">Done</button>
+        </div>
+        <div class="seg-row">
+          <div class="seg-pair">
+            <button id="btn-hole" class="seg-btn active" onclick="setFeature('hole')">Hole</button>
+            <button id="btn-boss" class="seg-btn" onclick="setFeature('boss')">Boss</button>
+          </div>
+          <div class="seg-pair">
+            <button id="btn-iso" class="seg-btn active" onclick="setSource('iso')">ISO 286</button>
+            <button id="btn-custom" class="seg-btn" onclick="setSource('custom')">Custom</button>
+          </div>
+        </div>
+
+        <div id="iso-presets-wrap">
+          <div class="field-label-row" style="margin-bottom:5px;"><span>Synced from Fits (Tap to switch)</span></div>
+          <div class="quick-chips">
+            <button class="q-chip mono selected" data-iso="25_H7" onclick="pickIso('Ø25 H7', 25.000, 25.021, 'hole', '25_H7')">Ø25 H7</button>
+            <button class="q-chip mono" data-iso="25_g6" onclick="pickIso('Ø25 g6', 24.980, 24.993, 'boss', '25_g6')">Ø25 g6</button>
+            <button class="q-chip mono" data-iso="40_H7" onclick="pickIso('Ø40 H7', 40.000, 40.025, 'hole', '40_H7')">Ø40 H7</button>
+            <button class="q-chip mono" data-iso="40_k6" onclick="pickIso('Ø40 k6', 40.002, 40.018, 'boss', '40_k6')">Ø40 k6</button>
+          </div>
+        </div>
+
+        <div id="custom-inputs-wrap" style="display:none;">
+          <div class="mini-input-grid">
+            <div class="mini-field">
+              <label><span>Nominal</span><span>mm</span></label>
+              <input id="cust-nom" type="number" step="any" value="30" oninput="onCustomChange()" />
+            </div>
+            <div class="mini-field">
+              <label><span>Upper</span><span>mm</span></label>
+              <input id="cust-up" type="number" step="0.001" value="0.020" oninput="onCustomChange()" />
+            </div>
+            <div class="mini-field">
+              <label><span>Lower</span><span>mm</span></label>
+              <input id="cust-lo" type="number" step="0.001" value="0.000" oninput="onCustomChange()" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drawer 2: Pre-Finish Stock, CAM Nominal & Current Tool Wear -->
+      <div id="drawer-setup" class="drawer-panel">
+        <div class="drawer-header">
+          <span class="drawer-title">Pre-Finish Stock &amp; Control Wear</span>
+          <button class="drawer-done" onclick="toggleDrawer(null)">Done</button>
+        </div>
+        <div class="quick-chips">
+          <button class="q-chip mono" onclick="setStockQuick(0)">0 (Finish)</button>
+          <button class="q-chip mono" onclick="setStockQuick(0.05)">0.05/side</button>
+          <button class="q-chip mono" onclick="setStockQuick(0.10)">0.10/side</button>
+          <button class="q-chip mono" onclick="setStockQuick(0.20)">0.20/side</button>
+        </div>
+        <div class="mini-input-grid">
+          <div class="mini-field">
+            <label><span>Stock/Side</span><span>mm</span></label>
+            <input id="stock-input" type="number" step="0.01" min="0" placeholder="0.000" oninput="onSetupChange()" />
+          </div>
+          <div class="mini-field">
+            <label><span>Prog Ø</span><span>opt</span></label>
+            <input id="prog-nom-input" type="number" step="0.001" placeholder="25.000" oninput="onSetupChange()" />
+          </div>
+          <div class="mini-field">
+            <label><span>Current R</span><span>opt</span></label>
+            <input id="curr-r-input" type="number" step="0.001" placeholder="0.000" oninput="onSetupChange()" />
+          </div>
+        </div>
+      </div>
+
+      <div id="error-msg" class="error-msg">Enter a valid probed diameter &gt; 0 mm.</div>
+
+      <!-- Target Aim Selector Strip -->
+      <div class="aim-wrap">
+        <div class="aim-meta">
+          <span>Target aim in band</span>
+          <span id="aim-readout" class="mono aim-target-val">Aim Ø25.0105 mm (50%)</span>
+        </div>
+        <div class="aim-rail">
+          <button class="aim-btn mono" data-aim="0" onclick="setAim(0)">Min</button>
+          <button class="aim-btn mono" data-aim="25" onclick="setAim(25)">25%</button>
+          <button class="aim-btn mono active" data-aim="50" onclick="setAim(50)">Mid</button>
+          <button class="aim-btn mono" data-aim="75" onclick="setAim(75)">75%</button>
+          <button class="aim-btn mono" data-aim="100" onclick="setAim(100)">Max</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Open-Air Technical CNC Cutter & Tolerance Zone Diagram -->
+    <section class="diagram-section">
+      <div class="diagram-header">
+        <span id="diag-title" class="diagram-title">G41/G42 Cutter Wall &amp; Band</span>
+        <div class="diagram-meta">
+          <span id="diag-err" class="diagram-readout mono">-14.5 µm</span>
+          <button id="hatch-btn" class="hatch-btn" onclick="toggleHatch()">Hatch: On</button>
+        </div>
+      </div>
+      <svg id="wear-svg" viewBox="0 0 356 196" width="100%" height="196" style="display:block;"></svg>
+    </section>
+
+    <!-- Two-Column Hairline Typographic Readout -->
+    <section class="readout-grid">
+      <div class="readout-col">
+        <div class="readout-head">
+          <span class="readout-name">Radius Wear (ΔR)</span>
+          <span id="dir-tag" class="readout-tag val-hole">Cut More</span>
+        </div>
+        <div id="delta-r-val" class="cam-value tabular val-hole">-0.0073</div>
+        <div id="delta-r-sub" class="limits-value mono">mm (-7.3 µm)</div>
+      </div>
+
+      <div class="readout-col">
+        <div class="readout-head">
+          <span class="readout-name">Diam. Wear (ΔD)</span>
+          <span class="readout-tag mono" style="color:var(--text-muted);">2×ΔR</span>
+        </div>
+        <div id="delta-d-val" class="cam-value tabular">-0.0145</div>
+        <div id="delta-d-sub" class="limits-value mono">mm (-14.5 µm)</div>
+      </div>
+    </section>
+
+    <!-- Compact Hairline Secondary Metrics & Operator Guidance -->
+    <section class="context-strip">
+      <div id="ctx-metrics"></div>
+      <div id="guidance-text" class="guidance-line">
+        Apply negative wear before next pass to cut more material (enlarge bore).
+      </div>
+    </section>
+
+    <!-- One-Tap Copy Footer -->
+    <footer class="footer-actions">
+      <button class="btn-copy" onclick="copyWearSummary()">Copy Wear Summary</button>
+    </footer>
+
+    <!-- Unified 3-Tab Bottom Nav Bar -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-tab" onclick="showToast('Tab: Fits (06_approved_minimal_fit.html)')">
+        <svg viewBox="0 0 24 24"><path d="M4 16V8m16 8V8M4 12h16M8 10v4m4-5v6m4-5v4"/></svg>
+        <span>Fits</span>
+      </button>
+      <button class="nav-tab" onclick="showToast('Tab: Threads (08_unified_thread_standards.html)')">
+        <svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
+        <span>Threads</span>
+      </button>
+      <button class="nav-tab active">
+        <svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h4m4 0h8M14 5v4M8 15v4"/></svg>
+        <span>Wear</span>
+      </button>
+    </nav>
+  </main>
+
+  <div id="toast" class="toast mono"></div>
+
+  <script>
+    const state = {
+      feature: 'hole',       // 'hole' | 'boss'
+      source: 'iso',         // 'iso' | 'custom'
+      isoKey: '25_H7',
+      label: 'Ø25 H7',
+      minMm: 25.000,
+      maxMm: 25.021,
+      probedMm: 24.996,
+      aimPercent: 50,
+      stockMm: 0,
+      progNomMm: null,
+      currRMm: null,
+      openDrawer: null,
+      hatch: true
+    };
+
+    const EPS = 1e-7;
+
+    function fmtSigned(v, dec = 4) {
+      if (Math.abs(v) <= EPS) return (0).toFixed(dec);
+      return (v > 0 ? '+' : '') + v.toFixed(dec);
+    }
+
+    function fmtUm(vMm) {
+      const um = vMm * 1000;
+      if (Math.abs(um) <= 0.05) return '0.0 µm';
+      return (um > 0 ? '+' : '') + um.toFixed(1) + ' µm';
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      document.getElementById('theme-btn').textContent = next === 'dark' ? '☀' : '☾';
+      render();
+    }
+
+    function toggleHatch() {
+      state.hatch = !state.hatch;
+      document.getElementById('hatch-btn').textContent = state.hatch ? 'Hatch: On' : 'Hatch: Off';
+      render();
+    }
+
+    function toggleDrawer(which) {
+      state.openDrawer = state.openDrawer === which ? null : which;
+      document.getElementById('drawer-target').classList.toggle('open', state.openDrawer === 'target');
+      document.getElementById('drawer-setup').classList.toggle('open', state.openDrawer === 'setup');
+      document.getElementById('target-trigger').classList.toggle('active', state.openDrawer === 'target');
+      document.getElementById('setup-trigger').classList.toggle('active', state.openDrawer === 'setup');
+    }
+
+    function setFeature(f) {
+      state.feature = f;
+      document.getElementById('btn-hole').classList.toggle('active', f === 'hole');
+      document.getElementById('btn-boss').classList.toggle('active', f === 'boss');
+      render();
+    }
+
+    function setSource(s) {
+      state.source = s;
+      document.getElementById('btn-iso').classList.toggle('active', s === 'iso');
+      document.getElementById('btn-custom').classList.toggle('active', s === 'custom');
+      document.getElementById('iso-presets-wrap').style.display = s === 'iso' ? 'block' : 'none';
+      document.getElementById('custom-inputs-wrap').style.display = s === 'custom' ? 'block' : 'none';
+      if (s === 'custom') onCustomChange();
+      else render();
+    }
+
+    function pickIso(label, minMm, maxMm, feature, key) {
+      state.label = label;
+      state.minMm = minMm;
+      state.maxMm = maxMm;
+      state.isoKey = key;
+      setFeature(feature);
+      document.querySelectorAll('[data-iso]').forEach(el => {
+        el.classList.toggle('selected', el.getAttribute('data-iso') === key);
+      });
+      render();
+    }
+
+    function onCustomChange() {
+      const nom = parseFloat(document.getElementById('cust-nom').value);
+      const up = parseFloat(document.getElementById('cust-up').value);
+      const lo = parseFloat(document.getElementById('cust-lo').value);
+      if (isFinite(nom) && isFinite(up) && isFinite(lo) && nom > 0 && up >= lo) {
+        state.minMm = nom + lo;
+        state.maxMm = nom + up;
+        state.label = `Ø${nom} Custom`;
+      }
+      render();
+    }
+
+    function onProbedInput(val) {
+      const v = parseFloat(val);
+      state.probedMm = isFinite(v) && v > 0 ? v : NaN;
+      render();
+    }
+
+    function setStockQuick(val) {
+      document.getElementById('stock-input').value = val === 0 ? '' : val.toFixed(2);
+      onSetupChange();
+    }
+
+    function onSetupChange() {
+      const stk = parseFloat(document.getElementById('stock-input').value);
+      const prog = parseFloat(document.getElementById('prog-nom-input').value);
+      const curr = parseFloat(document.getElementById('curr-r-input').value);
+      state.stockMm = isFinite(stk) && stk >= 0 ? stk : 0;
+      state.progNomMm = isFinite(prog) && prog > 0 ? prog : null;
+      state.currRMm = isFinite(curr) ? curr : null;
+      render();
+    }
+
+    function setAim(pct) {
+      state.aimPercent = pct;
+      document.querySelectorAll('.aim-btn').forEach(b => {
+        b.classList.toggle('active', parseInt(b.getAttribute('data-aim'), 10) === pct);
+      });
+      render();
+    }
+
+    function applyScenario(id) {
+      toggleDrawer(null);
+      if (id === 'hole_rework') {
+        state.source = 'iso';
+        pickIso('Ø25 H7', 25.000, 25.021, 'hole', '25_H7');
+        setSource('iso');
+        state.probedMm = 24.996;
+        state.stockMm = 0;
+        state.progNomMm = null;
+        state.currRMm = null;
+        state.aimPercent = 50;
+      } else if (id === 'hole_stock') {
+        state.source = 'iso';
+        pickIso('Ø25 H7', 25.000, 25.021, 'hole', '25_H7');
+        setSource('iso');
+        state.probedMm = 24.805;
+        state.stockMm = 0.10;
+        state.progNomMm = 25.000;
+        state.currRMm = null;
+        state.aimPercent = 50;
+      } else if (id === 'boss_cutless') {
+        state.source = 'iso';
+        pickIso('Ø25 g6', 24.980, 24.993, 'boss', '25_g6');
+        setSource('iso');
+        state.probedMm = 24.978;
+        state.stockMm = 0;
+        state.progNomMm = null;
+        state.currRMm = null;
+        state.aimPercent = 50;
+      } else if (id === 'custom_current') {
+        setFeature('hole');
+        setSource('custom');
+        document.getElementById('cust-nom').value = '30';
+        document.getElementById('cust-up').value = '0.020';
+        document.getElementById('cust-lo').value = '0.000';
+        onCustomChange();
+        state.probedMm = 30.004;
+        state.stockMm = 0;
+        state.progNomMm = null;
+        state.currRMm = -0.015;
+        state.aimPercent = 50;
+      }
+      document.getElementById('probed-input').value = state.probedMm.toFixed(3);
+      document.getElementById('stock-input').value = state.stockMm > 0 ? state.stockMm.toFixed(2) : '';
+      document.getElementById('prog-nom-input').value = state.progNomMm != null ? state.progNomMm.toFixed(3) : '';
+      document.getElementById('curr-r-input').value = state.currRMm != null ? state.currRMm.toFixed(3) : '';
+      setAim(state.aimPercent);
+      render();
+    }
+
+    function compute() {
+      if (!isFinite(state.probedMm) || state.probedMm <= 0) return null;
+      const width = state.maxMm - state.minMm;
+      const target = state.minMm + (state.aimPercent / 100) * width;
+      const hasStock = state.stockMm > EPS;
+      const predFinish = state.feature === 'hole'
+        ? state.probedMm + 2 * state.stockMm
+        : state.probedMm - 2 * state.stockMm;
+
+      const expectedProbed = state.progNomMm != null
+        ? (state.feature === 'hole' ? state.progNomMm - 2 * state.stockMm : state.progNomMm + 2 * state.stockMm)
+        : null;
+      const toolErr = expectedProbed != null ? state.probedMm - expectedProbed : null;
+
+      const diamErr = predFinish - target;
+      let deltaR = state.feature === 'hole' ? (predFinish - target) / 2 : (target - predFinish) / 2;
+      if (Math.abs(deltaR) <= EPS) deltaR = 0;
+      const deltaD = deltaR * 2;
+
+      const dir = deltaR < -EPS ? 'cutMore' : (deltaR > EPS ? 'cutLess' : 'onTarget');
+
+      const alreadyScrap = state.feature === 'hole'
+        ? state.probedMm > state.maxMm + EPS
+        : state.probedMm < state.minMm - EPS;
+
+      let status;
+      if (alreadyScrap) status = 'outOfSpec';
+      else if (predFinish >= state.minMm - EPS && predFinish <= state.maxMm + EPS) status = 'inTolerance';
+      else {
+        const reworkable = state.feature === 'hole'
+          ? predFinish < state.minMm - EPS
+          : predFinish > state.maxMm + EPS;
+        status = reworkable ? 'reworkable' : 'outOfSpec';
+      }
+
+      const newR = state.currRMm != null ? state.currRMm + deltaR : null;
+      return {
+        width, target, hasStock, predFinish, expectedProbed, toolErr,
+        diamErr, deltaR, deltaD, dir, status, newR
+      };
+    }
+
+    function getVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function renderDiagram(res) {
+      const svg = document.getElementById('wear-svg');
+      const accentHole = getVar('--accent-hole');
+      const accentHoleFill = getVar('--accent-hole-fill');
+      const textPrimary = getVar('--text-primary');
+      const textSecondary = getVar('--text-secondary');
+      const textMuted = getVar('--text-muted');
+      const borderHairline = getVar('--border-hairline');
+      const surfaceRecessed = getVar('--surface-recessed');
+      const surfaceDiagram = getVar('--surface-diagram');
+      const hatchStroke = getVar('--hatch-stroke');
+      const bodyStroke = getVar('--body-stroke');
+
+      const statusColor = res.status === 'inTolerance'
+        ? getVar('--fit-clearance')
+        : (res.status === 'reworkable' ? getVar('--fit-transition') : getVar('--fit-interference'));
+
+      const wearColor = res.dir === 'onTarget'
+        ? getVar('--fit-clearance')
+        : (res.dir === 'cutMore' ? accentHole : getVar('--fit-transition'));
+
+      // Scale for lower tolerance band track
+      const pad = Math.max(res.width * 0.45, 0.008);
+      const viewMin = Math.min(state.minMm, res.predFinish) - pad;
+      const viewMax = Math.max(state.maxMm, res.predFinish) + pad;
+      const span = Math.max(viewMax - viewMin, 1e-6);
+      const padL = 14, padR = 14, trackW = 356 - padL - padR;
+      const xOf = d => padL + ((d - viewMin) / span) * trackW;
+
+      const minX = xOf(state.minMm);
+      const maxX = xOf(state.maxMm);
+      const aimX = xOf(res.target);
+      const predX = Math.max(padL + 6, Math.min(356 - padR - 6, xOf(res.predFinish)));
+
+      // Top schematic: Cutter vs Workpiece Wall (G41/G42 physics)
+      const isHole = state.feature === 'hole';
+      const wallX = isHole ? 132 : 224;
+      const cutterCx = isHole ? 210 : 146;
+      const cutterR = 26;
+
+      // Arrow direction on cutter: negative ΔR moves cutter INTO wall, positive ΔR moves AWAY
+      const moveSign = res.dir === 'cutMore' ? (isHole ? -1 : 1) : (res.dir === 'cutLess' ? (isHole ? 1 : -1) : 0);
+      const arrowStartX = cutterCx;
+      const arrowEndX = cutterCx + moveSign * 44;
+
+      const wallFill = state.hatch ? 'url(#cadHatch)' : surfaceRecessed;
+
+      svg.innerHTML = `
+        <defs>
+          <pattern id="cadHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="7" stroke="${hatchStroke}" stroke-width="1.3" />
+          </pattern>
+          <marker id="wearArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="${wearColor}" />
+          </marker>
+        </defs>
+
+        <!-- TOP HALF: G41/G42 Cutter-to-Wall Cross Section -->
+        <g>
+          ${isHole ? `
+            <!-- Internal Bore Wall (Left hatched metal) -->
+            <rect x="14" y="10" width="${wallX - 14}" height="82" rx="4" fill="${wallFill}" stroke="${bodyStroke}" stroke-width="1.2" />
+            ${res.hasStock ? `
+              <!-- Pre-finish stock allowance strip -->
+              <rect x="${wallX}" y="10" width="16" height="82" fill="${accentHoleFill}" stroke="${accentHole}" stroke-width="1" stroke-dasharray="3 2" />
+              <text x="${wallX + 8}" y="53" text-anchor="middle" font-size="8.5" font-family="ui-monospace, monospace" fill="${accentHole}" transform="rotate(-90 ${wallX + 8} 53)">STOCK</text>
+            ` : ''}
+            <text x="24" y="25" font-size="9.5" font-weight="600" fill="${textMuted}" letter-spacing="0.06em">BORE WALL</text>
+            <text x="24" y="38" font-size="9.5" font-family="ui-monospace, monospace" fill="${textSecondary}">${state.label}</text>
+          ` : `
+            <!-- External Boss Wall (Right hatched metal) -->
+            <rect x="${wallX}" y="10" width="${342 - wallX}" height="82" rx="4" fill="${wallFill}" stroke="${bodyStroke}" stroke-width="1.2" />
+            ${res.hasStock ? `
+              <rect x="${wallX - 16}" y="10" width="16" height="82" fill="${accentHoleFill}" stroke="${accentHole}" stroke-width="1" stroke-dasharray="3 2" />
+              <text x="${wallX - 8}" y="53" text-anchor="middle" font-size="8.5" font-family="ui-monospace, monospace" fill="${accentHole}" transform="rotate(-90 ${wallX - 8} 53)">STOCK</text>
+            ` : ''}
+            <text x="${wallX + 10}" y="25" font-size="9.5" font-weight="600" fill="${textMuted}" letter-spacing="0.06em">BOSS WALL</text>
+            <text x="${wallX + 10}" y="38" font-size="9.5" font-family="ui-monospace, monospace" fill="${textSecondary}">${state.label}</text>
+          `}
+
+          <!-- Endmill Cutter Body -->
+          <rect x="${cutterCx - cutterR}" y="14" width="${cutterR * 2}" height="74" rx="5" fill="${surfaceRecessed}" stroke="${textSecondary}" stroke-width="1.3" />
+          <!-- Flute diagonals -->
+          <line x1="${cutterCx - cutterR + 4}" y1="30" x2="${cutterCx + cutterR - 4}" y2="18" stroke="${borderHairline}" stroke-width="1.2" />
+          <line x1="${cutterCx - cutterR + 4}" y1="54" x2="${cutterCx + cutterR - 4}" y2="42" stroke="${borderHairline}" stroke-width="1.2" />
+          <line x1="${cutterCx - cutterR + 4}" y1="78" x2="${cutterCx + cutterR - 4}" y2="66" stroke="${borderHairline}" stroke-width="1.2" />
+          <!-- Center axis -->
+          <line x1="${cutterCx}" y1="8" x2="${cutterCx}" y2="94" stroke="${textMuted}" stroke-width="1" stroke-dasharray="4 3" />
+          <text x="${cutterCx}" y="54" text-anchor="middle" font-size="9" font-weight="700" font-family="ui-monospace, monospace" fill="${textPrimary}">TOOL</text>
+
+          <!-- Directional ΔR Wear Shift Vector -->
+          ${moveSign !== 0 ? `
+            <line x1="${arrowStartX}" y1="76" x2="${arrowEndX}" y2="76" stroke="${wearColor}" stroke-width="2.2" marker-end="url(#wearArrow)" />
+            <rect x="${isHole ? 248 : 22}" y="22" width="90" height="36" rx="8" fill="${surfaceRecessed}" stroke="${wearColor}" stroke-width="1" />
+            <text x="${isHole ? 293 : 67}" y="37" text-anchor="middle" font-size="9" font-weight="600" fill="${textMuted}">G41/G42 SHIFT</text>
+            <text x="${isHole ? 293 : 67}" y="50" text-anchor="middle" font-size="11" font-weight="700" font-family="ui-monospace, monospace" fill="${wearColor}">${fmtUm(res.deltaR)} R</text>
+          ` : `
+            <rect x="${isHole ? 248 : 22}" y="26" width="90" height="28" rx="8" fill="${surfaceRecessed}" stroke="${wearColor}" stroke-width="1" />
+            <text x="${isHole ? 293 : 67}" y="44" text-anchor="middle" font-size="10.5" font-weight="700" font-family="ui-monospace, monospace" fill="${wearColor}">ON TARGET</text>
+          `}
+        </g>
+
+        <!-- Divider between Schematic and Tolerance Band -->
+        <line x1="14" y1="108" x2="342" y2="108" stroke="${borderHairline}" stroke-width="1" />
+
+        <!-- BOTTOM HALF: Proportional Tolerance Band -->
+        <g>
+          <text x="14" y="124" font-size="9.5" font-weight="600" fill="${textMuted}" letter-spacing="0.06em">
+            ${res.hasStock ? 'PREDICTED FINISH IN BAND' : 'PROBED POSITION IN BAND'}
+          </text>
+          <text x="342" y="124" text-anchor="end" font-size="10" font-family="ui-monospace, monospace" fill="${textSecondary}">
+            IT ${(res.width * 1000).toFixed(1)} µm
+          </text>
+
+          <!-- Recessed track -->
+          <rect x="${padL}" y="136" width="${trackW}" height="20" rx="6" fill="${surfaceRecessed}" stroke="${borderHairline}" stroke-width="1" />
+
+          <!-- Tolerance band [Min, Max] -->
+          <rect x="${minX}" y="136" width="${Math.max(maxX - minX, 4)}" height="20" rx="4" fill="${accentHoleFill}" stroke="${accentHole}" stroke-width="1.2" />
+
+          <!-- Aim line -->
+          <line x1="${aimX}" y1="130" x2="${aimX}" y2="162" stroke="${accentHole}" stroke-width="2" stroke-linecap="round" />
+
+          <!-- Error connector -->
+          ${Math.abs(predX - aimX) > 3 ? `
+            <line x1="${predX}" y1="146" x2="${aimX}" y2="146" stroke="${statusColor}" stroke-width="2" />
+          ` : ''}
+
+          <!-- Measured / Predicted dot -->
+          <circle cx="${predX}" cy="146" r="5.5" fill="${statusColor}" stroke="${surfaceDiagram}" stroke-width="1.8" />
+
+          <!-- Scale labels -->
+          <text x="${padL}" y="180" font-size="10" font-family="ui-monospace, monospace" fill="${textMuted}">Min ${state.minMm.toFixed(3)}</text>
+          <text x="178" y="180" text-anchor="middle" font-size="10" font-weight="600" font-family="ui-monospace, monospace" fill="${accentHole}">Aim ${res.target.toFixed(4)}</text>
+          <text x="342" y="180" text-anchor="end" font-size="10" font-family="ui-monospace, monospace" fill="${textMuted}">Max ${state.maxMm.toFixed(3)}</text>
+        </g>
+      `;
+    }
+
+    function render() {
+      const res = compute();
+      const probedBox = document.getElementById('probed-box');
+      const errMsg = document.getElementById('error-msg');
+      probedBox.classList.toggle('invalid', !res);
+      errMsg.classList.toggle('visible', !res);
+
+      // Update callout pill triggers
+      document.getElementById('target-mode-lbl').textContent =
+        `${state.feature === 'hole' ? 'Hole' : 'Boss'} · ${state.source === 'iso' ? 'ISO' : 'Custom'}`;
+      document.getElementById('target-val').textContent = state.label;
+
+      const hasSetup = state.stockMm > EPS || state.progNomMm != null || state.currRMm != null;
+      document.getElementById('setup-dot').style.display = hasSetup ? 'inline-block' : 'none';
+      document.getElementById('setup-val').textContent = state.stockMm > EPS
+        ? `${state.stockMm.toFixed(2)} stk`
+        : (state.currRMm != null ? `R ${fmtSigned(state.currRMm, 3)}` : 'Finish');
+
+      if (!res) return;
+
+      // Header status pill
+      const badge = document.getElementById('status-badge');
+      const dot = document.getElementById('status-dot');
+      const word = document.getElementById('status-word');
+      if (res.status === 'inTolerance') {
+        badge.style.background = 'var(--fit-clearance-bg)';
+        badge.style.color = 'var(--fit-clearance)';
+        dot.style.background = 'var(--fit-clearance)';
+        word.textContent = 'In Tolerance';
+      } else if (res.status === 'reworkable') {
+        badge.style.background = 'var(--fit-transition-bg)';
+        badge.style.color = 'var(--fit-transition)';
+        dot.style.background = 'var(--fit-transition)';
+        word.textContent = 'Reworkable';
+      } else {
+        badge.style.background = 'var(--fit-interference-bg)';
+        badge.style.color = 'var(--fit-interference)';
+        dot.style.background = 'var(--fit-interference)';
+        word.textContent = 'Out of Spec';
+      }
+
+      // Aim meta
+      document.getElementById('aim-readout').textContent =
+        `Aim Ø${res.target.toFixed(4)} mm (${state.aimPercent}%)`;
+
+      // Diagram header
+      document.getElementById('diag-err').textContent = `Err ${fmtUm(res.diamErr)}`;
+
+      // Two-column hairline readout
+      const wearColor = res.dir === 'onTarget'
+        ? 'var(--fit-clearance)'
+        : (res.dir === 'cutMore' ? 'var(--accent-hole)' : 'var(--fit-transition)');
+      const dirLabel = res.dir === 'onTarget' ? 'On Target' : (res.dir === 'cutMore' ? 'Cut More' : 'Cut Less');
+
+      const drVal = document.getElementById('delta-r-val');
+      const dirTag = document.getElementById('dir-tag');
+      drVal.textContent = fmtSigned(res.deltaR, 4);
+      drVal.style.color = wearColor;
+      dirTag.textContent = dirLabel;
+      dirTag.style.color = wearColor;
+      document.getElementById('delta-r-sub').textContent = `mm (${fmtUm(res.deltaR)})`;
+
+      document.getElementById('delta-d-val').textContent = fmtSigned(res.deltaD, 4);
+      document.getElementById('delta-d-sub').textContent = `mm (${fmtUm(res.deltaD)})`;
+
+      // Compact secondary metrics (only when relevant)
+      const rows = [];
+      if (res.hasStock) {
+        rows.push(`<div class="ctx-row"><span class="ctx-lbl">Predicted Finish Ø</span><span class="ctx-val mono">Ø${res.predFinish.toFixed(4)} mm</span></div>`);
+      }
+      if (res.toolErr != null) {
+        rows.push(`<div class="ctx-row"><span class="ctx-lbl">Cutter Error vs Program</span><span class="ctx-val mono">${fmtSigned(res.toolErr, 4)} mm (${fmtUm(res.toolErr)})</span></div>`);
+      }
+      if (res.newR != null) {
+        rows.push(`<div class="ctx-row"><span class="ctx-lbl">New Control Radius Wear</span><span class="ctx-val mono" style="color:${wearColor};">${fmtSigned(res.newR, 4)} mm</span></div>`);
+      }
+      document.getElementById('ctx-metrics').innerHTML = rows.join('');
+
+      // Guidance line
+      const passLbl = res.hasStock ? 'finish pass' : 'next pass';
+      const guidance = res.dir === 'onTarget'
+        ? `On target — run ${passLbl} with no wear adjustment.`
+        : (res.dir === 'cutMore'
+          ? `Apply negative wear before ${passLbl} to cut more material (${state.feature === 'hole' ? 'enlarge bore' : 'shrink boss'}).`
+          : `Apply positive wear before ${passLbl} to cut less material (${state.feature === 'hole' ? 'smaller bore' : 'larger boss'}).`);
+      document.getElementById('guidance-text').textContent = guidance;
+
+      renderDiagram(res);
+    }
+
+    function copyWearSummary() {
+      const res = compute();
+      if (!res) return;
+      const parts = [
+        `${state.label} (${state.feature === 'hole' ? 'Hole' : 'Boss'})`,
+        `Probed: ${state.probedMm.toFixed(4)} mm`,
+        res.hasStock ? `Stock: ${state.stockMm.toFixed(3)} mm/side` : null,
+        `ΔR Wear: ${fmtSigned(res.deltaR, 4)} mm`,
+        `ΔD Wear: ${fmtSigned(res.deltaD, 4)} mm`,
+        res.newR != null ? `New R: ${fmtSigned(res.newR, 4)} mm` : null
+      ].filter(Boolean).join(' | ');
+      if (navigator.clipboard) navigator.clipboard.writeText(parts).catch(() => {});
+      showToast(`Copied: ${parts}`);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    render();
+  </script>
+</body>
+</html>

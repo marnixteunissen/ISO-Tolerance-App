@@ -20,7 +20,7 @@ Future<void> _pumpApp(WidgetTester tester) async {
 
 void main() {
   testWidgets(
-    'navigates to Threads tab, switches families, searches, and copies summary',
+    'navigates to Threads tab, toggles Cut/Form tap, switches families, searches, inspects tabs, and copies summary',
     (tester) async {
       String? copiedText;
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -49,17 +49,44 @@ void main() {
       await tester.tap(find.byKey(const Key('nav_tab_threads')));
       await tester.pumpAndSettle();
 
-      // Default selected thread is M8 (predrill Ø6.8, ISO 6H 6.647–6.912, form tap Ø7.4).
+      // Default selected thread is M8 (predrill Ø6.8, ISO 6H 6.647–6.912, chamfer Ø8.3, form tap Ø7.4).
+      expect(find.byKey(const Key('thread_profile_diagram')), findsOneWidget);
       expect(find.byKey(const Key('thread_detail_card')), findsOneWidget);
       expect(find.text('Ø6.8'), findsOneWidget);
       expect(find.text('6.647 – 6.912 mm'), findsWidgets);
       expect(find.byKey(const Key('thread_form_tap_card')), findsOneWidget);
       expect(find.text('Ø7.4 mm'), findsOneWidget);
-      expect(find.text('Ø8.3 mm'), findsOneWidget);
-      expect(find.text('1.25'), findsOneWidget);
+      expect(find.text('Ø8.3'), findsOneWidget);
+      expect(find.text('Pitch 1.25 mm'), findsOneWidget);
 
-      // Switch to Metric Fine and search for M10x1.25.
+      // Toggle Cut -> Form tap mode via callout pill button.
+      await tester.tap(find.byKey(const Key('thread_tap_mode_btn')));
+      await tester.pumpAndSettle();
+      expect(find.text('Ø7.4'), findsOneWidget);
+
+      // Toggle back to Cut tap mode.
+      await tester.tap(find.byKey(const Key('thread_tap_mode_btn')));
+      await tester.pumpAndSettle();
+      expect(find.text('Ø6.8'), findsOneWidget);
+
+      // Switch to Clearance spec tab to verify ISO 273 & SHCS counterbore.
+      await tester.ensureVisible(find.byKey(const Key('thread_spec_tab_clr')));
+      await tester.tap(find.byKey(const Key('thread_spec_tab_clr')));
+      await tester.pumpAndSettle();
+      expect(find.text('Ø9'), findsOneWidget);
+      expect(find.text('Ø15 × 8.6 mm'), findsOneWidget);
+
+      // Open Family drawer and switch to Metric Fine.
+      await tester.ensureVisible(
+        find.byKey(const Key('thread_family_trigger')),
+      );
+      await tester.tap(find.byKey(const Key('thread_family_trigger')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('thread_family_MF')));
+      await tester.pumpAndSettle();
+
+      // Open Thread size drawer and search for M10x1.25.
+      await tester.tap(find.byKey(const Key('thread_size_trigger')));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const Key('thread_search_input')),
@@ -68,8 +95,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Ø8.8'), findsOneWidget);
 
-      // Clear search and switch to BSPP (G) gas threads, select G 1/2".
+      // Clear search, close drawer, switch to BSPP (G) gas threads, select G 1/2" from rail.
       await tester.enterText(find.byKey(const Key('thread_search_input')), '');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('thread_family_trigger')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('thread_family_G')));
       await tester.pumpAndSettle();
@@ -78,7 +107,7 @@ void main() {
 
       expect(find.text('Ø19'), findsOneWidget);
       expect(find.text('18.631 – 19.172 mm'), findsWidgets);
-      expect(find.text('mm (14 TPI)'), findsOneWidget);
+      expect(find.text('14 TPI'), findsOneWidget);
 
       // Copy summary.
       await tester.ensureVisible(find.byKey(const Key('copy_thread_btn')));

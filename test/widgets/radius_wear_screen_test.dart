@@ -20,7 +20,7 @@ Future<void> _pumpApp(WidgetTester tester) async {
 
 void main() {
   testWidgets(
-    'navigates to Wear tab, syncs Ø25 H7, adjusts aim preset, supports custom mode, and copies summary',
+    'navigates to Wear tab, syncs Ø25 H7, adjusts aim preset, supports drawers/custom mode, and copies summary',
     (tester) async {
       String? copiedText;
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -55,13 +55,19 @@ void main() {
       expect(find.byKey(const Key('tolerance_band_bar')), findsOneWidget);
       expect(find.text('-0.0043'), findsOneWidget);
 
-      // Enter current tool radius wear (-0.010) -> New R = -0.0143 mm
+      // Open Setup drawer and enter current tool radius wear (-0.010) -> New R = -0.0143 mm
+      await tester.tap(find.byKey(const Key('wear_setup_trigger')));
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const Key('wear_current_input')),
         '-0.010',
       );
       await tester.pumpAndSettle();
       expect(find.text('-0.0143 mm'), findsOneWidget);
+
+      // Close Setup drawer.
+      await tester.tap(find.byKey(const Key('wear_setup_trigger')));
+      await tester.pumpAndSettle();
 
       // Tap 75% aim preset -> target = 25.01575, ΔR = (25.002 - 25.01575)/2 = -0.006875 -> -0.0069
       await tester.tap(find.byKey(const Key('wear_aim_preset_75')));
@@ -75,8 +81,10 @@ void main() {
       expect(copiedText, contains('Ø25 H7 (Hole)'));
       expect(copiedText, contains('ΔR Wear: -0.0069 mm'));
 
-      // Switch to Custom tolerance + Boss mode.
-      await tester.ensureVisible(find.byKey(const Key('wear_source_custom')));
+      // Open Target drawer and switch to Custom tolerance + Boss mode.
+      await tester.ensureVisible(find.byKey(const Key('wear_target_trigger')));
+      await tester.tap(find.byKey(const Key('wear_target_trigger')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('wear_source_custom')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('wear_feature_boss')));
@@ -102,6 +110,8 @@ void main() {
         find.byKey(const Key('wear_measured_input')),
         '24.8940',
       );
+      await tester.tap(find.byKey(const Key('wear_setup_trigger')));
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const Key('wear_prog_nominal_input')),
         '25.000',
