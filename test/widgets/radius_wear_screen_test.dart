@@ -1,0 +1,90 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:iso_tolerance_app/main.dart';
+import 'package:iso_tolerance_app/state/calculator_providers.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+Future<void> _pumpApp(WidgetTester tester) async {
+  SharedPreferences.setMockInitialValues(const <String, Object>{});
+  final prefs = await SharedPreferences.getInstance();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      child: const IsoToleranceApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets(
+    'navigates to Wear tab, syncs Ø25 H7, adjusts aim preset, supports custom mode, and copies summary',
+    (tester) async {
+      String? copiedText;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copiedText =
+                (call.arguments as Map<Object?, Object?>)['text'] as String?;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      await _pumpApp(tester);
+
+      // Default tab is Fits with required keys.
+      expect(find.byKey(const Key('nominal_input')), findsOneWidget);
+
+      // Switch to Wear tab.
+      await tester.tap(find.byKey(const Key('nav_tab_wear')));
+      await tester.pumpAndSettle();
+
+      // Synced with default Ø25 H7 (25.000 – 25.021), probed 25.002, aim 50% (25.0105)
+      // ΔR = (25.002 - 25.0105) / 2 = -0.00425 -> -0.0043 mm
+      expect(find.text('Ø25 H7'), findsOneWidget);
+      expect(find.byKey(const Key('tolerance_band_bar')), findsOneWidget);
+      expect(find.text('-0.0043'), findsOneWidget);
+
+      // Enter current tool radius wear (-0.010) -> New R = -0.0143 mm
+      await tester.enterText(
+        find.byKey(const Key('wear_current_input')),
+        '-0.010',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('-0.0143 mm'), findsOneWidget);
+
+      // Tap 75% aim preset -> target = 25.01575, ΔR = (25.002 - 25.01575)/2 = -0.006875 -> -0.0069
+      await tester.tap(find.byKey(const Key('wear_aim_preset_75')));
+      await tester.pumpAndSettle();
+      expect(find.text('-0.0069'), findsOneWidget);
+
+      // Copy summary.
+      await tester.ensureVisible(find.byKey(const Key('copy_wear_btn')));
+      await tester.tap(find.byKey(const Key('copy_wear_btn')));
+      await tester.pumpAndSettle();
+      expect(copiedText, contains('Ø25 H7 (Hole)'));
+      expect(copiedText, contains('ΔR Wear: -0.0069 mm'));
+
+      // Switch to Custom tolerance + Boss mode.
+      await tester.ensureVisible(find.byKey(const Key('wear_source_custom')));
+      await tester.tap(find.byKey(const Key('wear_source_custom')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('wear_feature_boss')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('wear_custom_nominal_input')),
+        findsOneWidget,
+      );
+    },
+  );
+}
