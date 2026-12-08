@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/iso_theme_tokens.dart';
 import 'calculator_screen.dart';
 import 'radius_wear_screen.dart';
+import 'thread_standards_screen.dart';
 
 /// Root navigation shell switching between the ISO 286 Fits calculator
-/// (default landing screen) and the CNC Radius Wear compensation calculator.
+/// (default landing screen), the Thread Standards reference, and the
+/// CNC Radius Wear compensation calculator.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -23,7 +25,11 @@ class _AppShellState extends State<AppShell> {
       backgroundColor: tokens.surfaceCanvas,
       body: IndexedStack(
         index: _currentIndex,
-        children: const [CalculatorScreen(), RadiusWearScreen()],
+        children: const [
+          CalculatorScreen(),
+          ThreadStandardsScreen(),
+          RadiusWearScreen(),
+        ],
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
@@ -52,14 +58,24 @@ class _AppShellState extends State<AppShell> {
                         onTap: () => setState(() => _currentIndex = 0),
                       ),
                     ),
-                    const SizedBox(width: IsoSpacing.sm),
+                    const SizedBox(width: IsoSpacing.xs),
+                    Expanded(
+                      child: _NavTabButton(
+                        key: const Key('nav_tab_threads'),
+                        icon: Icons.format_list_bulleted_outlined,
+                        label: 'Threads',
+                        selected: _currentIndex == 1,
+                        onTap: () => setState(() => _currentIndex = 1),
+                      ),
+                    ),
+                    const SizedBox(width: IsoSpacing.xs),
                     Expanded(
                       child: _NavTabButton(
                         key: const Key('nav_tab_wear'),
                         icon: Icons.tune_outlined,
                         label: 'Wear',
-                        selected: _currentIndex == 1,
-                        onTap: () => setState(() => _currentIndex = 1),
+                        selected: _currentIndex == 2,
+                        onTap: () => setState(() => _currentIndex = 2),
                       ),
                     ),
                   ],
@@ -95,7 +111,7 @@ class _NavTabButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(IsoRadii.field),
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
         decoration: BoxDecoration(
           color: selected ? tokens.accentHoleFill : Colors.transparent,
           borderRadius: BorderRadius.circular(IsoRadii.field),
@@ -104,13 +120,16 @@ class _NavTabButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(icon, size: 16, color: fg),
-            const SizedBox(width: IsoSpacing.xs),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: fg,
+            const SizedBox(width: IsoSpacing.xxs),
+            Flexible(
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: fg,
+                ),
               ),
             ),
           ],
