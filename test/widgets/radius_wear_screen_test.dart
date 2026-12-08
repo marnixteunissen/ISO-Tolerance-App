@@ -87,4 +87,45 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'supports pre-finish radial stock, programmed nominal, and quick-zero reset for finish pass',
+    (tester) async {
+      await _pumpApp(tester);
+
+      await tester.tap(find.byKey(const Key('nav_tab_wear')));
+      await tester.pumpAndSettle();
+
+      // Ø25 H7 (25.000–25.021, Aim 50% = 25.0105)
+      // Programmed Nominal 25.000, Radial Stock 0.050, Probed 24.8940
+      await tester.enterText(
+        find.byKey(const Key('wear_measured_input')),
+        '24.8940',
+      );
+      await tester.enterText(
+        find.byKey(const Key('wear_prog_nominal_input')),
+        '25.000',
+      );
+      await tester.enterText(
+        find.byKey(const Key('wear_prog_stock_input')),
+        '0.050',
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('-0.0083'), findsOneWidget);
+      expect(find.text('Ø24.9940 mm'), findsOneWidget);
+      expect(find.text('Ø24.9000 mm'), findsOneWidget);
+
+      // Tap quick-zero stock button for second/spring finish pass
+      await tester.tap(find.byKey(const Key('wear_clear_stock_btn')));
+      await tester.enterText(
+        find.byKey(const Key('wear_measured_input')),
+        '25.0060',
+      );
+      await tester.pumpAndSettle();
+
+      // ΔR = (25.0060 - 25.0105) / 2 = -0.00225 -> -0.0023
+      expect(find.text('-0.0023'), findsOneWidget);
+    },
+  );
 }

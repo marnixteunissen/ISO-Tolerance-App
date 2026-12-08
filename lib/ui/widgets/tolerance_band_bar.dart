@@ -36,7 +36,9 @@ class ToleranceBandBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'TOLERANCE BAND',
+                result.hasPreFinishStock
+                    ? 'PREDICTED FINISH BAND'
+                    : 'TOLERANCE BAND',
                 style: IsoTypography.fieldLabel(tokens.textMuted),
               ),
               Text(
@@ -99,10 +101,9 @@ class _ToleranceBandPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final width = result.toleranceWidthMm;
     final pad = math.max(width * 0.35, 0.005);
-    final viewMin =
-        math.min(result.minLimitMm, result.measuredDiameterMm) - pad;
-    final viewMax =
-        math.max(result.maxLimitMm, result.measuredDiameterMm) + pad;
+    final plotted = result.predictedFinishDiameterMm;
+    final viewMin = math.min(result.minLimitMm, plotted) - pad;
+    final viewMax = math.max(result.maxLimitMm, plotted) + pad;
     final span = math.max(viewMax - viewMin, 1e-6);
 
     double xOf(double d) => ((d - viewMin) / span) * size.width;
@@ -146,14 +147,13 @@ class _ToleranceBandPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round,
     );
 
-    // Probed / Measured diamond + line
-    final measX = xOf(result.measuredDiameterMm).clamp(6.0, size.width - 6.0);
+    // Probed / Predicted finish marker + connecting error line
+    final measX = xOf(plotted).clamp(6.0, size.width - 6.0);
     final arrowPaint = Paint()
       ..color = statusColor
       ..strokeWidth = 1.6
       ..style = PaintingStyle.stroke;
 
-    // Connecting error segment between measured and aim
     if ((measX - aimX).abs() > 2) {
       canvas.drawLine(
         Offset(measX, trackCenterY),
@@ -162,7 +162,6 @@ class _ToleranceBandPainter extends CustomPainter {
       );
     }
 
-    // Probed marker circle
     canvas.drawCircle(
       Offset(measX, trackCenterY),
       5.5,
@@ -183,7 +182,8 @@ class _ToleranceBandPainter extends CustomPainter {
     return oldDelegate.result.minLimitMm != result.minLimitMm ||
         oldDelegate.result.maxLimitMm != result.maxLimitMm ||
         oldDelegate.result.targetDiameterMm != result.targetDiameterMm ||
-        oldDelegate.result.measuredDiameterMm != result.measuredDiameterMm ||
+        oldDelegate.result.predictedFinishDiameterMm !=
+            result.predictedFinishDiameterMm ||
         oldDelegate.tokens != tokens;
   }
 }
