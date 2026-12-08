@@ -11,6 +11,8 @@ abstract final class ThreadCatalog {
       ThreadFamily.bspp => bsppThreads,
       ThreadFamily.bspt => bsptThreads,
       ThreadFamily.npt => nptThreads,
+      ThreadFamily.unc => uncThreads,
+      ThreadFamily.unf => unfThreads,
       null => allThreads,
     };
   }
@@ -22,6 +24,8 @@ abstract final class ThreadCatalog {
     ...bsppThreads,
     ...bsptThreads,
     ...nptThreads,
+    ...uncThreads,
+    ...unfThreads,
   ]);
 
   /// Filters threads by optional [family] and free-text [query].
@@ -73,20 +77,21 @@ abstract final class ThreadCatalog {
   }
 
   /// Formats a single-line shop-floor summary suitable for clipboard copying.
-  ///
-  /// Example:
-  /// `M8 (ISO 261 / DIN 13-1) | Pitch: 1.25 mm | Predrill: Ø6.8 mm (Roll: Ø7.4 mm) | Clearance (F/M/C): 8.4/9/10 mm | Major/Pitch/Minor: 8/7.188/6.647 mm`
   static String formatSummary(ThreadSpec spec) {
+    final cut = spec.cutTapRange;
+    final form = spec.formTapRange;
     final parts = <String>[
       '${spec.designation} (${spec.standard})',
       if (spec.tpi != null)
         'Pitch: ${_formatCompact(spec.pitchMm)} mm (${_formatCompact(spec.tpi!)} TPI)'
       else
         'Pitch: ${_formatCompact(spec.pitchMm)} mm',
-      if (spec.rollTapDrillMm != null)
-        'Predrill: Ø${_formatCompact(spec.cutTapDrillMm)} mm (Roll: Ø${_formatCompact(spec.rollTapDrillMm!)} mm)'
-      else
-        'Predrill: Ø${_formatCompact(spec.cutTapDrillMm)} mm',
+      'Predrill: Ø${_formatCompact(cut.recommendedMm)} mm '
+          '(${_formatCompact(cut.minMm)}–${_formatCompact(cut.maxMm)})',
+      if (form != null)
+        'Form Tap: Ø${_formatCompact(form.recommendedMm)} mm '
+            '(${_formatCompact(form.minMm)}–${_formatCompact(form.maxMm)})',
+      'Chamfer: Ø${_formatCompact(spec.chamferDiameterMm)}×90°',
       if (spec.clearance != null)
         'Clearance (F/M/C): '
             '${spec.clearance!.fineMm != null ? _formatCompact(spec.clearance!.fineMm!) : '—'}/'

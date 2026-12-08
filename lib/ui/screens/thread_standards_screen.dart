@@ -423,6 +423,12 @@ class _ThreadDetailCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.isoTokens;
+    final cut = spec.cutTapRange;
+    final form = spec.formTapRange;
+    final tolTag = spec.toleranceClass != null
+        ? ' (${spec.toleranceClass})'
+        : '';
+
     return Container(
       key: const Key('thread_detail_card'),
       padding: const EdgeInsets.all(IsoSpacing.xl),
@@ -439,10 +445,14 @@ class _ThreadDetailCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              Text(
-                spec.designation,
-                style: IsoTypography.camValue(tokens.textPrimary),
+              Flexible(
+                child: Text(
+                  spec.designation,
+                  overflow: TextOverflow.ellipsis,
+                  style: IsoTypography.camValue(tokens.textPrimary),
+                ),
               ),
+              const SizedBox(width: IsoSpacing.sm),
               Text(
                 '${spec.flankAngleDeg}°${spec.isTapered ? ' · Taper ${spec.taperRatio}' : ' · Parallel'}',
                 style: IsoTypography.mono(tokens.textSecondary, fontSize: 11),
@@ -450,14 +460,16 @@ class _ThreadDetailCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: IsoSpacing.lg),
-          // Primary shop-floor highlight: Predrill & Pitch
+          // Primary shop-floor highlight: Cut Tap Predrill (with ISO Min–Max) & Pitch
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: _HighlightTile(
-                  label: 'PREDRILL (CUT TAP)',
-                  value: 'Ø${formatThreadMm(spec.cutTapDrillMm)}',
-                  unit: 'mm',
+                  label: 'CUT TAP PREDRILL',
+                  value: 'Ø${formatThreadMm(cut.recommendedMm)}',
+                  unit:
+                      '${formatThreadMm(cut.minMm)} – ${formatThreadMm(cut.maxMm)} mm',
                   accentColor: tokens.accentHole,
                 ),
               ),
@@ -474,17 +486,80 @@ class _ThreadDetailCard extends StatelessWidget {
               ),
             ],
           ),
-          if (spec.rollTapDrillMm != null) ...[
+          if (form != null) ...[
             const SizedBox(height: IsoSpacing.sm),
-            _InfoRow(
-              label: 'Roll / Form Tap Predrill',
-              value: 'Ø${formatThreadMm(spec.rollTapDrillMm!)} mm',
-              highlight: true,
+            Container(
+              key: const Key('thread_form_tap_card'),
+              padding: const EdgeInsets.symmetric(
+                horizontal: IsoSpacing.md,
+                vertical: IsoSpacing.sm,
+              ),
+              decoration: BoxDecoration(
+                color: tokens.surfaceRecessed,
+                borderRadius: BorderRadius.circular(IsoRadii.field),
+                border: Border.all(color: tokens.borderHairline),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'FORM / ROLL TAP PREDRILL',
+                          style: IsoTypography.fieldLabel(tokens.textMuted),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Min–Max: ${formatThreadMm(form.minMm)} – ${formatThreadMm(form.maxMm)} mm',
+                          style: IsoTypography.mono(
+                            tokens.textSecondary,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: IsoSpacing.sm),
+                  Text(
+                    'Ø${formatThreadMm(form.recommendedMm)} mm',
+                    style: IsoTypography.mono(
+                      tokens.accentHole,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
           const SizedBox(height: IsoSpacing.lg),
           Text(
-            'THREAD DIAMETERS',
+            'MACHINING PREP',
+            style: IsoTypography.fieldLabel(tokens.textMuted),
+          ),
+          const SizedBox(height: IsoSpacing.xs),
+          _InfoRow(
+            label: 'Lead-In Chamfer (90°)',
+            value: 'Ø${formatThreadMm(spec.chamferDiameterMm)} mm',
+            highlight: true,
+          ),
+          _InfoRow(
+            label: 'Min Thread Depth (Steel / Alu)',
+            value:
+                '${formatThreadMm(spec.minEngagementSteelMm)} / '
+                '${formatThreadMm(spec.minEngagementAluminumMm)} mm',
+          ),
+          _InfoRow(
+            label: 'Blind Extra Depth (Bottom / Plug)',
+            value:
+                '+${formatThreadMm(spec.blindExtraBottomingMm)} / '
+                '+${formatThreadMm(spec.blindExtraPlugMm)} mm',
+          ),
+          const SizedBox(height: IsoSpacing.lg),
+          Text(
+            'THREAD GEOMETRY$tolTag',
             style: IsoTypography.fieldLabel(tokens.textMuted),
           ),
           const SizedBox(height: IsoSpacing.xs),
@@ -493,12 +568,16 @@ class _ThreadDetailCard extends StatelessWidget {
             value: '${formatThreadMm(spec.majorDiameterMm)} mm',
           ),
           _InfoRow(
-            label: 'Pitch Diameter (d₂)',
-            value: '${formatThreadMm(spec.pitchDiameterMm)} mm',
+            label: 'Pitch Diameter (D₂)',
+            value: spec.pitchDiameterRange != null
+                ? '${formatThreadMm(spec.pitchDiameterRange!.minMm)} – '
+                      '${formatThreadMm(spec.pitchDiameterRange!.maxMm)} mm'
+                : '${formatThreadMm(spec.pitchDiameterMm)} mm',
           ),
           _InfoRow(
             label: 'Minor Diameter (D₁)',
-            value: '${formatThreadMm(spec.minorDiameterMm)} mm',
+            value:
+                '${formatThreadMm(cut.minMm)} – ${formatThreadMm(cut.maxMm)} mm',
           ),
           _InfoRow(
             label: 'Thread Depth (H₁)',
