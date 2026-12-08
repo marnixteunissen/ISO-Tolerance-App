@@ -19,6 +19,8 @@ class RadiusWearScreen extends ConsumerStatefulWidget {
 class _RadiusWearScreenState extends ConsumerState<RadiusWearScreen> {
   late final TextEditingController _measuredController;
   late final TextEditingController _currentWearController;
+  late final TextEditingController _progNominalController;
+  late final TextEditingController _progStockController;
   late final TextEditingController _customNominalController;
   late final TextEditingController _customUpperController;
   late final TextEditingController _customLowerController;
@@ -30,6 +32,12 @@ class _RadiusWearScreenState extends ConsumerState<RadiusWearScreen> {
     _measuredController = TextEditingController(text: initial.measuredText);
     _currentWearController = TextEditingController(
       text: initial.currentWearText,
+    );
+    _progNominalController = TextEditingController(
+      text: initial.programmedNominalText,
+    );
+    _progStockController = TextEditingController(
+      text: initial.programmedStockText,
     );
     _customNominalController = TextEditingController(
       text: initial.customNominalText,
@@ -46,6 +54,8 @@ class _RadiusWearScreenState extends ConsumerState<RadiusWearScreen> {
   void dispose() {
     _measuredController.dispose();
     _currentWearController.dispose();
+    _progNominalController.dispose();
+    _progStockController.dispose();
     _customNominalController.dispose();
     _customUpperController.dispose();
     _customLowerController.dispose();
@@ -176,6 +186,59 @@ class _RadiusWearScreenState extends ConsumerState<RadiusWearScreen> {
                                 hintText: '0.000',
                                 controller: _currentWearController,
                                 onChanged: notifier.setCurrentWearText,
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: IsoSpacing.sm),
+
+                        // Optional CAM Programmed Nominal Ø & Pre-Finish Radial Stock
+                        Row(
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: _NumericInputBox(
+                                fieldKey: const Key('wear_prog_nominal_input'),
+                                label: 'PROG NOMINAL Ø',
+                                unit: 'mm (opt)',
+                                hintText: computed.minLimitMm != null
+                                    ? formatNominal(
+                                        computed.minLimitMm!.floorToDouble(),
+                                      )
+                                    : '25',
+                                controller: _progNominalController,
+                                onChanged: notifier.setProgrammedNominalText,
+                              ),
+                            ),
+                            const SizedBox(width: IsoSpacing.sm),
+                            Expanded(
+                              flex: 2,
+                              child: _NumericInputBox(
+                                fieldKey: const Key('wear_prog_stock_input'),
+                                label: 'STOCK / SIDE',
+                                unit: 'mm (opt)',
+                                hintText: '0.000',
+                                controller: _progStockController,
+                                onChanged: notifier.setProgrammedStockText,
+                                trailingAction:
+                                    inputs.programmedStockText.trim().isNotEmpty
+                                    ? InkWell(
+                                        key: const Key('wear_clear_stock_btn'),
+                                        onTap: () {
+                                          _progStockController.clear();
+                                          notifier.setProgrammedStockText('');
+                                        },
+                                        child: Text(
+                                          '0',
+                                          style: IsoTypography.mono(
+                                            tokens.accentHole,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      )
+                                    : null,
                               ),
                             ),
                           ],
@@ -582,6 +645,7 @@ class _NumericInputBox extends StatelessWidget {
     required this.controller,
     required this.onChanged,
     this.hintText,
+    this.trailingAction,
   });
 
   final Key fieldKey;
@@ -590,6 +654,7 @@ class _NumericInputBox extends StatelessWidget {
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final String? hintText;
+  final Widget? trailingAction;
 
   @override
   Widget build(BuildContext context) {
@@ -615,9 +680,18 @@ class _NumericInputBox extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              Text(
-                unit,
-                style: IsoTypography.mono(tokens.textMuted, fontSize: 9.5),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    unit,
+                    style: IsoTypography.mono(tokens.textMuted, fontSize: 9.5),
+                  ),
+                  if (trailingAction != null) ...[
+                    const SizedBox(width: 6),
+                    trailingAction!,
+                  ],
+                ],
               ),
             ],
           ),
@@ -851,32 +925,47 @@ class _WearReadoutCard extends StatelessWidget {
               ),
             ],
           ),
+          if (result.hasPreFinishStock) ...[
+            const SizedBox(height: IsoSpacing.md),
+            _WearMetricRow(
+              label: 'Predicted Finish Ø (at current wear)',
+              value:
+                  'Ø${result.predictedFinishDiameterMm.toStringAsFixed(4)} mm',
+              valueKey: const Key('wear_predicted_finish_value'),
+              valueColor: tokens.textPrimary,
+            ),
+          ],
+          if (result.expectedProbedDiameterMm != null) ...[
+            const SizedBox(height: IsoSpacing.xs),
+            _WearMetricRow(
+              label: result.hasPreFinishStock
+                  ? 'Expected Pre-Finish Ø'
+                  : 'Programmed Nominal Ø',
+              value:
+                  'Ø${result.expectedProbedDiameterMm!.toStringAsFixed(4)} mm',
+              valueKey: const Key('wear_expected_probed_value'),
+              valueColor: tokens.textSecondary,
+            ),
+          ],
+          if (result.toolErrorVsProgramMm != null) ...[
+            const SizedBox(height: IsoSpacing.xs),
+            _WearMetricRow(
+              label: 'Cutter Error vs Program',
+              value:
+                  '${formatSignedWearMm(result.toolErrorVsProgramMm!)} mm '
+                  '(${formatSignedWearMicrons(result.toolErrorVsProgramMm!)})',
+              valueKey: const Key('wear_tool_error_value'),
+              valueColor: tokens.textPrimary,
+            ),
+          ],
           if (result.newRadiusWearMm != null) ...[
             const SizedBox(height: IsoSpacing.md),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    'New Control Radius Wear',
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      color: tokens.textSecondary,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: IsoSpacing.sm),
-                Text(
-                  '${formatSignedWearMm(result.newRadiusWearMm!)} mm',
-                  key: const Key('wear_new_radius_value'),
-                  style: IsoTypography.mono(
-                    wearColor,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
+            _WearMetricRow(
+              label: 'New Control Radius Wear',
+              value: '${formatSignedWearMm(result.newRadiusWearMm!)} mm',
+              valueKey: const Key('wear_new_radius_value'),
+              valueColor: wearColor,
+              fontSize: 13.5,
             ),
           ],
           const SizedBox(height: IsoSpacing.md),
@@ -886,6 +975,49 @@ class _WearReadoutCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _WearMetricRow extends StatelessWidget {
+  const _WearMetricRow({
+    required this.label,
+    required this.value,
+    required this.valueColor,
+    this.valueKey,
+    this.fontSize = 12.5,
+  });
+
+  final String label;
+  final String value;
+  final Color valueColor;
+  final Key? valueKey;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.isoTokens;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 12.5, color: tokens.textSecondary),
+          ),
+        ),
+        const SizedBox(width: IsoSpacing.sm),
+        Text(
+          value,
+          key: valueKey,
+          style: IsoTypography.mono(
+            valueColor,
+            fontSize: fontSize,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
     );
   }
 }

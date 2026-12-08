@@ -5,7 +5,8 @@ abstract final class RadiusWearCalculator {
   static const double _zeroEpsilon = 1e-7;
 
   /// Computes incremental radius wear (`ΔR`) and diameter wear (`ΔD`) corrections
-  /// from tolerance limits, target aim percentage, and a probed measurement.
+  /// from tolerance limits, target aim percentage, a probed measurement, and
+  /// optional pre-finish radial stock + CAM programmed nominal diameter.
   static WearCalculationOutcome calculate({
     required FeatureType featureType,
     required double minLimitMm,
@@ -13,6 +14,8 @@ abstract final class RadiusWearCalculator {
     required double measuredDiameterMm,
     double aimPercent = 50.0,
     double? currentRadiusWearMm,
+    double? programmedNominalMm,
+    double programmedRadialStockMm = 0.0,
   }) {
     if (!minLimitMm.isFinite || !maxLimitMm.isFinite) {
       return const WearFailure(
@@ -46,22 +49,52 @@ abstract final class RadiusWearCalculator {
         WearValidationError('Current radius wear must be a finite number.'),
       );
     }
+    if (programmedNominalMm != null &&
+        (!programmedNominalMm.isFinite || programmedNominalMm <= 0)) {
+      return const WearFailure(
+        WearValidationError(
+          'Programmed nominal diameter must be greater than 0 mm.',
+        ),
+      );
+    }
+    if (!programmedRadialStockMm.isFinite || programmedRadialStockMm < 0) {
+      return const WearFailure(
+        WearValidationError('Programmed stock must be 0 or greater (mm).'),
+      );
+    }
 
     final width = maxLimitMm - minLimitMm;
     final targetDiameter = minLimitMm + (aimPercent / 100.0) * width;
-    final diameterError = measuredDiameterMm - targetDiameter;
+
+    // Removing programmed radial stock on the finish pass changes diameter by 2 * stock:
+    //   Hole (internal): finish bore grows by +2 * stock
+    //   Boss (external): finish boss shrinks by -2 * stock
+    final predictedFinishDiameter = switch (featureType) {
+      FeatureType.hole => measuredDiameterMm + 2.0 * programmedRadialStockMm,
+      FeatureType.boss => measuredDiameterMm - 2.0 * programmedRadialStockMm,
+    };
+
+    final double? expectedProbedDiameter = programmedNominalMm == null
+        ? null
+        : switch (featureType) {
+            FeatureType.hole =>
+              programmedNominalMm - 2.0 * programmedRadialStockMm,
+            FeatureType.boss =>
+              programmedNominalMm + 2.0 * programmedRadialStockMm,
+          };
+
+    final double? toolErrorVsProgram = expectedProbedDiameter == null
+        ? null
+        : measuredDiameterMm - expectedProbedDiameter;
+
+    final diameterError = predictedFinishDiameter - targetDiameter;
 
     // CNC G41/G42 universal wear sign convention:
     //   Negative ΔR -> control assumes smaller tool -> moves closer -> cuts MORE material.
     //   Positive ΔR -> control assumes larger tool  -> moves away   -> cuts LESS material.
-    //
-    // Hole (internal): measured < target (too small) -> need to cut more -> ΔR < 0.
-    //   ΔR = (measured - target) / 2
-    // Boss (external): measured > target (too big)   -> need to cut more -> ΔR < 0.
-    //   ΔR = (target - measured) / 2
     final rawRadiusDelta = switch (featureType) {
-      FeatureType.hole => (measuredDiameterMm - targetDiameter) / 2.0,
-      FeatureType.boss => (targetDiameter - measuredDiameterMm) / 2.0,
+      FeatureType.hole => (predictedFinishDiameter - targetDiameter) / 2.0,
+      FeatureType.boss => (targetDiameter - predictedFinishDiameter) / 2.0,
     };
 
     final radiusWearDelta = rawRadiusDelta.abs() <= _zeroEpsilon
@@ -78,14 +111,23 @@ abstract final class RadiusWearCalculator {
       direction = WearDirection.onTarget;
     }
 
+    // If the probed pass ALREADY removed too much material (oversize hole / undersize boss),
+    // the part is immediately Out of Spec even if stock was programmed.
+    final alreadyScrapped = switch (featureType) {
+      FeatureType.hole => measuredDiameterMm > maxLimitMm + _zeroEpsilon,
+      FeatureType.boss => measuredDiameterMm < minLimitMm - _zeroEpsilon,
+    };
+
     final MeasurementStatus status;
-    if (measuredDiameterMm >= minLimitMm - _zeroEpsilon &&
-        measuredDiameterMm <= maxLimitMm + _zeroEpsilon) {
+    if (alreadyScrapped) {
+      status = MeasurementStatus.outOfSpec;
+    } else if (predictedFinishDiameter >= minLimitMm - _zeroEpsilon &&
+        predictedFinishDiameter <= maxLimitMm + _zeroEpsilon) {
       status = MeasurementStatus.inTolerance;
     } else {
       final isReworkable = switch (featureType) {
-        FeatureType.hole => measuredDiameterMm < minLimitMm - _zeroEpsilon,
-        FeatureType.boss => measuredDiameterMm > maxLimitMm + _zeroEpsilon,
+        FeatureType.hole => predictedFinishDiameter < minLimitMm - _zeroEpsilon,
+        FeatureType.boss => predictedFinishDiameter > maxLimitMm + _zeroEpsilon,
       };
       status = isReworkable
           ? MeasurementStatus.reworkable
@@ -97,7 +139,7 @@ abstract final class RadiusWearCalculator {
         : null;
 
     final measuredBandPercent = width > _zeroEpsilon
-        ? ((measuredDiameterMm - minLimitMm) / width) * 100.0
+        ? ((predictedFinishDiameter - minLimitMm) / width) * 100.0
         : null;
 
     return WearSuccess(
@@ -108,6 +150,11 @@ abstract final class RadiusWearCalculator {
         aimPercent: aimPercent,
         targetDiameterMm: targetDiameter,
         measuredDiameterMm: measuredDiameterMm,
+        programmedNominalMm: programmedNominalMm,
+        programmedRadialStockMm: programmedRadialStockMm,
+        expectedProbedDiameterMm: expectedProbedDiameter,
+        toolErrorVsProgramMm: toolErrorVsProgram,
+        predictedFinishDiameterMm: predictedFinishDiameter,
         diameterErrorMm: diameterError,
         radiusWearDeltaMm: radiusWearDelta,
         diameterWearDeltaMm: diameterWearDelta,
@@ -129,7 +176,13 @@ abstract final class RadiusWearCalculator {
       prefix,
       'Limits: ${result.minLimitMm.toStringAsFixed(3)}–${result.maxLimitMm.toStringAsFixed(3)} mm',
       'Aim (${result.aimPercent.round()}%): ${result.targetDiameterMm.toStringAsFixed(4)} mm',
+      if (result.programmedNominalMm != null)
+        'Prog Ø: ${result.programmedNominalMm!.toStringAsFixed(4)} mm',
+      if (result.hasPreFinishStock)
+        'Stock: ${result.programmedRadialStockMm.toStringAsFixed(3)} mm/side',
       'Probed: ${result.measuredDiameterMm.toStringAsFixed(4)} mm',
+      if (result.hasPreFinishStock)
+        'Pred Finish: ${result.predictedFinishDiameterMm.toStringAsFixed(4)} mm',
       'ΔR Wear: ${_formatSignedMm(result.radiusWearDeltaMm)} mm',
       'ΔD Wear: ${_formatSignedMm(result.diameterWearDeltaMm)} mm',
       if (result.newRadiusWearMm != null)

@@ -178,4 +178,87 @@ void main() {
       expect(summary, contains('Status: In Tolerance'));
     });
   });
+
+  group('RadiusWearCalculator — Programmed Nominal & Pre-Finish Stock', () {
+    test(
+      'Hole pre-finish with radial stock computes predicted finish & ΔR',
+      () {
+        // Ø25 H7 (25.000–25.021), Aim 50% = 25.0105
+        // Programmed Nominal = 25.000, Radial Stock = 0.050 (0.100 on Ø)
+        // Expected Pre-Finish Ø = 24.9000, Probed = 24.8940 (tool error -0.006)
+        // Predicted Finish Ø (at 0 stock, unchanged wear) = 24.9940
+        // Required ΔR = (24.9940 - 25.0105) / 2 = -0.00825 mm
+        final result = RadiusWearCalculator.calculate(
+          featureType: FeatureType.hole,
+          minLimitMm: 25.000,
+          maxLimitMm: 25.021,
+          measuredDiameterMm: 24.8940,
+          aimPercent: 50.0,
+          programmedNominalMm: 25.000,
+          programmedRadialStockMm: 0.050,
+        ).valueOrNull!;
+
+        expect(result.hasPreFinishStock, isTrue);
+        expect(result.expectedProbedDiameterMm, closeTo(24.9000, 1e-6));
+        expect(result.toolErrorVsProgramMm, closeTo(-0.0060, 1e-6));
+        expect(result.predictedFinishDiameterMm, closeTo(24.9940, 1e-6));
+        expect(result.radiusWearDeltaMm, closeTo(-0.00825, 1e-6));
+        expect(result.direction, WearDirection.cutMore);
+        expect(result.status, MeasurementStatus.reworkable);
+      },
+    );
+
+    test(
+      'Boss pre-finish with radial stock computes predicted finish & ΔR',
+      () {
+        // Ø25 g6 (24.980–24.993), Aim 50% = 24.9865
+        // Programmed Nominal = 25.000, Radial Stock = 0.050 (0.100 on Ø)
+        // Expected Pre-Finish Ø = 25.1000, Probed = 25.1040 (tool error +0.004)
+        // Predicted Finish Ø = 25.0040
+        // Required ΔR = (24.9865 - 25.0040) / 2 = -0.00875 mm (cut more to shrink boss)
+        final result = RadiusWearCalculator.calculate(
+          featureType: FeatureType.boss,
+          minLimitMm: 24.980,
+          maxLimitMm: 24.993,
+          measuredDiameterMm: 25.1040,
+          aimPercent: 50.0,
+          programmedNominalMm: 25.000,
+          programmedRadialStockMm: 0.050,
+        ).valueOrNull!;
+
+        expect(result.expectedProbedDiameterMm, closeTo(25.1000, 1e-6));
+        expect(result.toolErrorVsProgramMm, closeTo(0.0040, 1e-6));
+        expect(result.predictedFinishDiameterMm, closeTo(25.0040, 1e-6));
+        expect(result.radiusWearDeltaMm, closeTo(-0.00875, 1e-6));
+        expect(result.direction, WearDirection.cutMore);
+        expect(result.status, MeasurementStatus.reworkable);
+      },
+    );
+
+    test(
+      'rejects negative programmed stock or non-positive programmed nominal',
+      () {
+        expect(
+          RadiusWearCalculator.calculate(
+            featureType: FeatureType.hole,
+            minLimitMm: 25.000,
+            maxLimitMm: 25.021,
+            measuredDiameterMm: 24.950,
+            programmedRadialStockMm: -0.01,
+          ).isSuccess,
+          isFalse,
+        );
+        expect(
+          RadiusWearCalculator.calculate(
+            featureType: FeatureType.hole,
+            minLimitMm: 25.000,
+            maxLimitMm: 25.021,
+            measuredDiameterMm: 24.950,
+            programmedNominalMm: 0,
+          ).isSuccess,
+          isFalse,
+        );
+      },
+    );
+  });
 }

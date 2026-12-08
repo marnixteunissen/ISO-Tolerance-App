@@ -14,6 +14,8 @@ class WearInputState {
     required this.aimPercent,
     required this.measuredText,
     required this.currentWearText,
+    required this.programmedNominalText,
+    required this.programmedStockText,
     required this.customNominalText,
     required this.customUpperDevText,
     required this.customLowerDevText,
@@ -24,6 +26,8 @@ class WearInputState {
   final double aimPercent;
   final String measuredText;
   final String currentWearText;
+  final String programmedNominalText;
+  final String programmedStockText;
   final String customNominalText;
   final String customUpperDevText;
   final String customLowerDevText;
@@ -34,6 +38,8 @@ class WearInputState {
     double? aimPercent,
     String? measuredText,
     String? currentWearText,
+    String? programmedNominalText,
+    String? programmedStockText,
     String? customNominalText,
     String? customUpperDevText,
     String? customLowerDevText,
@@ -44,6 +50,9 @@ class WearInputState {
       aimPercent: aimPercent ?? this.aimPercent,
       measuredText: measuredText ?? this.measuredText,
       currentWearText: currentWearText ?? this.currentWearText,
+      programmedNominalText:
+          programmedNominalText ?? this.programmedNominalText,
+      programmedStockText: programmedStockText ?? this.programmedStockText,
       customNominalText: customNominalText ?? this.customNominalText,
       customUpperDevText: customUpperDevText ?? this.customUpperDevText,
       customLowerDevText: customLowerDevText ?? this.customLowerDevText,
@@ -84,6 +93,8 @@ class WearInputNotifier extends Notifier<WearInputState> {
       aimPercent: 50.0,
       measuredText: '25.002',
       currentWearText: '',
+      programmedNominalText: '',
+      programmedStockText: '',
       customNominalText: '25',
       customUpperDevText: '+0.021',
       customLowerDevText: '0.000',
@@ -108,6 +119,14 @@ class WearInputNotifier extends Notifier<WearInputState> {
 
   void setCurrentWearText(String value) {
     state = state.copyWith(currentWearText: value);
+  }
+
+  void setProgrammedNominalText(String value) {
+    state = state.copyWith(programmedNominalText: value);
+  }
+
+  void setProgrammedStockText(String value) {
+    state = state.copyWith(programmedStockText: value);
   }
 
   void setCustomNominalText(String value) {
@@ -219,6 +238,43 @@ final wearComputedProvider = Provider<WearComputedState>((ref) {
     }
   }
 
+  double? programmedNominal;
+  final trimmedProgNom = inputs.programmedNominalText.trim();
+  if (trimmedProgNom.isNotEmpty) {
+    programmedNominal = _parseDouble(trimmedProgNom);
+    if (programmedNominal == null) {
+      return WearComputedState(
+        inputs: inputs,
+        toleranceLabel: label,
+        minLimitMm: minLimit,
+        maxLimitMm: maxLimit,
+        outcome: const WearFailure(
+          WearValidationError(
+            'Programmed nominal diameter must be a valid number (mm).',
+          ),
+        ),
+      );
+    }
+  }
+
+  double programmedStock = 0.0;
+  final trimmedStock = inputs.programmedStockText.trim();
+  if (trimmedStock.isNotEmpty) {
+    final parsedStock = _parseDouble(trimmedStock);
+    if (parsedStock == null) {
+      return WearComputedState(
+        inputs: inputs,
+        toleranceLabel: label,
+        minLimitMm: minLimit,
+        maxLimitMm: maxLimit,
+        outcome: const WearFailure(
+          WearValidationError('Programmed stock must be a valid number (mm).'),
+        ),
+      );
+    }
+    programmedStock = parsedStock;
+  }
+
   final outcome = RadiusWearCalculator.calculate(
     featureType: inputs.featureType,
     minLimitMm: minLimit,
@@ -226,6 +282,8 @@ final wearComputedProvider = Provider<WearComputedState>((ref) {
     measuredDiameterMm: measured,
     aimPercent: inputs.aimPercent,
     currentRadiusWearMm: currentWear,
+    programmedNominalMm: programmedNominal,
+    programmedRadialStockMm: programmedStock,
   );
 
   return WearComputedState(
