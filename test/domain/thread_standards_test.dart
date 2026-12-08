@@ -102,16 +102,42 @@ void main() {
           lessThan(spec.pitchDiameterMm),
           reason: '${spec.designation}: predrill < pitch',
         );
-        if (spec.rollTapDrillMm != null) {
+        expect(
+          spec.cutTapRange.minMm,
+          lessThanOrEqualTo(spec.cutTapRange.recommendedMm),
+          reason: '${spec.designation}: cut min <= rec',
+        );
+        expect(
+          spec.cutTapRange.recommendedMm,
+          lessThanOrEqualTo(spec.cutTapRange.maxMm),
+          reason: '${spec.designation}: cut rec <= max',
+        );
+        expect(
+          spec.chamferDiameterMm,
+          greaterThan(spec.majorDiameterMm),
+          reason: '${spec.designation}: chamfer > major',
+        );
+        if (spec.formTapRange != null) {
+          final form = spec.formTapRange!;
           expect(
-            spec.rollTapDrillMm!,
+            form.minMm,
+            lessThanOrEqualTo(form.recommendedMm),
+            reason: '${spec.designation}: form min <= rec',
+          );
+          expect(
+            form.recommendedMm,
+            lessThanOrEqualTo(form.maxMm),
+            reason: '${spec.designation}: form rec <= max',
+          );
+          expect(
+            form.recommendedMm,
             greaterThan(spec.cutTapDrillMm),
             reason: '${spec.designation}: roll drill > cut drill',
           );
           expect(
-            spec.rollTapDrillMm!,
+            form.maxMm,
             lessThan(spec.majorDiameterMm),
-            reason: '${spec.designation}: roll drill < major',
+            reason: '${spec.designation}: form max < major',
           );
         }
         if (spec.clearance != null) {
@@ -127,6 +153,43 @@ void main() {
         }
       }
     });
+
+    test(
+      'verifies ISO 965-1 6H & ISO 228-1 min/max predrill limits and UNC/UNF',
+      () {
+        final m6 = ThreadCatalog.findByDesignation('M6')!;
+        expect(m6.cutTapRange.minMm, closeTo(4.917, 0.001));
+        expect(m6.cutTapRange.maxMm, closeTo(5.153, 0.001));
+        expect(m6.formTapRange?.minMm, closeTo(5.500, 0.001));
+        expect(m6.formTapRange?.maxMm, closeTo(5.600, 0.001));
+
+        final m8 = ThreadCatalog.findByDesignation('M8')!;
+        expect(m8.cutTapRange.minMm, closeTo(6.647, 0.001));
+        expect(m8.cutTapRange.maxMm, closeTo(6.912, 0.001));
+        expect(m8.chamferDiameterMm, 8.3);
+        expect(m8.pitchDiameterRange, isNotNull);
+        expect(
+          m8.pitchDiameterRange!.maxMm,
+          greaterThan(m8.pitchDiameterRange!.minMm),
+        );
+
+        final g12 = ThreadCatalog.findByDesignation('G 1/2"')!;
+        expect(g12.cutTapRange.minMm, 18.631);
+        expect(g12.cutTapRange.maxMm, 19.172);
+
+        final unc14 = ThreadCatalog.findByDesignation('1/4"-20 UNC')!;
+        expect(unc14.family, ThreadFamily.unc);
+        expect(unc14.tpi, 20);
+        expect(unc14.cutTapDrillMm, 5.1);
+
+        final unf12 = ThreadCatalog.findByDesignation('1/2"-20 UNF')!;
+        expect(unf12.family, ThreadFamily.unf);
+        expect(unf12.tpi, 20);
+        expect(unf12.cutTapDrillMm, 11.5);
+
+        expect(ThreadCatalog.allThreads.length, greaterThan(140));
+      },
+    );
 
     test(
       'search filters by designation, normalized x/×, and predrill size',
@@ -156,7 +219,8 @@ void main() {
       final m8 = ThreadCatalog.findByDesignation('M8')!;
       final summary = ThreadCatalog.formatSummary(m8);
       expect(summary, contains('M8'));
-      expect(summary, contains('Predrill: Ø6.8 mm'));
+      expect(summary, contains('Predrill: Ø6.8 mm (6.647–6.912)'));
+      expect(summary, contains('Form Tap: Ø7.4 mm'));
       expect(summary, contains('Clearance (F/M/C): 8.4/9/10 mm'));
 
       final g12 = ThreadCatalog.findByDesignation('G 1/2"')!;

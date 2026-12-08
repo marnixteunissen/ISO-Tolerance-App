@@ -49,9 +49,13 @@ void main() {
       await tester.tap(find.byKey(const Key('nav_tab_threads')));
       await tester.pumpAndSettle();
 
-      // Default selected thread is M8 (predrill Ø6.8, pitch 1.25).
+      // Default selected thread is M8 (predrill Ø6.8, ISO 6H 6.647–6.912, form tap Ø7.4).
       expect(find.byKey(const Key('thread_detail_card')), findsOneWidget);
       expect(find.text('Ø6.8'), findsOneWidget);
+      expect(find.text('6.647 – 6.912 mm'), findsWidgets);
+      expect(find.byKey(const Key('thread_form_tap_card')), findsOneWidget);
+      expect(find.text('Ø7.4 mm'), findsOneWidget);
+      expect(find.text('Ø8.3 mm'), findsOneWidget);
       expect(find.text('1.25'), findsOneWidget);
 
       // Switch to Metric Fine and search for M10x1.25.
@@ -73,6 +77,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Ø19'), findsOneWidget);
+      expect(find.text('18.631 – 19.172 mm'), findsWidgets);
       expect(find.text('mm (14 TPI)'), findsOneWidget);
 
       // Copy summary.

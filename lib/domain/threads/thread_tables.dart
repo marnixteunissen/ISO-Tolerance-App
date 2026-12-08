@@ -1,7 +1,53 @@
+import 'dart:math' as math;
+
 import 'thread_models.dart';
 
-/// Helper to construct an ISO metric thread entry with exact ISO 724 pitch and
-/// internal minor diameters (`d2 = d - 0.649519 * P`, `D1 = d - 1.082532 * P`).
+/// ISO 965-1 Table 4 exact internal minor diameter tolerances `T_D1(6)` (class `6H`) in mm.
+final Map<double, double> _iso965MinorTol6H = {
+  0.25: 0.067,
+  0.30: 0.085,
+  0.35: 0.100,
+  0.40: 0.112,
+  0.45: 0.125,
+  0.50: 0.140,
+  0.60: 0.160,
+  0.70: 0.180,
+  0.75: 0.190,
+  0.80: 0.200,
+  1.00: 0.236,
+  1.25: 0.265,
+  1.50: 0.300,
+  1.75: 0.335,
+  2.00: 0.375,
+  2.50: 0.450,
+  3.00: 0.500,
+  3.50: 0.560,
+  4.00: 0.600,
+  4.50: 0.670,
+  5.00: 0.710,
+  5.50: 0.750,
+  6.00: 0.800,
+};
+
+double _round3(double value) => (value * 1000.0).round() / 1000.0;
+double _round2(double value) => (value * 100.0).round() / 100.0;
+
+double _leadInChamferMm(double majorMm) {
+  if (majorMm <= 3.0) return _round2(majorMm + 0.2);
+  if (majorMm <= 8.0) return _round2(majorMm + 0.3);
+  if (majorMm <= 20.0) return _round2(majorMm + 0.5);
+  return _round2(majorMm + 1.0);
+}
+
+/// Computes ISO 965-1 `6H` internal pitch diameter tolerance `T_D2(6)` in mm.
+double _iso965PitchTol6H(double majorMm, double pitchMm) {
+  final tMicrons =
+      1.32 * 90.0 * math.pow(pitchMm, 0.4) * math.pow(majorMm, 0.1);
+  return _round3(tMicrons / 1000.0);
+}
+
+/// Constructs an ISO metric thread with exact ISO 724 diameters, ISO 965-1 `6H`
+/// cut-tap min/max core hole limits, and DIN 2174 form-tap min/max limits.
 ThreadSpec _metricThread({
   required String designation,
   required ThreadFamily family,
@@ -13,26 +59,49 @@ ThreadSpec _metricThread({
   CounterboreSpec? counterbore,
 }) {
   final d2 = _round3(majorMm - 0.649519 * pitchMm);
-  final d1 = _round3(majorMm - 1.082532 * pitchMm);
+  final d1Min = _round3(majorMm - 1.082532 * pitchMm);
+  final td1 =
+      _iso965MinorTol6H[pitchMm] ?? _round3(0.236 * math.pow(pitchMm, 0.7));
+  final d1Max = _round3(d1Min + td1);
+  final td2 = _iso965PitchTol6H(majorMm, pitchMm);
+
+  // DIN 2174 form/roll tap predrill range (~65%–75% thread height):
+  // Min ≈ d - 0.50*P, Max ≈ d - 0.40*P; recommended centered inside [min, max].
+  final formMin = _round3(majorMm - 0.50 * pitchMm);
+  final formMax = _round3(majorMm - 0.40 * pitchMm);
+  final formRec = rollTapDrillMm ?? _round2(majorMm - 0.45 * pitchMm);
+
   return ThreadSpec(
     designation: designation,
     family: family,
     majorDiameterMm: majorMm,
     pitchMm: pitchMm,
     pitchDiameterMm: d2,
-    minorDiameterMm: d1,
-    cutTapDrillMm: cutTapDrillMm,
-    rollTapDrillMm: rollTapDrillMm,
+    minorDiameterMm: d1Min,
+    cutTapRange: PredrillRange(
+      recommendedMm: cutTapDrillMm,
+      minMm: d1Min,
+      maxMm: d1Max,
+    ),
+    formTapRange: PredrillRange(
+      recommendedMm: formRec,
+      minMm: formMin,
+      maxMm: formMax,
+    ),
+    pitchDiameterRange: PitchDiameterRange(minMm: d2, maxMm: _round3(d2 + td2)),
     flankAngleDeg: 60,
+    chamferDiameterMm: _leadInChamferMm(majorMm),
     clearance: clearance,
     counterbore: counterbore,
+    toleranceClass: '6H',
   );
 }
 
-double _round3(double value) => (value * 1000.0).round() / 1000.0;
-
 /// ISO 273 / DIN EN 20273 clearance holes keyed by nominal metric diameter (mm).
 final Map<double, ClearanceHoleSizes> _metricClearanceByNominal = {
+  1.0: ClearanceHoleSizes(fineMm: 1.1, mediumMm: 1.2, coarseMm: 1.3),
+  1.2: ClearanceHoleSizes(fineMm: 1.3, mediumMm: 1.4, coarseMm: 1.5),
+  1.4: ClearanceHoleSizes(fineMm: 1.5, mediumMm: 1.6, coarseMm: 1.8),
   1.6: ClearanceHoleSizes(fineMm: 1.7, mediumMm: 1.8, coarseMm: 2.0),
   2.0: ClearanceHoleSizes(fineMm: 2.2, mediumMm: 2.4, coarseMm: 2.6),
   2.5: ClearanceHoleSizes(fineMm: 2.7, mediumMm: 2.9, coarseMm: 3.1),
@@ -41,10 +110,14 @@ final Map<double, ClearanceHoleSizes> _metricClearanceByNominal = {
   4.0: ClearanceHoleSizes(fineMm: 4.3, mediumMm: 4.5, coarseMm: 4.8),
   5.0: ClearanceHoleSizes(fineMm: 5.3, mediumMm: 5.5, coarseMm: 5.8),
   6.0: ClearanceHoleSizes(fineMm: 6.4, mediumMm: 6.6, coarseMm: 7.0),
+  7.0: ClearanceHoleSizes(fineMm: 7.4, mediumMm: 7.8, coarseMm: 8.4),
   8.0: ClearanceHoleSizes(fineMm: 8.4, mediumMm: 9.0, coarseMm: 10.0),
+  9.0: ClearanceHoleSizes(fineMm: 9.5, mediumMm: 10.0, coarseMm: 11.0),
   10.0: ClearanceHoleSizes(fineMm: 10.5, mediumMm: 11.0, coarseMm: 12.0),
+  11.0: ClearanceHoleSizes(fineMm: 11.5, mediumMm: 12.0, coarseMm: 13.0),
   12.0: ClearanceHoleSizes(fineMm: 13.0, mediumMm: 13.5, coarseMm: 14.5),
   14.0: ClearanceHoleSizes(fineMm: 15.0, mediumMm: 15.5, coarseMm: 16.5),
+  15.0: ClearanceHoleSizes(fineMm: 16.0, mediumMm: 16.5, coarseMm: 17.5),
   16.0: ClearanceHoleSizes(fineMm: 17.0, mediumMm: 17.5, coarseMm: 18.5),
   18.0: ClearanceHoleSizes(fineMm: 19.0, mediumMm: 20.0, coarseMm: 21.0),
   20.0: ClearanceHoleSizes(fineMm: 21.0, mediumMm: 22.0, coarseMm: 24.0),
@@ -54,9 +127,13 @@ final Map<double, ClearanceHoleSizes> _metricClearanceByNominal = {
   30.0: ClearanceHoleSizes(fineMm: 31.0, mediumMm: 33.0, coarseMm: 35.0),
   33.0: ClearanceHoleSizes(fineMm: 34.0, mediumMm: 36.0, coarseMm: 38.0),
   36.0: ClearanceHoleSizes(fineMm: 37.0, mediumMm: 39.0, coarseMm: 42.0),
+  39.0: ClearanceHoleSizes(fineMm: 40.0, mediumMm: 42.0, coarseMm: 45.0),
   42.0: ClearanceHoleSizes(fineMm: 43.0, mediumMm: 45.0, coarseMm: 48.0),
+  45.0: ClearanceHoleSizes(fineMm: 46.0, mediumMm: 48.0, coarseMm: 52.0),
   48.0: ClearanceHoleSizes(fineMm: 50.0, mediumMm: 52.0, coarseMm: 56.0),
+  52.0: ClearanceHoleSizes(fineMm: 54.0, mediumMm: 56.0, coarseMm: 62.0),
   56.0: ClearanceHoleSizes(fineMm: 58.0, mediumMm: 62.0, coarseMm: 66.0),
+  60.0: ClearanceHoleSizes(fineMm: 62.0, mediumMm: 66.0, coarseMm: 70.0),
   64.0: ClearanceHoleSizes(fineMm: 66.0, mediumMm: 70.0, coarseMm: 74.0),
 };
 
@@ -82,8 +159,11 @@ final Map<double, CounterboreSpec> _metricCounterboreByNominal = {
   36.0: CounterboreSpec(diameterMm: 57.0, depthMm: 36.6),
 };
 
-/// ISO Metric Coarse threads (ISO 261 / DIN 13-1, `M1.6` – `M64`).
+/// ISO Metric Coarse threads (ISO 261 / DIN 13-1, `M1` – `M64`).
 final List<ThreadSpec> metricCoarseThreads = List<ThreadSpec>.unmodifiable([
+  _mc('M1', 1.0, 0.25, 0.75, roll: 0.90),
+  _mc('M1.2', 1.2, 0.25, 0.95, roll: 1.10),
+  _mc('M1.4', 1.4, 0.30, 1.10, roll: 1.25),
   _mc('M1.6', 1.6, 0.35, 1.25, roll: 1.45),
   _mc('M2', 2.0, 0.4, 1.6, roll: 1.8),
   _mc('M2.5', 2.5, 0.45, 2.05, roll: 2.3),
@@ -92,22 +172,29 @@ final List<ThreadSpec> metricCoarseThreads = List<ThreadSpec>.unmodifiable([
   _mc('M4', 4.0, 0.7, 3.3, roll: 3.7),
   _mc('M5', 5.0, 0.8, 4.2, roll: 4.65),
   _mc('M6', 6.0, 1.0, 5.0, roll: 5.55),
+  _mc('M7', 7.0, 1.0, 6.0, roll: 6.55),
   _mc('M8', 8.0, 1.25, 6.8, roll: 7.4),
+  _mc('M9', 9.0, 1.25, 7.8, roll: 8.4),
   _mc('M10', 10.0, 1.5, 8.5, roll: 9.3),
+  _mc('M11', 11.0, 1.5, 9.5, roll: 10.3),
   _mc('M12', 12.0, 1.75, 10.2, roll: 11.2),
   _mc('M14', 14.0, 2.0, 12.0, roll: 13.1),
   _mc('M16', 16.0, 2.0, 14.0, roll: 15.1),
   _mc('M18', 18.0, 2.5, 15.5, roll: 16.8),
   _mc('M20', 20.0, 2.5, 17.5, roll: 18.8),
-  _mc('M22', 22.0, 2.5, 19.5),
-  _mc('M24', 24.0, 3.0, 21.0),
-  _mc('M27', 27.0, 3.0, 24.0),
-  _mc('M30', 30.0, 3.5, 26.5),
+  _mc('M22', 22.0, 2.5, 19.5, roll: 20.85),
+  _mc('M24', 24.0, 3.0, 21.0, roll: 22.65),
+  _mc('M27', 27.0, 3.0, 24.0, roll: 25.65),
+  _mc('M30', 30.0, 3.5, 26.5, roll: 28.4),
   _mc('M33', 33.0, 3.5, 29.5),
   _mc('M36', 36.0, 4.0, 32.0),
+  _mc('M39', 39.0, 4.0, 35.0),
   _mc('M42', 42.0, 4.5, 37.5),
+  _mc('M45', 45.0, 4.5, 40.5),
   _mc('M48', 48.0, 5.0, 43.0),
+  _mc('M52', 52.0, 5.0, 47.0),
   _mc('M56', 56.0, 5.5, 50.5),
+  _mc('M60', 60.0, 5.5, 54.5),
   _mc('M64', 64.0, 6.0, 58.0),
 ]);
 
@@ -128,41 +215,62 @@ ThreadSpec _mc(
   counterbore: _metricCounterboreByNominal[majorMm],
 );
 
-/// ISO Metric Fine threads (ISO 261 / DIN 13-2..10, `M4×0.5` – `M48×1.5`).
+/// ISO Metric Fine threads (ISO 261 / DIN 13-2..10, `M3×0.35` – `M50×1.5`).
 final List<ThreadSpec> metricFineThreads = List<ThreadSpec>.unmodifiable([
+  _mf('M3×0.35', 3.0, 0.35, 2.65, roll: 2.85),
   _mf('M4×0.5', 4.0, 0.5, 3.5, roll: 3.75),
+  _mf('M4×0.35', 4.0, 0.35, 3.65, roll: 3.85),
   _mf('M5×0.5', 5.0, 0.5, 4.5, roll: 4.75),
   _mf('M6×0.75', 6.0, 0.75, 5.25, roll: 5.65),
+  _mf('M6×0.5', 6.0, 0.5, 5.5, roll: 5.75),
+  _mf('M7×0.75', 7.0, 0.75, 6.25, roll: 6.65),
   _mf('M8×1', 8.0, 1.0, 7.0, roll: 7.55),
   _mf('M8×0.75', 8.0, 0.75, 7.25, roll: 7.65),
+  _mf('M8×0.5', 8.0, 0.5, 7.5, roll: 7.75),
+  _mf('M9×1', 9.0, 1.0, 8.0, roll: 8.55),
   _mf('M10×1.25', 10.0, 1.25, 8.8, roll: 9.4),
   _mf('M10×1', 10.0, 1.0, 9.0, roll: 9.55),
   _mf('M10×0.75', 10.0, 0.75, 9.25, roll: 9.65),
+  _mf('M10×0.5', 10.0, 0.5, 9.5, roll: 9.75),
   _mf('M12×1.5', 12.0, 1.5, 10.5, roll: 11.3),
   _mf('M12×1.25', 12.0, 1.25, 10.8, roll: 11.4),
   _mf('M12×1', 12.0, 1.0, 11.0, roll: 11.55),
+  _mf('M12×0.75', 12.0, 0.75, 11.25, roll: 11.65),
   _mf('M14×1.5', 14.0, 1.5, 12.5, roll: 13.3),
   _mf('M14×1.25', 14.0, 1.25, 12.8, roll: 13.4),
   _mf('M14×1', 14.0, 1.0, 13.0, roll: 13.55),
+  _mf('M15×1', 15.0, 1.0, 14.0, roll: 14.55),
   _mf('M16×1.5', 16.0, 1.5, 14.5, roll: 15.3),
+  _mf('M16×1.25', 16.0, 1.25, 14.8, roll: 15.4),
   _mf('M16×1', 16.0, 1.0, 15.0, roll: 15.55),
+  _mf('M18×2', 18.0, 2.0, 16.0, roll: 17.1),
   _mf('M18×1.5', 18.0, 1.5, 16.5, roll: 17.3),
   _mf('M18×1', 18.0, 1.0, 17.0, roll: 17.55),
+  _mf('M20×2', 20.0, 2.0, 18.0, roll: 19.1),
   _mf('M20×1.5', 20.0, 1.5, 18.5, roll: 19.3),
   _mf('M20×1', 20.0, 1.0, 19.0, roll: 19.55),
+  _mf('M22×2', 22.0, 2.0, 20.0),
   _mf('M22×1.5', 22.0, 1.5, 20.5),
   _mf('M24×2', 24.0, 2.0, 22.0),
   _mf('M24×1.5', 24.0, 1.5, 22.5),
+  _mf('M25×1.5', 25.0, 1.5, 23.5),
+  _mf('M26×1.5', 26.0, 1.5, 24.5),
   _mf('M27×2', 27.0, 2.0, 25.0),
   _mf('M27×1.5', 27.0, 1.5, 25.5),
+  _mf('M28×1.5', 28.0, 1.5, 26.5),
   _mf('M30×2', 30.0, 2.0, 28.0),
   _mf('M30×1.5', 30.0, 1.5, 28.5),
+  _mf('M32×1.5', 32.0, 1.5, 30.5),
+  _mf('M35×1.5', 35.0, 1.5, 33.5),
   _mf('M36×3', 36.0, 3.0, 33.0),
   _mf('M36×1.5', 36.0, 1.5, 34.5),
+  _mf('M40×1.5', 40.0, 1.5, 38.5),
   _mf('M42×3', 42.0, 3.0, 39.0),
   _mf('M42×1.5', 42.0, 1.5, 40.5),
+  _mf('M45×1.5', 45.0, 1.5, 43.5),
   _mf('M48×3', 48.0, 3.0, 45.0),
   _mf('M48×1.5', 48.0, 1.5, 46.5),
+  _mf('M50×1.5', 50.0, 1.5, 48.5),
 ]);
 
 ThreadSpec _mf(
@@ -183,6 +291,7 @@ ThreadSpec _mf(
 );
 
 /// BSPP parallel Whitworth gas/pipe threads (ISO 228-1, `G 1/8"` – `G 3"`).
+/// Cut tap min/max are exact ISO 228-1 Table 1 internal minor diameter limits (`D1 min – D1 max`).
 const List<ThreadSpec> bsppThreads = <ThreadSpec>[
   ThreadSpec(
     designation: 'G 1/8"',
@@ -192,9 +301,11 @@ const List<ThreadSpec> bsppThreads = <ThreadSpec>[
     tpi: 28,
     pitchDiameterMm: 9.147,
     minorDiameterMm: 8.566,
-    cutTapDrillMm: 8.8,
+    cutTapRange: PredrillRange(recommendedMm: 8.8, minMm: 8.566, maxMm: 8.848),
     flankAngleDeg: 55,
+    chamferDiameterMm: 10.2,
     clearance: ClearanceHoleSizes(fineMm: 10.0, mediumMm: 10.5, coarseMm: 11.0),
+    toleranceClass: 'ISO 228-1',
   ),
   ThreadSpec(
     designation: 'G 1/4"',
@@ -204,9 +315,15 @@ const List<ThreadSpec> bsppThreads = <ThreadSpec>[
     tpi: 19,
     pitchDiameterMm: 12.301,
     minorDiameterMm: 11.445,
-    cutTapDrillMm: 11.8,
+    cutTapRange: PredrillRange(
+      recommendedMm: 11.8,
+      minMm: 11.445,
+      maxMm: 11.890,
+    ),
     flankAngleDeg: 55,
+    chamferDiameterMm: 13.7,
     clearance: ClearanceHoleSizes(fineMm: 13.5, mediumMm: 14.0, coarseMm: 15.0),
+    toleranceClass: 'ISO 228-1',
   ),
   ThreadSpec(
     designation: 'G 3/8"',
@@ -216,9 +333,15 @@ const List<ThreadSpec> bsppThreads = <ThreadSpec>[
     tpi: 19,
     pitchDiameterMm: 15.806,
     minorDiameterMm: 14.950,
-    cutTapDrillMm: 15.25,
+    cutTapRange: PredrillRange(
+      recommendedMm: 15.25,
+      minMm: 14.950,
+      maxMm: 15.395,
+    ),
     flankAngleDeg: 55,
+    chamferDiameterMm: 17.2,
     clearance: ClearanceHoleSizes(fineMm: 17.0, mediumMm: 17.5, coarseMm: 18.5),
+    toleranceClass: 'ISO 228-1',
   ),
   ThreadSpec(
     designation: 'G 1/2"',
@@ -228,9 +351,15 @@ const List<ThreadSpec> bsppThreads = <ThreadSpec>[
     tpi: 14,
     pitchDiameterMm: 19.793,
     minorDiameterMm: 18.631,
-    cutTapDrillMm: 19.0,
+    cutTapRange: PredrillRange(
+      recommendedMm: 19.0,
+      minMm: 18.631,
+      maxMm: 19.172,
+    ),
     flankAngleDeg: 55,
+    chamferDiameterMm: 21.5,
     clearance: ClearanceHoleSizes(fineMm: 21.5, mediumMm: 22.0, coarseMm: 23.0),
+    toleranceClass: 'ISO 228-1',
   ),
   ThreadSpec(
     designation: 'G 5/8"',
@@ -240,9 +369,15 @@ const List<ThreadSpec> bsppThreads = <ThreadSpec>[
     tpi: 14,
     pitchDiameterMm: 21.749,
     minorDiameterMm: 20.587,
-    cutTapDrillMm: 21.0,
+    cutTapRange: PredrillRange(
+      recommendedMm: 21.0,
+      minMm: 20.587,
+      maxMm: 21.128,
+    ),
     flankAngleDeg: 55,
+    chamferDiameterMm: 23.5,
     clearance: ClearanceHoleSizes(fineMm: 23.5, mediumMm: 24.0, coarseMm: 25.0),
+    toleranceClass: 'ISO 228-1',
   ),
   ThreadSpec(
     designation: 'G 3/4"',
@@ -252,9 +387,15 @@ const List<ThreadSpec> bsppThreads = <ThreadSpec>[
     tpi: 14,
     pitchDiameterMm: 25.279,
     minorDiameterMm: 24.117,
-    cutTapDrillMm: 24.5,
+    cutTapRange: PredrillRange(
+      recommendedMm: 24.5,
+      minMm: 24.117,
+      maxMm: 24.658,
+    ),
     flankAngleDeg: 55,
+    chamferDiameterMm: 27.0,
     clearance: ClearanceHoleSizes(fineMm: 27.0, mediumMm: 27.5, coarseMm: 29.0),
+    toleranceClass: 'ISO 228-1',
   ),
   ThreadSpec(
     designation: 'G 7/8"',
@@ -264,9 +405,15 @@ const List<ThreadSpec> bsppThreads = <ThreadSpec>[
     tpi: 14,
     pitchDiameterMm: 29.039,
     minorDiameterMm: 27.877,
-    cutTapDrillMm: 28.25,
+    cutTapRange: PredrillRange(
+      recommendedMm: 28.25,
+      minMm: 27.877,
+      maxMm: 28.418,
+    ),
     flankAngleDeg: 55,
+    chamferDiameterMm: 31.0,
     clearance: ClearanceHoleSizes(fineMm: 31.0, mediumMm: 31.5, coarseMm: 33.0),
+    toleranceClass: 'ISO 228-1',
   ),
   ThreadSpec(
     designation: 'G 1"',
@@ -276,9 +423,15 @@ const List<ThreadSpec> bsppThreads = <ThreadSpec>[
     tpi: 11,
     pitchDiameterMm: 31.770,
     minorDiameterMm: 30.291,
-    cutTapDrillMm: 30.75,
+    cutTapRange: PredrillRange(
+      recommendedMm: 30.75,
+      minMm: 30.291,
+      maxMm: 30.931,
+    ),
     flankAngleDeg: 55,
+    chamferDiameterMm: 34.0,
     clearance: ClearanceHoleSizes(fineMm: 34.0, mediumMm: 34.5, coarseMm: 36.0),
+    toleranceClass: 'ISO 228-1',
   ),
   ThreadSpec(
     designation: 'G 1 1/4"',
@@ -288,9 +441,15 @@ const List<ThreadSpec> bsppThreads = <ThreadSpec>[
     tpi: 11,
     pitchDiameterMm: 40.431,
     minorDiameterMm: 38.952,
-    cutTapDrillMm: 39.5,
+    cutTapRange: PredrillRange(
+      recommendedMm: 39.5,
+      minMm: 38.952,
+      maxMm: 39.592,
+    ),
     flankAngleDeg: 55,
+    chamferDiameterMm: 42.9,
     clearance: ClearanceHoleSizes(fineMm: 42.5, mediumMm: 43.5, coarseMm: 45.0),
+    toleranceClass: 'ISO 228-1',
   ),
   ThreadSpec(
     designation: 'G 1 1/2"',
@@ -300,9 +459,15 @@ const List<ThreadSpec> bsppThreads = <ThreadSpec>[
     tpi: 11,
     pitchDiameterMm: 46.324,
     minorDiameterMm: 44.845,
-    cutTapDrillMm: 45.25,
+    cutTapRange: PredrillRange(
+      recommendedMm: 45.25,
+      minMm: 44.845,
+      maxMm: 45.485,
+    ),
     flankAngleDeg: 55,
+    chamferDiameterMm: 48.8,
     clearance: ClearanceHoleSizes(fineMm: 48.5, mediumMm: 49.5, coarseMm: 51.0),
+    toleranceClass: 'ISO 228-1',
   ),
   ThreadSpec(
     designation: 'G 2"',
@@ -312,9 +477,15 @@ const List<ThreadSpec> bsppThreads = <ThreadSpec>[
     tpi: 11,
     pitchDiameterMm: 58.135,
     minorDiameterMm: 56.656,
-    cutTapDrillMm: 57.0,
+    cutTapRange: PredrillRange(
+      recommendedMm: 57.0,
+      minMm: 56.656,
+      maxMm: 57.296,
+    ),
     flankAngleDeg: 55,
+    chamferDiameterMm: 60.6,
     clearance: ClearanceHoleSizes(fineMm: 60.5, mediumMm: 61.5, coarseMm: 63.0),
+    toleranceClass: 'ISO 228-1',
   ),
   ThreadSpec(
     designation: 'G 2 1/2"',
@@ -324,8 +495,14 @@ const List<ThreadSpec> bsppThreads = <ThreadSpec>[
     tpi: 11,
     pitchDiameterMm: 73.705,
     minorDiameterMm: 72.226,
-    cutTapDrillMm: 72.5,
+    cutTapRange: PredrillRange(
+      recommendedMm: 72.5,
+      minMm: 72.226,
+      maxMm: 72.866,
+    ),
     flankAngleDeg: 55,
+    chamferDiameterMm: 76.2,
+    toleranceClass: 'ISO 228-1',
   ),
   ThreadSpec(
     designation: 'G 3"',
@@ -335,8 +512,14 @@ const List<ThreadSpec> bsppThreads = <ThreadSpec>[
     tpi: 11,
     pitchDiameterMm: 86.405,
     minorDiameterMm: 84.926,
-    cutTapDrillMm: 85.5,
+    cutTapRange: PredrillRange(
+      recommendedMm: 85.5,
+      minMm: 84.926,
+      maxMm: 85.566,
+    ),
     flankAngleDeg: 55,
+    chamferDiameterMm: 88.9,
+    toleranceClass: 'ISO 228-1',
   ),
 ];
 
@@ -350,9 +533,11 @@ const List<ThreadSpec> bsptThreads = <ThreadSpec>[
     tpi: 28,
     pitchDiameterMm: 9.147,
     minorDiameterMm: 8.566,
-    cutTapDrillMm: 8.5,
+    cutTapRange: PredrillRange(recommendedMm: 8.5, minMm: 8.40, maxMm: 8.60),
     flankAngleDeg: 55,
+    chamferDiameterMm: 10.2,
     taperRatio: '1:16',
+    toleranceClass: 'ISO 7-1 Rc',
   ),
   ThreadSpec(
     designation: 'R 1/4"',
@@ -362,9 +547,11 @@ const List<ThreadSpec> bsptThreads = <ThreadSpec>[
     tpi: 19,
     pitchDiameterMm: 12.301,
     minorDiameterMm: 11.445,
-    cutTapDrillMm: 11.4,
+    cutTapRange: PredrillRange(recommendedMm: 11.4, minMm: 11.20, maxMm: 11.50),
     flankAngleDeg: 55,
+    chamferDiameterMm: 13.7,
     taperRatio: '1:16',
+    toleranceClass: 'ISO 7-1 Rc',
   ),
   ThreadSpec(
     designation: 'R 3/8"',
@@ -374,9 +561,11 @@ const List<ThreadSpec> bsptThreads = <ThreadSpec>[
     tpi: 19,
     pitchDiameterMm: 15.806,
     minorDiameterMm: 14.950,
-    cutTapDrillMm: 14.9,
+    cutTapRange: PredrillRange(recommendedMm: 14.9, minMm: 14.70, maxMm: 15.00),
     flankAngleDeg: 55,
+    chamferDiameterMm: 17.2,
     taperRatio: '1:16',
+    toleranceClass: 'ISO 7-1 Rc',
   ),
   ThreadSpec(
     designation: 'R 1/2"',
@@ -386,9 +575,11 @@ const List<ThreadSpec> bsptThreads = <ThreadSpec>[
     tpi: 14,
     pitchDiameterMm: 19.793,
     minorDiameterMm: 18.631,
-    cutTapDrillMm: 18.5,
+    cutTapRange: PredrillRange(recommendedMm: 18.5, minMm: 18.30, maxMm: 18.70),
     flankAngleDeg: 55,
+    chamferDiameterMm: 21.5,
     taperRatio: '1:16',
+    toleranceClass: 'ISO 7-1 Rc',
   ),
   ThreadSpec(
     designation: 'R 3/4"',
@@ -398,9 +589,11 @@ const List<ThreadSpec> bsptThreads = <ThreadSpec>[
     tpi: 14,
     pitchDiameterMm: 25.279,
     minorDiameterMm: 24.117,
-    cutTapDrillMm: 24.0,
+    cutTapRange: PredrillRange(recommendedMm: 24.0, minMm: 23.80, maxMm: 24.20),
     flankAngleDeg: 55,
+    chamferDiameterMm: 27.0,
     taperRatio: '1:16',
+    toleranceClass: 'ISO 7-1 Rc',
   ),
   ThreadSpec(
     designation: 'R 1"',
@@ -410,9 +603,11 @@ const List<ThreadSpec> bsptThreads = <ThreadSpec>[
     tpi: 11,
     pitchDiameterMm: 31.770,
     minorDiameterMm: 30.291,
-    cutTapDrillMm: 30.2,
+    cutTapRange: PredrillRange(recommendedMm: 30.2, minMm: 29.90, maxMm: 30.40),
     flankAngleDeg: 55,
+    chamferDiameterMm: 34.0,
     taperRatio: '1:16',
+    toleranceClass: 'ISO 7-1 Rc',
   ),
   ThreadSpec(
     designation: 'R 1 1/4"',
@@ -422,9 +617,11 @@ const List<ThreadSpec> bsptThreads = <ThreadSpec>[
     tpi: 11,
     pitchDiameterMm: 40.431,
     minorDiameterMm: 38.952,
-    cutTapDrillMm: 38.8,
+    cutTapRange: PredrillRange(recommendedMm: 38.8, minMm: 38.50, maxMm: 39.00),
     flankAngleDeg: 55,
+    chamferDiameterMm: 42.9,
     taperRatio: '1:16',
+    toleranceClass: 'ISO 7-1 Rc',
   ),
   ThreadSpec(
     designation: 'R 1 1/2"',
@@ -434,9 +631,11 @@ const List<ThreadSpec> bsptThreads = <ThreadSpec>[
     tpi: 11,
     pitchDiameterMm: 46.324,
     minorDiameterMm: 44.845,
-    cutTapDrillMm: 44.7,
+    cutTapRange: PredrillRange(recommendedMm: 44.7, minMm: 44.40, maxMm: 44.90),
     flankAngleDeg: 55,
+    chamferDiameterMm: 48.8,
     taperRatio: '1:16',
+    toleranceClass: 'ISO 7-1 Rc',
   ),
   ThreadSpec(
     designation: 'R 2"',
@@ -446,9 +645,11 @@ const List<ThreadSpec> bsptThreads = <ThreadSpec>[
     tpi: 11,
     pitchDiameterMm: 58.135,
     minorDiameterMm: 56.656,
-    cutTapDrillMm: 56.5,
+    cutTapRange: PredrillRange(recommendedMm: 56.5, minMm: 56.20, maxMm: 56.70),
     flankAngleDeg: 55,
+    chamferDiameterMm: 60.6,
     taperRatio: '1:16',
+    toleranceClass: 'ISO 7-1 Rc',
   ),
 ];
 
@@ -462,9 +663,11 @@ const List<ThreadSpec> nptThreads = <ThreadSpec>[
     tpi: 27,
     pitchDiameterMm: 7.142,
     minorDiameterMm: 6.390,
-    cutTapDrillMm: 6.3,
+    cutTapRange: PredrillRange(recommendedMm: 6.3, minMm: 6.15, maxMm: 6.45),
     flankAngleDeg: 60,
+    chamferDiameterMm: 8.3,
     taperRatio: '1:16',
+    toleranceClass: 'ASME B1.20.1',
   ),
   ThreadSpec(
     designation: '1/8" NPT',
@@ -474,9 +677,11 @@ const List<ThreadSpec> nptThreads = <ThreadSpec>[
     tpi: 27,
     pitchDiameterMm: 9.489,
     minorDiameterMm: 8.737,
-    cutTapDrillMm: 8.5,
+    cutTapRange: PredrillRange(recommendedMm: 8.5, minMm: 8.35, maxMm: 8.75),
     flankAngleDeg: 60,
+    chamferDiameterMm: 10.8,
     taperRatio: '1:16',
+    toleranceClass: 'ASME B1.20.1',
   ),
   ThreadSpec(
     designation: '1/4" NPT',
@@ -486,9 +691,11 @@ const List<ThreadSpec> nptThreads = <ThreadSpec>[
     tpi: 18,
     pitchDiameterMm: 12.487,
     minorDiameterMm: 11.358,
-    cutTapDrillMm: 11.1,
+    cutTapRange: PredrillRange(recommendedMm: 11.1, minMm: 10.90, maxMm: 11.35),
     flankAngleDeg: 60,
+    chamferDiameterMm: 14.2,
     taperRatio: '1:16',
+    toleranceClass: 'ASME B1.20.1',
   ),
   ThreadSpec(
     designation: '3/8" NPT',
@@ -498,9 +705,11 @@ const List<ThreadSpec> nptThreads = <ThreadSpec>[
     tpi: 18,
     pitchDiameterMm: 15.926,
     minorDiameterMm: 14.797,
-    cutTapDrillMm: 14.5,
+    cutTapRange: PredrillRange(recommendedMm: 14.5, minMm: 14.30, maxMm: 14.75),
     flankAngleDeg: 60,
+    chamferDiameterMm: 17.7,
     taperRatio: '1:16',
+    toleranceClass: 'ASME B1.20.1',
   ),
   ThreadSpec(
     designation: '1/2" NPT',
@@ -510,9 +719,11 @@ const List<ThreadSpec> nptThreads = <ThreadSpec>[
     tpi: 14,
     pitchDiameterMm: 19.772,
     minorDiameterMm: 18.321,
-    cutTapDrillMm: 18.0,
+    cutTapRange: PredrillRange(recommendedMm: 18.0, minMm: 17.80, maxMm: 18.30),
     flankAngleDeg: 60,
+    chamferDiameterMm: 22.0,
     taperRatio: '1:16',
+    toleranceClass: 'ASME B1.20.1',
   ),
   ThreadSpec(
     designation: '3/4" NPT',
@@ -522,9 +733,15 @@ const List<ThreadSpec> nptThreads = <ThreadSpec>[
     tpi: 14,
     pitchDiameterMm: 25.117,
     minorDiameterMm: 23.666,
-    cutTapDrillMm: 23.25,
+    cutTapRange: PredrillRange(
+      recommendedMm: 23.25,
+      minMm: 23.00,
+      maxMm: 23.65,
+    ),
     flankAngleDeg: 60,
+    chamferDiameterMm: 27.5,
     taperRatio: '1:16',
+    toleranceClass: 'ASME B1.20.1',
   ),
   ThreadSpec(
     designation: '1" NPT',
@@ -534,9 +751,11 @@ const List<ThreadSpec> nptThreads = <ThreadSpec>[
     tpi: 11.5,
     pitchDiameterMm: 31.461,
     minorDiameterMm: 29.694,
-    cutTapDrillMm: 29.0,
+    cutTapRange: PredrillRange(recommendedMm: 29.0, minMm: 28.75, maxMm: 29.65),
     flankAngleDeg: 60,
+    chamferDiameterMm: 34.4,
     taperRatio: '1:16',
+    toleranceClass: 'ASME B1.20.1',
   ),
   ThreadSpec(
     designation: '1 1/4" NPT',
@@ -546,9 +765,11 @@ const List<ThreadSpec> nptThreads = <ThreadSpec>[
     tpi: 11.5,
     pitchDiameterMm: 40.218,
     minorDiameterMm: 38.451,
-    cutTapDrillMm: 38.0,
+    cutTapRange: PredrillRange(recommendedMm: 38.0, minMm: 37.70, maxMm: 38.45),
     flankAngleDeg: 60,
+    chamferDiameterMm: 43.2,
     taperRatio: '1:16',
+    toleranceClass: 'ASME B1.20.1',
   ),
   ThreadSpec(
     designation: '1 1/2" NPT',
@@ -558,9 +779,11 @@ const List<ThreadSpec> nptThreads = <ThreadSpec>[
     tpi: 11.5,
     pitchDiameterMm: 46.287,
     minorDiameterMm: 44.520,
-    cutTapDrillMm: 44.0,
+    cutTapRange: PredrillRange(recommendedMm: 44.0, minMm: 43.70, maxMm: 44.50),
     flankAngleDeg: 60,
+    chamferDiameterMm: 49.3,
     taperRatio: '1:16',
+    toleranceClass: 'ASME B1.20.1',
   ),
   ThreadSpec(
     designation: '2" NPT',
@@ -570,8 +793,273 @@ const List<ThreadSpec> nptThreads = <ThreadSpec>[
     tpi: 11.5,
     pitchDiameterMm: 58.325,
     minorDiameterMm: 56.558,
-    cutTapDrillMm: 56.0,
+    cutTapRange: PredrillRange(recommendedMm: 56.0, minMm: 55.70, maxMm: 56.55),
     flankAngleDeg: 60,
+    chamferDiameterMm: 61.3,
     taperRatio: '1:16',
+    toleranceClass: 'ASME B1.20.1',
   ),
 ];
+
+/// Helper constructing ASME B1.1 Unified (`2B`) thread entries in mm.
+ThreadSpec _unifiedThread({
+  required String designation,
+  required ThreadFamily family,
+  required double majorInch,
+  required double tpi,
+  required double cutDrillMm,
+  required double clearanceMedMm,
+}) {
+  final majorMm = _round3(majorInch * 25.4);
+  final pitchMm = _round3(25.4 / tpi);
+  final d2 = _round3(majorMm - 0.649519 * pitchMm);
+  final d1Min = _round3(majorMm - 1.082532 * pitchMm);
+  final td1 = _round3(0.25 * math.pow(pitchMm, 0.72));
+  final d1Max = _round3(d1Min + td1);
+  final formMin = _round3(majorMm - 0.50 * pitchMm);
+  final formMax = _round3(majorMm - 0.40 * pitchMm);
+  final formRec = _round2(majorMm - 0.45 * pitchMm);
+  return ThreadSpec(
+    designation: designation,
+    family: family,
+    majorDiameterMm: majorMm,
+    pitchMm: pitchMm,
+    tpi: tpi,
+    pitchDiameterMm: d2,
+    minorDiameterMm: d1Min,
+    cutTapRange: PredrillRange(
+      recommendedMm: cutDrillMm,
+      minMm: d1Min,
+      maxMm: d1Max,
+    ),
+    formTapRange: PredrillRange(
+      recommendedMm: formRec,
+      minMm: formMin,
+      maxMm: formMax,
+    ),
+    flankAngleDeg: 60,
+    chamferDiameterMm: _leadInChamferMm(majorMm),
+    clearance: ClearanceHoleSizes(
+      fineMm: _round2(majorMm + 0.3),
+      mediumMm: clearanceMedMm,
+      coarseMm: _round2(clearanceMedMm + 0.5),
+    ),
+    toleranceClass: '2B',
+  );
+}
+
+/// Unified National Coarse threads (ASME B1.1 `2B`, `#4-40` – `1"-8`).
+final List<ThreadSpec> uncThreads = List<ThreadSpec>.unmodifiable([
+  _unifiedThread(
+    designation: '#4-40 UNC',
+    family: ThreadFamily.unc,
+    majorInch: 0.1120,
+    tpi: 40,
+    cutDrillMm: 2.25,
+    clearanceMedMm: 3.2,
+  ),
+  _unifiedThread(
+    designation: '#6-32 UNC',
+    family: ThreadFamily.unc,
+    majorInch: 0.1380,
+    tpi: 32,
+    cutDrillMm: 2.7,
+    clearanceMedMm: 3.9,
+  ),
+  _unifiedThread(
+    designation: '#8-32 UNC',
+    family: ThreadFamily.unc,
+    majorInch: 0.1640,
+    tpi: 32,
+    cutDrillMm: 3.5,
+    clearanceMedMm: 4.5,
+  ),
+  _unifiedThread(
+    designation: '#10-24 UNC',
+    family: ThreadFamily.unc,
+    majorInch: 0.1900,
+    tpi: 24,
+    cutDrillMm: 3.9,
+    clearanceMedMm: 5.3,
+  ),
+  _unifiedThread(
+    designation: '1/4"-20 UNC',
+    family: ThreadFamily.unc,
+    majorInch: 0.2500,
+    tpi: 20,
+    cutDrillMm: 5.1,
+    clearanceMedMm: 6.8,
+  ),
+  _unifiedThread(
+    designation: '5/16"-18 UNC',
+    family: ThreadFamily.unc,
+    majorInch: 0.3125,
+    tpi: 18,
+    cutDrillMm: 6.6,
+    clearanceMedMm: 8.4,
+  ),
+  _unifiedThread(
+    designation: '3/8"-16 UNC',
+    family: ThreadFamily.unc,
+    majorInch: 0.3750,
+    tpi: 16,
+    cutDrillMm: 8.0,
+    clearanceMedMm: 10.0,
+  ),
+  _unifiedThread(
+    designation: '7/16"-14 UNC',
+    family: ThreadFamily.unc,
+    majorInch: 0.4375,
+    tpi: 14,
+    cutDrillMm: 9.4,
+    clearanceMedMm: 11.7,
+  ),
+  _unifiedThread(
+    designation: '1/2"-13 UNC',
+    family: ThreadFamily.unc,
+    majorInch: 0.5000,
+    tpi: 13,
+    cutDrillMm: 10.8,
+    clearanceMedMm: 13.5,
+  ),
+  _unifiedThread(
+    designation: '5/8"-11 UNC',
+    family: ThreadFamily.unc,
+    majorInch: 0.6250,
+    tpi: 11,
+    cutDrillMm: 13.5,
+    clearanceMedMm: 16.7,
+  ),
+  _unifiedThread(
+    designation: '3/4"-10 UNC',
+    family: ThreadFamily.unc,
+    majorInch: 0.7500,
+    tpi: 10,
+    cutDrillMm: 16.5,
+    clearanceMedMm: 20.0,
+  ),
+  _unifiedThread(
+    designation: '7/8"-9 UNC',
+    family: ThreadFamily.unc,
+    majorInch: 0.8750,
+    tpi: 9,
+    cutDrillMm: 19.5,
+    clearanceMedMm: 23.5,
+  ),
+  _unifiedThread(
+    designation: '1"-8 UNC',
+    family: ThreadFamily.unc,
+    majorInch: 1.0000,
+    tpi: 8,
+    cutDrillMm: 22.25,
+    clearanceMedMm: 27.0,
+  ),
+]);
+
+/// Unified National Fine threads (ASME B1.1 `2B`, `#4-48` – `1"-12`).
+final List<ThreadSpec> unfThreads = List<ThreadSpec>.unmodifiable([
+  _unifiedThread(
+    designation: '#4-48 UNF',
+    family: ThreadFamily.unf,
+    majorInch: 0.1120,
+    tpi: 48,
+    cutDrillMm: 2.35,
+    clearanceMedMm: 3.2,
+  ),
+  _unifiedThread(
+    designation: '#6-40 UNF',
+    family: ThreadFamily.unf,
+    majorInch: 0.1380,
+    tpi: 40,
+    cutDrillMm: 2.9,
+    clearanceMedMm: 3.9,
+  ),
+  _unifiedThread(
+    designation: '#8-36 UNF',
+    family: ThreadFamily.unf,
+    majorInch: 0.1640,
+    tpi: 36,
+    cutDrillMm: 3.55,
+    clearanceMedMm: 4.5,
+  ),
+  _unifiedThread(
+    designation: '#10-32 UNF',
+    family: ThreadFamily.unf,
+    majorInch: 0.1900,
+    tpi: 32,
+    cutDrillMm: 4.1,
+    clearanceMedMm: 5.3,
+  ),
+  _unifiedThread(
+    designation: '1/4"-28 UNF',
+    family: ThreadFamily.unf,
+    majorInch: 0.2500,
+    tpi: 28,
+    cutDrillMm: 5.5,
+    clearanceMedMm: 6.8,
+  ),
+  _unifiedThread(
+    designation: '5/16"-24 UNF',
+    family: ThreadFamily.unf,
+    majorInch: 0.3125,
+    tpi: 24,
+    cutDrillMm: 6.9,
+    clearanceMedMm: 8.4,
+  ),
+  _unifiedThread(
+    designation: '3/8"-24 UNF',
+    family: ThreadFamily.unf,
+    majorInch: 0.3750,
+    tpi: 24,
+    cutDrillMm: 8.5,
+    clearanceMedMm: 10.0,
+  ),
+  _unifiedThread(
+    designation: '7/16"-20 UNF',
+    family: ThreadFamily.unf,
+    majorInch: 0.4375,
+    tpi: 20,
+    cutDrillMm: 9.9,
+    clearanceMedMm: 11.7,
+  ),
+  _unifiedThread(
+    designation: '1/2"-20 UNF',
+    family: ThreadFamily.unf,
+    majorInch: 0.5000,
+    tpi: 20,
+    cutDrillMm: 11.5,
+    clearanceMedMm: 13.5,
+  ),
+  _unifiedThread(
+    designation: '5/8"-18 UNF',
+    family: ThreadFamily.unf,
+    majorInch: 0.6250,
+    tpi: 18,
+    cutDrillMm: 14.5,
+    clearanceMedMm: 16.7,
+  ),
+  _unifiedThread(
+    designation: '3/4"-16 UNF',
+    family: ThreadFamily.unf,
+    majorInch: 0.7500,
+    tpi: 16,
+    cutDrillMm: 17.5,
+    clearanceMedMm: 20.0,
+  ),
+  _unifiedThread(
+    designation: '7/8"-14 UNF',
+    family: ThreadFamily.unf,
+    majorInch: 0.8750,
+    tpi: 14,
+    cutDrillMm: 20.5,
+    clearanceMedMm: 23.5,
+  ),
+  _unifiedThread(
+    designation: '1"-12 UNF',
+    family: ThreadFamily.unf,
+    majorInch: 1.0000,
+    tpi: 12,
+    cutDrillMm: 23.25,
+    clearanceMedMm: 27.0,
+  ),
+]);
