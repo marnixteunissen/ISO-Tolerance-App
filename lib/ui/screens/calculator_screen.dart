@@ -3,8 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/iso286/iso286.dart';
+import '../../domain/wear/wear.dart';
+import '../../state/app_shell_providers.dart';
 import '../../state/calculator_providers.dart';
 import '../../state/calculator_state.dart';
+import '../../state/wear_providers.dart';
 import '../theme/iso_theme_tokens.dart';
 import '../widgets/class_picker_panel.dart';
 import '../widgets/fit_readout_grid.dart';
@@ -84,6 +87,9 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
                   _CalculatorHeader(
                     fitResult: validFit,
                     themeMode: state.themeMode,
+                    onCopy: validFit != null
+                        ? () => _copySummary(validFit)
+                        : null,
                     onToggleTheme: notifier.toggleTheme,
                   ),
                   Padding(
@@ -162,44 +168,20 @@ class _CalculatorScreenState extends ConsumerState<CalculatorScreen> {
                     shaftClass: state.shaftClass,
                     onTapHole: () => notifier.togglePicker(ActivePicker.hole),
                     onTapShaft: () => notifier.togglePicker(ActivePicker.shaft),
+                    onOpenWearHole: () {
+                      final wearNotifier = ref.read(wearInputProvider.notifier);
+                      wearNotifier.setSource(ToleranceSource.iso286);
+                      wearNotifier.setFeatureType(FeatureType.hole);
+                      ref.read(activeTabProvider.notifier).select(AppTab.wear);
+                    },
+                    onOpenWearShaft: () {
+                      final wearNotifier = ref.read(wearInputProvider.notifier);
+                      wearNotifier.setSource(ToleranceSource.iso286);
+                      wearNotifier.setFeatureType(FeatureType.boss);
+                      ref.read(activeTabProvider.notifier).select(AppTab.wear);
+                    },
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      IsoSpacing.xxl,
-                      IsoSpacing.xs,
-                      IsoSpacing.xxl,
-                      IsoSpacing.xxl,
-                    ),
-                    child: SizedBox(
-                      height: 46,
-                      child: ElevatedButton(
-                        key: const Key('copy_result_btn'),
-                        onPressed: validFit != null
-                            ? () => _copySummary(validFit)
-                            : null,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: tokens.btnPrimaryBg,
-                          foregroundColor: tokens.btnPrimaryFg,
-                          disabledBackgroundColor: tokens.borderHairline,
-                          disabledForegroundColor: tokens.textMuted,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                              IsoRadii.button,
-                            ),
-                          ),
-                        ),
-                        child: Text(
-                          'Copy Fit Summary',
-                          style: IsoTypography.buttonLabel(
-                            validFit != null
-                                ? tokens.btnPrimaryFg
-                                : tokens.textMuted,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  const SizedBox(height: IsoSpacing.lg),
                 ],
               ),
             ),
@@ -214,11 +196,13 @@ class _CalculatorHeader extends StatelessWidget {
   const _CalculatorHeader({
     required this.fitResult,
     required this.themeMode,
+    required this.onCopy,
     required this.onToggleTheme,
   });
 
   final FitResult? fitResult;
   final ThemeMode themeMode;
+  final VoidCallback? onCopy;
   final VoidCallback onToggleTheme;
 
   @override
@@ -299,7 +283,30 @@ class _CalculatorHeader extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: IsoSpacing.sm),
+              const SizedBox(width: IsoSpacing.xs),
+              InkWell(
+                key: const Key('copy_result_btn'),
+                borderRadius: BorderRadius.circular(IsoRadii.track),
+                onTap: onCopy,
+                child: Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: tokens.surfaceElevated,
+                    borderRadius: BorderRadius.circular(IsoRadii.track),
+                    border: Border.all(color: tokens.borderHairline),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    Icons.copy_outlined,
+                    size: 14.5,
+                    color: onCopy != null
+                        ? tokens.textSecondary
+                        : tokens.textMuted.withValues(alpha: 0.45),
+                  ),
+                ),
+              ),
+              const SizedBox(width: IsoSpacing.xs),
               InkWell(
                 key: const Key('theme_toggle_btn'),
                 borderRadius: BorderRadius.circular(IsoRadii.track),

@@ -7,12 +7,10 @@ import '../../state/thread_providers.dart';
 import '../theme/iso_theme_tokens.dart';
 
 /// Full-bleed technical internal thread cross-section diagram matching
-/// `design/mockups/08_unified_thread_standards.html` and `VisualFitDiagram`.
+/// `design/mockups/09_threads_v2_spinners.html`.
 ///
-/// Renders hatched tapped-hole walls, 90° lead-in chamfer callout, 60°/55°
-/// flank profile, parallel vs 1:16 tapered geometry, dashed pitch diameter
-/// lines, pitch bracket, and a highlighted predrill core that visually widens
-/// when switching between Cut Tap and Form / Roll Tap modes.
+/// Uses clean symbol-only geometric callouts (`d`, `D₂`, `P`) plus the hero
+/// predrill core `Ø` inside the bore to avoid duplicating numeric readouts.
 class ThreadProfileDiagram extends StatelessWidget {
   const ThreadProfileDiagram({
     super.key,
@@ -31,9 +29,10 @@ class ThreadProfileDiagram extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.isoTokens;
     final activeForm = useFormTap && spec.formTapRange != null;
-    final pitchSummary = spec.tpi != null
-        ? 'P ${formatThreadMm(spec.pitchMm)} (${formatThreadMm(spec.tpi!)} TPI)'
-        : 'P ${formatThreadMm(spec.pitchMm)} mm';
+    final profileHeader =
+        '${spec.flankAngleDeg}° '
+        '${spec.isTapered ? 'Taper ${spec.taperRatio}' : 'Parallel'}'
+        '${spec.toleranceClass != null ? ' · ${spec.toleranceClass}' : ''}';
 
     return Container(
       key: const Key('thread_profile_diagram'),
@@ -45,21 +44,21 @@ class ThreadProfileDiagram extends StatelessWidget {
       ),
       padding: const EdgeInsets.fromLTRB(
         IsoSpacing.xl,
-        IsoSpacing.lg,
-        IsoSpacing.xl,
         IsoSpacing.md,
+        IsoSpacing.xl,
+        IsoSpacing.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Flexible(
                   child: Text(
-                    'Internal Profile · ${activeForm ? 'Form / Roll Tap' : 'Cut Tap'}',
+                    profileHeader,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 11,
@@ -69,47 +68,30 @@ class ThreadProfileDiagram extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: IsoSpacing.sm),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      pitchSummary,
-                      style: IsoTypography.mono(
-                        tokens.textPrimary,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                      ),
+                InkWell(
+                  key: const Key('thread_hatch_toggle_btn'),
+                  borderRadius: BorderRadius.circular(6),
+                  onTap: onToggleHatching,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
                     ),
-                    const SizedBox(width: IsoSpacing.sm),
-                    InkWell(
-                      key: const Key('thread_hatch_toggle_btn'),
+                    decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(6),
-                      onTap: onToggleHatching,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: tokens.borderHairline),
-                        ),
-                        child: Text(
-                          'Hatch: ${showHatching ? 'On' : 'Off'}',
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: tokens.textMuted,
-                          ),
-                        ),
-                      ),
+                      border: Border.all(color: tokens.borderHairline),
                     ),
-                  ],
+                    child: Text(
+                      'Hatch: ${showHatching ? 'On' : 'Off'}',
+                      style: TextStyle(fontSize: 10, color: tokens.textMuted),
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
           SizedBox(
-            height: 188,
+            height: 176,
             width: double.infinity,
             child: CustomPaint(
               painter: _ThreadProfilePainter(
@@ -144,15 +126,15 @@ class _ThreadProfilePainter extends CustomPainter {
     final w = size.width;
     final cx = w / 2;
     const padX = 12.0;
-    const topY = 30.0;
-    const botY = 164.0;
-    const chamfH = 14.0;
+    const topY = 14.0;
+    const botY = 152.0;
     final majorHalf = math.min(68.0, w * 0.19);
     final coreHalf = useFormTap ? majorHalf * 0.81 : majorHalf * 0.66;
-    final pitchHalf = majorHalf * spec.pitchDiameterMm / spec.majorDiameterMm;
+    // Always bisect the drawn thread flanks accurately regardless of nominal size.
+    final pitchHalf = (majorHalf + coreHalf) / 2;
     final taperShift = spec.isTapered ? 12.0 : 0.0;
     const toothCount = 5;
-    const threadTop = topY + chamfH;
+    const threadTop = topY + 8.0;
     const threadBot = botY - 8.0;
     const stepY = (threadBot - threadTop) / toothCount;
 
@@ -172,11 +154,10 @@ class _ThreadProfilePainter extends CustomPainter {
     // 2. Hatched Left & Right Thread Walls
     Path buildWall(double side) {
       final outerX = side < 0 ? padX : w - padX;
-      final mouthX = cx + side * (majorHalf + 10);
       final startMajorX = cx + side * majorHalf;
       final p = Path()
         ..moveTo(outerX, topY)
-        ..lineTo(mouthX, topY)
+        ..lineTo(startMajorX, topY)
         ..lineTo(startMajorX, threadTop);
       for (int i = 0; i < toothCount; i++) {
         final y0 = threadTop + i * stepY;
@@ -224,16 +205,16 @@ class _ThreadProfilePainter extends CustomPainter {
     // 3. Center Axis
     _drawDashedLine(
       canvas,
-      Offset(cx, 16),
-      Offset(cx, 174),
+      Offset(cx, 6),
+      Offset(cx, 162),
       Paint()
-        ..color = tokens.textMuted.withValues(alpha: 0.6)
+        ..color = tokens.textMuted.withValues(alpha: 0.55)
         ..strokeWidth = 1.0,
       dash: 5,
       gap: 3,
     );
 
-    // 4. Dashed Pitch Diameter (D2) Lines
+    // 4. Dashed Pitch Diameter (D2) Reference Lines
     final pitchPaint = Paint()
       ..color = tokens.textSecondary.withValues(alpha: 0.7)
       ..strokeWidth = 1.0;
@@ -254,44 +235,8 @@ class _ThreadProfilePainter extends CustomPainter {
       gap: 3,
     );
 
-    // 5. Top 90° Chamfer Callout
-    final chamfLeft = cx - (majorHalf + 10);
-    final chamfRight = cx + (majorHalf + 10);
-    canvas.drawLine(
-      Offset(chamfLeft, 18),
-      Offset(chamfRight, 18),
-      Paint()
-        ..color = tokens.textSecondary
-        ..strokeWidth = 1.1,
-    );
-    _drawArrowHead(
-      canvas,
-      Offset(chamfLeft, 18),
-      math.pi,
-      tokens.textSecondary,
-    );
-    _drawArrowHead(canvas, Offset(chamfRight, 18), 0, tokens.textSecondary);
-
-    final chamfLabel = '90° Ø${formatThreadMm(spec.chamferDiameterMm)}';
-    final chamfPill = RRect.fromRectAndRadius(
-      Rect.fromCenter(center: Offset(cx, 16), width: 84, height: 15),
-      const Radius.circular(4),
-    );
-    canvas.drawRRect(chamfPill, Paint()..color = tokens.surfaceDiagram);
-    _drawText(
-      canvas,
-      chamfLabel,
-      Offset(cx, 10),
-      IsoTypography.mono(
-        tokens.textSecondary,
-        fontSize: 9.5,
-        fontWeight: FontWeight.w600,
-      ),
-      alignCenter: true,
-    );
-
-    // 6. Hero Predrill Core Dimension Arrow & Pill
-    const coreArrowY = 104.0;
+    // 5. Hero Predrill Core Dimension Arrow & Pill
+    const coreArrowY = 92.0;
     final coreLeft = cx - coreHalf + 3;
     final coreRight = cx + coreHalf - 3;
     canvas.drawLine(
@@ -310,7 +255,7 @@ class _ThreadProfilePainter extends CustomPainter {
     _drawArrowHead(canvas, Offset(coreRight, coreArrowY), 0, tokens.accentHole);
 
     final corePill = RRect.fromRectAndRadius(
-      Rect.fromCenter(center: Offset(cx, 91), width: 74, height: 19),
+      Rect.fromCenter(center: Offset(cx, 78), width: 68, height: 19),
       const Radius.circular(6),
     );
     canvas.drawRRect(corePill, Paint()..color = tokens.surfaceDiagram);
@@ -324,7 +269,7 @@ class _ThreadProfilePainter extends CustomPainter {
     _drawText(
       canvas,
       'Ø${formatThreadMm(activeRange.recommendedMm)}',
-      Offset(cx, 84.5),
+      Offset(cx, 71.5),
       IsoTypography.mono(
         tokens.accentHole,
         fontSize: 10.5,
@@ -334,8 +279,8 @@ class _ThreadProfilePainter extends CustomPainter {
     );
     _drawText(
       canvas,
-      useFormTap ? 'FORM CORE' : 'CUT PREDRILL',
-      Offset(cx, 109),
+      useFormTap ? 'FORM CORE' : 'CUT CORE',
+      Offset(cx, 98),
       TextStyle(
         fontSize: 8.5,
         fontWeight: FontWeight.w600,
@@ -345,48 +290,28 @@ class _ThreadProfilePainter extends CustomPainter {
       alignCenter: true,
     );
 
-    // 7. Bottom Major Diameter Label
+    // 6. Clean Symbol-Only Geometric Annotations (No Duplicate Numbers)
     _drawText(
       canvas,
-      'Major d = ${formatThreadMm(spec.majorDiameterMm)} mm',
-      Offset(cx, 172),
+      'D₂',
+      Offset(cx - pitchHalf - 16, 138),
       IsoTypography.mono(tokens.textSecondary, fontSize: 9.5),
-      alignCenter: true,
     );
 
-    // 8. Left Wall Annotation: Flank Angle / Taper
-    _drawText(
-      canvas,
-      '${spec.flankAngleDeg}°',
-      Offset(padX + 8, 44),
-      IsoTypography.mono(
-        tokens.textPrimary,
-        fontSize: 10,
-        fontWeight: FontWeight.w600,
-      ),
-    );
-    _drawText(
-      canvas,
-      spec.isTapered ? 'Taper ${spec.taperRatio}' : 'Parallel',
-      Offset(padX + 8, 57),
-      TextStyle(fontSize: 8.5, color: tokens.textMuted),
-    );
-
-    // 9. Right Wall Annotation: Pitch Bracket
     final pY1 = threadTop + stepY * 1.5;
     final pY2 = threadTop + stepY * 2.5;
-    final bracketX = cx + majorHalf + 18;
+    final bracketX = cx + majorHalf + 14;
     final brPaint = Paint()
       ..color = tokens.textMuted
       ..strokeWidth = 1.0;
     canvas.drawLine(
-      Offset(bracketX - 10, pY1),
-      Offset(bracketX + 4, pY1),
+      Offset(bracketX - 8, pY1),
+      Offset(bracketX + 3, pY1),
       brPaint,
     );
     canvas.drawLine(
-      Offset(bracketX - 10, pY2),
-      Offset(bracketX + 4, pY2),
+      Offset(bracketX - 8, pY2),
+      Offset(bracketX + 3, pY2),
       brPaint,
     );
     canvas.drawLine(
@@ -398,13 +323,21 @@ class _ThreadProfilePainter extends CustomPainter {
     );
     _drawText(
       canvas,
-      'P ${formatThreadMm(spec.pitchMm)}',
-      Offset(bracketX + 7, (pY1 + pY2) / 2 - 5.5),
+      'P',
+      Offset(bracketX + 6, (pY1 + pY2) / 2 - 5.5),
       IsoTypography.mono(
-        tokens.textPrimary,
-        fontSize: 9.5,
+        tokens.textSecondary,
+        fontSize: 10,
         fontWeight: FontWeight.w600,
       ),
+    );
+
+    _drawText(
+      canvas,
+      'd (Major)',
+      Offset(cx, 160),
+      IsoTypography.mono(tokens.textMuted, fontSize: 9.5),
+      alignCenter: true,
     );
   }
 

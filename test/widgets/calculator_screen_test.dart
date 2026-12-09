@@ -144,10 +144,10 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byKey(const Key('validation_error_text')), findsOneWidget);
-        final copyBtn = tester.widget<ElevatedButton>(
+        final copyBtn = tester.widget<InkWell>(
           find.byKey(const Key('copy_result_btn')),
         );
-        expect(copyBtn.onPressed, isNull);
+        expect(copyBtn.onTap, isNull);
       }
 
       // Recover with valid diameter
@@ -155,10 +155,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('validation_error_text')), findsNothing);
-      final copyBtn = tester.widget<ElevatedButton>(
+      final copyBtn = tester.widget<InkWell>(
         find.byKey(const Key('copy_result_btn')),
       );
-      expect(copyBtn.onPressed, isNotNull);
+      expect(copyBtn.onTap, isNotNull);
     },
   );
 

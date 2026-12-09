@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wear v2 — Organic Milling Workflow &amp; Caliper Scrubber</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS — Exact match to 06_approved_minimal_fit.html
+       ========================================================================= */
+    :root,
+    [data-theme="dark"] {
+      --page-bg: #09090B;
+      --surface-canvas: #111113;
+      --surface-elevated: #18181B;
+      --surface-recessed: #141417;
+      --surface-diagram: #151518;
+      --surface-hover: #222227;
+      --border-hairline: #26262B;
+      --border-strong: #34343C;
+
+      --text-primary: #F4F4F5;
+      --text-secondary: #A1A1AA;
+      --text-muted: #71717A;
+
+      --accent-hole: #60A5FA;
+      --accent-hole-fill: rgba(96, 165, 250, 0.22);
+      --accent-indicator: #60A5FA;
+
+      --fit-clearance: #4ADE80;
+      --fit-clearance-bg: #13291E;
+      --fit-transition: #FBBF24;
+      --fit-transition-bg: #2B2212;
+      --fit-interference: #F87171;
+      --fit-interference-bg: #2E1618;
+
+      --hatch-stroke: rgba(255, 255, 255, 0.11);
+      --body-stroke: rgba(255, 255, 255, 0.18);
+      --ruler-tick: #52525B;
+      --ruler-major: #A1A1AA;
+      --phone-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    [data-theme="light"] {
+      --page-bg: #ECEAE3;
+      --surface-canvas: #F7F6F2;
+      --surface-elevated: #FFFFFF;
+      --surface-recessed: #EFECE5;
+      --surface-diagram: #FBFBF9;
+      --surface-hover: #F2EFE8;
+      --border-hairline: #E4E1D9;
+      --border-strong: #CFCBC0;
+
+      --text-primary: #18181B;
+      --text-secondary: #52525B;
+      --text-muted: #8A877F;
+
+      --accent-hole: #2B547E;
+      --accent-hole-fill: rgba(43, 84, 126, 0.14);
+      --accent-indicator: #D95326;
+
+      --fit-clearance: #1F6E54;
+      --fit-clearance-bg: #E6F4EE;
+      --fit-transition: #B45309;
+      --fit-transition-bg: #FEF3C7;
+      --fit-interference: #C63D2F;
+      --fit-interference-bg: #FDECEC;
+
+      --hatch-stroke: rgba(24, 24, 27, 0.10);
+      --body-stroke: rgba(24, 24, 27, 0.18);
+      --ruler-tick: #BDB8AC;
+      --ruler-major: #52525B;
+      --phone-shadow: 0 28px 65px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--page-bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 12px 32px;
+      gap: 14px;
+      transition: background 180ms ease, color 180ms ease;
+    }
+
+    .mono {
+      font-family: 'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Desktop Review Helper Strip */
+    .preview-bar {
+      width: 100%;
+      max-width: 392px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .preset-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip-btn {
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 10.5px;
+      cursor: pointer;
+    }
+    .chip-btn:hover { border-color: var(--accent-indicator); color: var(--text-primary); }
+
+    /* Mobile App Frame (392px, ZERO layout shifting!) */
+    .app-frame {
+      width: 100%;
+      max-width: 392px;
+      background: var(--surface-canvas);
+      border-radius: 32px;
+      box-shadow: var(--phone-shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background 180ms ease, box-shadow 180ms ease;
+    }
+
+    /* Quiet Header with Corner Copy Icon + Theme Toggle */
+    .app-header {
+      padding: 18px 20px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand-tag {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .header-right { display: flex; align-items: center; gap: 6px; }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .icon-btn:hover { background: var(--surface-hover); color: var(--text-primary); }
+    .icon-btn.copied { color: var(--fit-clearance); border-color: var(--fit-clearance); }
+    .icon-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Controls Section */
+    .controls-section {
+      padding: 4px 20px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* STEP 1: Compact Spec Bar (Nominal Ø + Class + Feature Toggle — Zero Jump) */
+    .spec-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 7px 10px;
+    }
+    .spec-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .spec-badge {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent-hole);
+      white-space: nowrap;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 7px;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-hairline);
+    }
+    .spec-badge:hover { border-color: var(--accent-indicator); }
+    .spec-limits {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .feature-toggle {
+      display: inline-flex;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-hairline);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .ft-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .ft-btn.active {
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+
+    /* STEP 2: 3-Cell Focusable Milling Strip + Shared Vernier Caliper Scrubber */
+    .callout-pill {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: 18px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: 1.15fr 1.25fr 0.95fr;
+      gap: 4px;
+    }
+    .param-cell {
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .param-cell:hover { background: var(--surface-hover); }
+    .param-cell.active {
+      background: var(--surface-recessed);
+      border-color: var(--accent-indicator);
+    }
+    .cell-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+    }
+    .cell-lbl {
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .mode-pill {
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-elevated);
+      color: var(--accent-hole);
+      font-size: 8.5px;
+      font-weight: 600;
+      padding: 1px 4px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .cell-input-row {
+      display: flex;
+      align-items: baseline;
+      gap: 2px;
+    }
+    .cell-input {
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 16.5px;
+      font-weight: 600;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+    .cell-input.accent { color: var(--accent-hole); }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; }
+    .cell-sub {
+      font-size: 9.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Shared Vernier Caliper Scrubber (exact Page 1 DNA!) */
+    .scrubber-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .scrubber-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+    .scrubber-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .quick-zero {
+      border: 1px solid var(--border-hairline);
+      background: var(--surface-elevated);
+      color: var(--accent-hole);
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .scrubber-track {
+      position: relative;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-hairline);
+      overflow: hidden;
+      cursor: ew-resize;
+      touch-action: none;
+      user-select: none;
+    }
+    .scrubber-needle {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      background: var(--accent-indicator);
+      pointer-events: none;
+    }
+
+    /* STEP 3: Open-Air Tolerance Band & Expected Finish Visual */
+    .diagram-section {
+      padding: 12px 16px 10px;
+      background: var(--surface-diagram);
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+    .diagram-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px 6px;
+    }
+    .diagram-title { font-size: 11px; font-weight: 500; color: var(--text-muted); }
+    .diagram-meta { display: flex; align-items: center; gap: 8px; }
+    .diagram-readout { font-size: 11px; font-weight: 600; color: var(--text-primary); }
+    .hatch-btn {
+      border: 1px solid var(--border-hairline);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* STEP 4: Final Wear Adjustment Readout (Two-Column Hairline Grid) */
+    .readout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .readout-col {
+      padding: 13px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .readout-col + .readout-col { border-left: 1px solid var(--border-hairline); }
+    .readout-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .readout-name {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .readout-tag { font-size: 10.5px; font-weight: 600; }
+    .cam-value {
+      font-size: 23px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+    .limits-value { font-size: 11px; color: var(--text-secondary); }
+
+    /* Always-Visible Inline Current Wear Strip (Zero Layout Shift) */
+    .current-wear-bar {
+      border-top: 1px solid var(--border-hairline);
+      padding: 9px 20px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cw-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-recessed);
+      border: 1px solid var(--border-hairline);
+      border-radius: 9px;
+      padding: 5px 8px;
+    }
+    .cw-input-wrap:focus-within { border-color: var(--accent-indicator); }
+    .cw-lbl {
+      font-size: 9.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .cw-input {
+      width: 64px;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: right;
+    }
+    .new-r-out {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    /* Unified 3-Tab Bottom Navigation Bar */
+    .bottom-nav {
+      background: var(--surface-elevated);
+      border-top: 1px solid var(--border-hairline);
+      padding: 6px 16px 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+    .nav-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 4px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-tab.active {
+      background: var(--accent-hole-fill);
+      color: var(--accent-hole);
+    }
+    .nav-tab svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text-primary);
+      color: var(--surface-canvas);
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 11px;
+      max-width: 92vw;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease;
+      z-index: 20;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <div class="preview-bar">
+    <span class="mono">Wear v2 — Organic Flow + Shared Caliper Scrubber (Drag ruler!):</span>
+    <div class="preset-group">
+      <button class="chip-btn mono" onclick="applyPreset('prefinish')">Pre-Finish 0.10/side</button>
+      <button class="chip-btn mono" onclick="applyPreset('finish_rework')">Finish · Reworkable</button>
+      <button class="chip-btn mono" onclick="applyPreset('boss_cutless')">Boss Ø25 g6 · Cut Less</button>
+      <button class="chip-btn mono" onclick="applyPreset('on_target')">On Target</button>
+    </div>
+  </div>
+
+  <main class="app-frame" role="application" aria-label="CNC Radius Wear Compensation">
+
+    <!-- Quiet Header with Corner Copy Icon + Theme Toggle -->
+    <header class="app-header">
+      <span class="brand-tag">RADIUS WEAR</span>
+      <div class="header-right">
+        <span id="status-badge" class="status-badge">
+          <span id="status-dot" class="status-dot"></span>
+          <span id="status-word">In Tolerance</span>
+        </span>
+        <button id="copy-btn" class="icon-btn" onclick="copyWearSummary()" title="Copy Wear Summary" aria-label="Copy Wear Summary">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+        <button id="theme-btn" class="icon-btn" onclick="toggleTheme()" title="Toggle Dark / Light Theme">☀</button>
+      </div>
+    </header>
+
+    <section class="controls-section">
+      <!-- STEP 1: Nominal & Tolerance Spec Strip (Click spec badge to jump to Fits) -->
+      <div class="spec-strip">
+        <div class="spec-left">
+          <button id="spec-badge" class="spec-badge mono" onclick="cycleSpec()" title="Tap to edit in Fits">Ø25 H7 ›</button>
+          <span id="spec-limits" class="spec-limits mono">25.000 – 25.021</span>
+        </div>
+        <div class="feature-toggle">
+          <button id="ft-hole" class="ft-btn active" onclick="setFeature('hole')">Hole · H7</button>
+          <button id="ft-boss" class="ft-btn" onclick="setFeature('boss')">Boss · g6</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: 3-Cell Organic Milling Strip (Programmed Stock/Ø → Probed Ø → Target Aim) -->
+      <div class="callout-pill">
+        <!-- Cell 1: Wall Stock OR Programmed Ø (1-tap toggle!) -->
+        <div id="cell-stock" class="param-cell" onclick="focusParam('stock')">
+          <div class="cell-top">
+            <span id="stock-lbl" class="cell-lbl">Wall Stock</span>
+            <button class="mode-pill mono" onclick="event.stopPropagation(); toggleStockMode()" title="Switch between Wall Stock and Programmed Ø">⇄ Ø</button>
+          </div>
+          <div class="cell-input-row">
+            <input id="stock-input" class="cell-input mono" type="number" step="0.01" value="0.100" oninput="onStockInput(this.value)" onfocus="focusParam('stock')" />
+          </div>
+          <div id="stock-sub" class="cell-sub mono">Prog Ø24.800</div>
+        </div>
+
+        <!-- Cell 2: Probed / Measured Ø (Default active for caliper!) -->
+        <div id="cell-probed" class="param-cell active" onclick="focusParam('probed')">
+          <div class="cell-top">
+            <span class="cell-lbl">Measured Ø</span>
+            <span class="mono" style="font-size:9px;color:var(--text-muted);">mm</span>
+          </div>
+          <div class="cell-input-row">
+            <input id="probed-input" class="cell-input accent mono" type="number" step="0.001" value="24.805" oninput="onProbedInput(this.value)" onfocus="focusParam('probed')" />
+          </div>
+          <div id="probed-sub" class="cell-sub mono">vs Prog +5.0 µm</div>
+        </div>
+
+        <!-- Cell 3: Target Aim in Band -->
+        <div id="cell-aim" class="param-cell" onclick="focusParam('aim')">
+          <div class="cell-top">
+            <span class="cell-lbl">Target</span>
+            <span class="mono" style="font-size:9px;color:var(--text-muted);">%</span>
+          </div>
+          <div class="cell-input-row">
+            <input id="aim-input" class="cell-input mono" type="number" min="0" max="100" step="5" value="50" oninput="onAimInput(this.value)" onfocus="focusParam('aim')" />
+          </div>
+          <div id="aim-sub" class="cell-sub mono">Ø25.0105</div>
+        </div>
+      </div>
+
+      <!-- Shared Tactile Vernier Caliper Scrubber (Binds to active cell!) -->
+      <div class="scrubber-wrap">
+        <div class="scrubber-meta">
+          <span id="scrubber-hint">Drag caliper · Measured Ø (±1 µm)</span>
+          <div class="scrubber-right">
+            <button id="quick-action-btn" class="quick-zero mono" onclick="runQuickAction()">Aim Mid</button>
+          </div>
+        </div>
+        <div id="scrubber-track" class="scrubber-track" title="Drag horizontally or scroll wheel to adjust active parameter">
+          <svg id="ruler-svg" viewBox="0 0 350 32" width="100%" height="32" style="display:block;pointer-events:none;"></svg>
+          <div class="scrubber-needle"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: Visual of Current → Expected Finish → Target in Tolerance Band -->
+    <section class="diagram-section">
+      <div class="diagram-header">
+        <span class="diagram-title">Band Position &amp; Expected Finish</span>
+        <div class="diagram-meta">
+          <span id="pred-header" class="diagram-readout mono">Exp Ø25.0050</span>
+          <button id="hatch-btn" class="hatch-btn" onclick="toggleHatch()">Hatch: On</button>
+        </div>
+      </div>
+      <svg id="wear-svg" viewBox="0 0 356 176" width="100%" height="176" style="display:block;"></svg>
+    </section>
+
+    <!-- STEP 4: Final Wear Adjustment Readout -->
+    <section class="readout-grid">
+      <div class="readout-col">
+        <div class="readout-head">
+          <span class="readout-name">Radius Wear (ΔR)</span>
+          <span id="dir-tag" class="readout-tag">Cut More</span>
+        </div>
+        <div id="delta-r-val" class="cam-value tabular">-0.0028</div>
+        <div id="delta-r-sub" class="limits-value mono">mm (-2.8 µm)</div>
+      </div>
+
+      <div class="readout-col">
+        <div class="readout-head">
+          <span class="readout-name">Diam. Wear (ΔD)</span>
+          <span class="readout-tag mono" style="color:var(--text-muted);">2×ΔR</span>
+        </div>
+        <div id="delta-d-val" class="cam-value tabular">-0.0055</div>
+        <div id="delta-d-sub" class="limits-value mono">mm (-5.5 µm)</div>
+      </div>
+    </section>
+
+    <!-- Always-Visible Inline Current Wear → New Control Wear Bar (Zero Layout Shift) -->
+    <section class="current-wear-bar">
+      <div class="cw-input-wrap">
+        <span class="cw-lbl">Current R</span>
+        <input id="curr-r-input" class="cw-input mono" type="number" step="0.001" placeholder="0.000" oninput="onCurrRInput(this.value)" />
+      </div>
+      <span id="new-r-out" class="new-r-out mono">New R: -0.0028 mm</span>
+    </section>
+
+    <!-- Unified 3-Tab Bottom Nav Bar -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-tab" onclick="showToast('Fits (06_approved_minimal_fit.html)')">
+        <svg viewBox="0 0 24 24"><path d="M4 16V8m16 8V8M4 12h16M8 10v4m4-5v6m4-5v4"/></svg>
+        <span>Fits</span>
+      </button>
+      <button class="nav-tab" onclick="showToast('Threads (09_threads_v2_spinners.html)')">
+        <svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
+        <span>Threads</span>
+      </button>
+      <button class="nav-tab active">
+        <svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h4m4 0h8M14 5v4M8 15v4"/></svg>
+        <span>Wear</span>
+      </button>
+    </nav>
+  </main>
+
+  <div id="toast" class="toast mono"></div>
+
+  <script>
+    const SPECS = [
+      { label: 'Ø25 H7', nom: 25, min: 25.000, max: 25.021, feature: 'hole' },
+      { label: 'Ø25 g6', nom: 25, min: 24.980, max: 24.993, feature: 'boss' },
+      { label: 'Ø40 H7', nom: 40, min: 40.000, max: 40.025, feature: 'hole' },
+      { label: 'Ø40 k6', nom: 40, min: 40.002, max: 40.018, feature: 'boss' }
+    ];
+
+    const state = {
+      specIdx: 0,
+      feature: 'hole',
+      stockMode: 'stock', // 'stock' (mm/side) | 'progD' (programmed Ø)
+      stockMm: 0.10,
+      probedMm: 24.805,
+      aimPercent: 50,
+      currRMm: 0,
+      hasCurrR: false,
+      activeParam: 'probed', // 'stock' | 'probed' | 'aim'
+      hatch: true
+    };
+
+    const EPS = 1e-7;
+    function spec() { return SPECS[state.specIdx]; }
+    function getVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+    function fmtSigned(v, dec = 4) {
+      if (Math.abs(v) <= EPS) return (0).toFixed(dec);
+      return (v > 0 ? '+' : '') + v.toFixed(dec);
+    }
+    function fmtUm(vMm) {
+      const um = vMm * 1000;
+      if (Math.abs(um) <= 0.05) return '0.0 µm';
+      return (um > 0 ? '+' : '') + um.toFixed(1) + ' µm';
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      document.getElementById('theme-btn').textContent = next === 'dark' ? '☀' : '☾';
+      render();
+    }
+
+    function toggleHatch() {
+      state.hatch = !state.hatch;
+      document.getElementById('hatch-btn').textContent = state.hatch ? 'Hatch: On' : 'Hatch: Off';
+      render();
+    }
+
+    function cycleSpec() {
+      state.specIdx = (state.specIdx + 1) % SPECS.length;
+      const s = spec();
+      state.feature = s.feature;
+      state.stockMm = 0;
+      state.probedMm = Number(((s.min + s.max) / 2 - 0.006).toFixed(3));
+      syncInputs();
+      render();
+    }
+
+    function setFeature(f) {
+      state.feature = f;
+      render();
+    }
+
+    function toggleStockMode() {
+      state.stockMode = state.stockMode === 'stock' ? 'progD' : 'stock';
+      syncInputs();
+      render();
+    }
+
+    function focusParam(p) {
+      state.activeParam = p;
+      document.getElementById('cell-stock').classList.toggle('active', p === 'stock');
+      document.getElementById('cell-probed').classList.toggle('active', p === 'probed');
+      document.getElementById('cell-aim').classList.toggle('active', p === 'aim');
+      render();
+    }
+
+    function onStockInput(val) {
+      const v = parseFloat(val);
+      if (!isFinite(v)) return;
+      const s = spec();
+      if (state.stockMode === 'stock') {
+        state.stockMm = Math.max(0, v);
+      } else {
+        const diff = state.feature === 'hole' ? (s.nom - v) / 2 : (v - s.nom) / 2;
+        state.stockMm = Math.max(0, diff);
+      }
+      render(false);
+    }
+
+    function onProbedInput(val) {
+      const v = parseFloat(val);
+      if (isFinite(v) && v > 0) {
+        state.probedMm = v;
+        render(false);
+      }
+    }
+
+    function onAimInput(val) {
+      const v = parseFloat(val);
+      if (isFinite(v)) {
+        state.aimPercent = Math.max(0, Math.min(100, v));
+        render(false);
+      }
+    }
+
+    function onCurrRInput(val) {
+      const trimmed = val.trim();
+      if (!trimmed) {
+        state.hasCurrR = false;
+        state.currRMm = 0;
+      } else {
+        const v = parseFloat(trimmed);
+        if (isFinite(v)) {
+          state.hasCurrR = true;
+          state.currRMm = v;
+        }
+      }
+      render(false);
+    }
+
+    function runQuickAction() {
+      if (state.activeParam === 'stock') {
+        state.stockMm = 0;
+      } else if (state.activeParam === 'aim') {
+        state.aimPercent = 50;
+      } else {
+        const s = spec();
+        const progD = state.feature === 'hole' ? s.nom - 2 * state.stockMm : s.nom + 2 * state.stockMm;
+        state.probedMm = Number(progD.toFixed(3));
+      }
+      syncInputs();
+      render();
+    }
+
+    function applyPreset(id) {
+      if (id === 'prefinish') {
+        state.specIdx = 0; state.feature = 'hole'; state.stockMode = 'stock';
+        state.stockMm = 0.10; state.probedMm = 24.805; state.aimPercent = 50; state.hasCurrR = false; state.currRMm = 0;
+      } else if (id === 'finish_rework') {
+        state.specIdx = 0; state.feature = 'hole'; state.stockMode = 'stock';
+        state.stockMm = 0; state.probedMm = 24.996; state.aimPercent = 50; state.hasCurrR = true; state.currRMm = -0.010;
+      } else if (id === 'boss_cutless') {
+        state.specIdx = 1; state.feature = 'boss'; state.stockMode = 'stock';
+        state.stockMm = 0; state.probedMm = 24.978; state.aimPercent = 50; state.hasCurrR = false; state.currRMm = 0;
+      } else if (id === 'on_target') {
+        state.specIdx = 0; state.feature = 'hole'; state.stockMode = 'stock';
+        state.stockMm = 0.05; state.probedMm = 24.9105; state.aimPercent = 50; state.hasCurrR = false; state.currRMm = 0;
+      }
+      syncInputs();
+      render();
+    }
+
+    function syncInputs() {
+      const s = spec();
+      const progD = state.feature === 'hole' ? s.nom - 2 * state.stockMm : s.nom + 2 * state.stockMm;
+      document.getElementById('stock-input').value =
+        state.stockMode === 'stock' ? state.stockMm.toFixed(3) : progD.toFixed(3);
+      document.getElementById('probed-input').value = state.probedMm.toFixed(3);
+      document.getElementById('aim-input').value = Math.round(state.aimPercent);
+      document.getElementById('curr-r-input').value = state.hasCurrR ? state.currRMm.toFixed(3) : '';
+    }
+
+    // Shared Vernier Caliper Scrubber Drag + Wheel Logic
+    const track = document.getElementById('scrubber-track');
+    let dragStartX = null, dragStartVal = 0;
+
+    function getActiveValue() {
+      if (state.activeParam === 'stock') return state.stockMm;
+      if (state.activeParam === 'aim') return state.aimPercent;
+      return state.probedMm;
+    }
+
+    function applyScrubDelta(dxPx, baseVal) {
+      if (state.activeParam === 'probed') {
+        // 14px = 0.001 mm (1 µm fine feel)
+        const delta = Math.round(-dxPx / 8) * 0.001;
+        state.probedMm = Math.max(0.1, Number((baseVal + delta).toFixed(4)));
+      } else if (state.activeParam === 'stock') {
+        // 10px = 0.01 mm/side
+        const delta = Math.round(-dxPx / 10) * 0.01;
+        state.stockMm = Math.max(0, Number((baseVal + delta).toFixed(3)));
+      } else {
+        // 8px = 5% aim
+        const delta = Math.round(-dxPx / 10) * 5;
+        state.aimPercent = Math.max(0, Math.min(100, baseVal + delta));
+      }
+      syncInputs();
+      render();
+    }
+
+    track.addEventListener('pointerdown', e => {
+      track.setPointerCapture(e.pointerId);
+      dragStartX = e.clientX;
+      dragStartVal = getActiveValue();
+    });
+    track.addEventListener('pointermove', e => {
+      if (dragStartX === null) return;
+      applyScrubDelta(e.clientX - dragStartX, dragStartVal);
+    });
+    track.addEventListener('pointerup', () => { dragStartX = null; });
+    track.addEventListener('wheel', e => {
+      e.preventDefault();
+      const step = e.deltaY > 0 ? -1 : 1;
+      const base = getActiveValue();
+      applyScrubDelta(-step * 10, base);
+    }, { passive: false });
+
+    function renderRuler() {
+      const svg = document.getElementById('ruler-svg');
+      const tickCol = getVar('--ruler-tick');
+      const majorCol = getVar('--ruler-major');
+      const val = getActiveValue();
+      const pxPerStep = 10;
+      const unitStep = state.activeParam === 'probed' ? 0.001 : (state.activeParam === 'stock' ? 0.01 : 5);
+      const frac = ((val / unitStep) % 1 + 1) % 1;
+      const baseIdx = Math.floor(val / unitStep);
+      let out = '';
+      for (let i = -20; i <= 20; i++) {
+        const idx = baseIdx + i;
+        const x = 175 + (i - frac) * pxPerStep;
+        if (x < 0 || x > 350) continue;
+        const isMajor = idx % 5 === 0;
+        const h = isMajor ? 14 : 7;
+        out += `<line x1="${x.toFixed(1)}" y1="32" x2="${x.toFixed(1)}" y2="${32 - h}" stroke="${isMajor ? majorCol : tickCol}" stroke-width="${isMajor ? 1.3 : 1}" />`;
+      }
+      svg.innerHTML = out;
+    }
+
+    function compute() {
+      const s = spec();
+      const width = s.max - s.min;
+      const target = s.min + (state.aimPercent / 100) * width;
+      const progD = state.feature === 'hole' ? s.nom - 2 * state.stockMm : s.nom + 2 * state.stockMm;
+      const expectedFinish = state.feature === 'hole'
+        ? state.probedMm + 2 * state.stockMm
+        : state.probedMm - 2 * state.stockMm;
+      const vsProg = state.probedMm - progD;
+      let deltaR = state.feature === 'hole' ? (expectedFinish - target) / 2 : (target - expectedFinish) / 2;
+      if (Math.abs(deltaR) <= EPS) deltaR = 0;
+      const deltaD = deltaR * 2;
+      const dir = deltaR < -EPS ? 'cutMore' : (deltaR > EPS ? 'cutLess' : 'onTarget');
+
+      const alreadyScrap = state.feature === 'hole'
+        ? state.probedMm > s.max + EPS
+        : state.probedMm < s.min - EPS;
+      let status;
+      if (alreadyScrap) status = 'outOfSpec';
+      else if (expectedFinish >= s.min - EPS && expectedFinish <= s.max + EPS) status = 'inTolerance';
+      else {
+        const rework = state.feature === 'hole' ? expectedFinish < s.min - EPS : expectedFinish > s.max + EPS;
+        status = rework ? 'reworkable' : 'outOfSpec';
+      }
+      const newR = state.currRMm + deltaR;
+      return { s, width, target, progD, expectedFinish, vsProg, deltaR, deltaD, dir, status, newR };
+    }
+
+    function renderDiagram(res) {
+      const svg = document.getElementById('wear-svg');
+      const accentHole = getVar('--accent-hole');
+      const accentHoleFill = getVar('--accent-hole-fill');
+      const textPrimary = getVar('--text-primary');
+      const textSecondary = getVar('--text-secondary');
+      const textMuted = getVar('--text-muted');
+      const borderHairline = getVar('--border-hairline');
+      const surfaceRecessed = getVar('--surface-recessed');
+      const surfaceDiagram = getVar('--surface-diagram');
+      const hatchStroke = getVar('--hatch-stroke');
+      const bodyStroke = getVar('--body-stroke');
+
+      const statusColor = res.status === 'inTolerance'
+        ? getVar('--fit-clearance')
+        : (res.status === 'reworkable' ? getVar('--fit-transition') : getVar('--fit-interference'));
+      const wearColor = res.dir === 'onTarget'
+        ? getVar('--fit-clearance')
+        : (res.dir === 'cutMore' ? accentHole : getVar('--fit-transition'));
+
+      const pad = Math.max(res.width * 0.5, 0.010);
+      const viewMin = Math.min(res.s.min, res.expectedFinish) - pad;
+      const viewMax = Math.max(res.s.max, res.expectedFinish) + pad;
+      const span = Math.max(viewMax - viewMin, 1e-6);
+      const padL = 14, padR = 14, trackW = 356 - padL - padR;
+      const xOf = d => padL + ((d - viewMin) / span) * trackW;
+
+      const minX = xOf(res.s.min);
+      const maxX = xOf(res.s.max);
+      const aimX = xOf(res.target);
+      const expX = Math.max(padL + 6, Math.min(356 - padR - 6, xOf(res.expectedFinish)));
+
+      const hasStock = state.stockMm > EPS;
+      const isHole = state.feature === 'hole';
+      const wallFill = state.hatch ? 'url(#wHatch)' : surfaceRecessed;
+
+      // Top flow bar: Probed -> (+2*Stock) -> Expected Finish -> (ΔR) -> Target
+      svg.innerHTML = `
+        <defs>
+          <pattern id="wHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="7" stroke="${hatchStroke}" stroke-width="1.3" />
+          </pattern>
+          <marker id="wArr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 1 2 L 8 5 L 1 8 z" fill="${wearColor}" />
+          </marker>
+        </defs>
+
+        <!-- TOP: Compact G41/G42 Wall & Stock Cutaway -->
+        <rect x="${isHole ? 14 : 248}" y="8" width="94" height="58" rx="4" fill="${wallFill}" stroke="${bodyStroke}" stroke-width="1.2" />
+        ${hasStock ? `
+          <rect x="${isHole ? 108 : 232}" y="8" width="16" height="58" fill="${accentHoleFill}" stroke="${accentHole}" stroke-width="1" stroke-dasharray="3 2" />
+          <text x="${isHole ? 116 : 240}" y="38" text-anchor="middle" font-size="8" font-family="ui-monospace, monospace" fill="${accentHole}" transform="rotate(-90 ${isHole ? 116 : 240} 38)">${state.stockMm.toFixed(2)}</text>
+        ` : ''}
+        <text x="${isHole ? 22 : 256}" y="24" font-size="9" font-weight="600" fill="${textMuted}">${isHole ? 'BORE WALL' : 'BOSS WALL'}</text>
+        <text x="${isHole ? 22 : 256}" y="38" font-size="9.5" font-family="ui-monospace, monospace" fill="${textSecondary}">Probed ${state.probedMm.toFixed(3)}</text>
+
+        <!-- Endmill Tool -->
+        <rect x="158" y="12" width="40" height="50" rx="5" fill="${surfaceRecessed}" stroke="${textSecondary}" stroke-width="1.2" />
+        <line x1="178" y1="6" x2="178" y2="68" stroke="${textMuted}" stroke-width="1" stroke-dasharray="3 3" />
+        <text x="178" y="40" text-anchor="middle" font-size="8.5" font-weight="700" font-family="ui-monospace, monospace" fill="${textPrimary}">TOOL</text>
+
+        ${res.dir !== 'onTarget' ? `
+          <line x1="178" y1="53" x2="${178 + (res.dir === 'cutMore' ? (isHole ? -34 : 34) : (isHole ? 34 : -34))}" y2="53" stroke="${wearColor}" stroke-width="2.2" marker-end="url(#wArr)" />
+        ` : ''}
+
+        <!-- Open-side Summary Pill -->
+        <rect x="${isHole ? 248 : 14}" y="14" width="94" height="44" rx="8" fill="${surfaceRecessed}" stroke="${wearColor}" stroke-width="1" />
+        <text x="${isHole ? 295 : 61}" y="31" text-anchor="middle" font-size="8.5" font-weight="600" fill="${textMuted}">SHIFT TOOL</text>
+        <text x="${isHole ? 295 : 61}" y="46" text-anchor="middle" font-size="11" font-weight="700" font-family="ui-monospace, monospace" fill="${wearColor}">
+          ${res.dir === 'onTarget' ? '0.0 µm' : fmtUm(res.deltaR) + ' R'}
+        </text>
+
+        <line x1="14" y1="78" x2="342" y2="78" stroke="${borderHairline}" stroke-width="1" />
+
+        <!-- BOTTOM: Tolerance Band (Where we are / Expected Finish / Target) -->
+        <text x="14" y="94" font-size="9" font-weight="600" fill="${textMuted}" letter-spacing="0.06em">
+          ${hasStock ? 'EXPECTED FINISH VS TARGET' : 'MEASURED VS TARGET'}
+        </text>
+        <text x="342" y="94" text-anchor="end" font-size="9.5" font-family="ui-monospace, monospace" fill="${textSecondary}">
+          Band ${(res.width * 1000).toFixed(0)} µm
+        </text>
+
+        <rect x="${padL}" y="108" width="${trackW}" height="24" rx="6" fill="${surfaceRecessed}" stroke="${borderHairline}" stroke-width="1" />
+        <rect x="${minX}" y="108" width="${Math.max(maxX - minX, 4)}" height="24" rx="4" fill="${accentHoleFill}" stroke="${accentHole}" stroke-width="1.2" />
+
+        <!-- Target Needle -->
+        <line x1="${aimX}" y1="101" x2="${aimX}" y2="139" stroke="${accentHole}" stroke-width="2" stroke-linecap="round" />
+
+        <!-- Vector from Expected Finish to Target -->
+        ${Math.abs(expX - aimX) > 3 ? `
+          <line x1="${expX}" y1="120" x2="${aimX}" y2="120" stroke="${statusColor}" stroke-width="2" />
+        ` : ''}
+
+        <!-- Expected Finish Marker -->
+        <circle cx="${expX}" cy="120" r="6" fill="${statusColor}" stroke="${surfaceDiagram}" stroke-width="2" />
+
+        <!-- Scale labels -->
+        <text x="${padL}" y="156" font-size="9.5" font-family="ui-monospace, monospace" fill="${textMuted}">Min ${res.s.min.toFixed(3)}</text>
+        <text x="178" y="156" text-anchor="middle" font-size="9.5" font-weight="600" font-family="ui-monospace, monospace" fill="${accentHole}">Target ${res.target.toFixed(4)}</text>
+        <text x="342" y="156" text-anchor="end" font-size="9.5" font-family="ui-monospace, monospace" fill="${textMuted}">Max ${res.s.max.toFixed(3)}</text>
+
+        <!-- Legend line -->
+        <circle cx="20" cy="170" r="3.5" fill="${statusColor}" />
+        <text x="28" y="173" font-size="9" fill="${textSecondary}">${hasStock ? 'Expected Finish' : 'Measured'} (Ø${res.expectedFinish.toFixed(4)})</text>
+        <text x="342" y="173" text-anchor="end" font-size="9" font-family="ui-monospace, monospace" fill="${textMuted}">${hasStock ? 'Stock ' + state.stockMm.toFixed(2) + '/side' : 'Finish pass'}</text>
+      `;
+    }
+
+    function render(syncInputVals = true) {
+      const res = compute();
+
+      // Header status
+      const badge = document.getElementById('status-badge');
+      const dot = document.getElementById('status-dot');
+      const word = document.getElementById('status-word');
+      if (res.status === 'inTolerance') {
+        badge.style.background = 'var(--fit-clearance-bg)'; badge.style.color = 'var(--fit-clearance)';
+        dot.style.background = 'var(--fit-clearance)'; word.textContent = 'In Tolerance';
+      } else if (res.status === 'reworkable') {
+        badge.style.background = 'var(--fit-transition-bg)'; badge.style.color = 'var(--fit-transition)';
+        dot.style.background = 'var(--fit-transition)'; word.textContent = 'Reworkable';
+      } else {
+        badge.style.background = 'var(--fit-interference-bg)'; badge.style.color = 'var(--fit-interference)';
+        dot.style.background = 'var(--fit-interference)'; word.textContent = 'Out of Spec';
+      }
+
+      // Spec Strip
+      document.getElementById('spec-badge').textContent = res.s.label;
+      document.getElementById('spec-limits').textContent = `${res.s.min.toFixed(3)} – ${res.s.max.toFixed(3)}`;
+      document.getElementById('ft-hole').classList.toggle('active', state.feature === 'hole');
+      document.getElementById('ft-boss').classList.toggle('active', state.feature === 'boss');
+
+      // 3-Cell Labels & Subtexts
+      document.getElementById('stock-lbl').textContent = state.stockMode === 'stock' ? 'Wall Stock' : 'Prog Ø';
+      document.querySelector('.mode-pill').textContent = state.stockMode === 'stock' ? '⇄ Ø' : '⇄ Stk';
+      document.getElementById('stock-sub').textContent = state.stockMode === 'stock'
+        ? `Prog Ø${res.progD.toFixed(3)}`
+        : `Stock ${state.stockMm.toFixed(3)}/side`;
+      document.getElementById('probed-sub').textContent = `vs Prog ${fmtUm(res.vsProg)}`;
+      document.getElementById('aim-sub').textContent = `Ø${res.target.toFixed(4)}`;
+
+      // Caliper meta
+      const hintMap = {
+        probed: 'Drag caliper · Measured Ø (±1 µm)',
+        stock: 'Drag caliper · Wall Stock (±0.01 mm)',
+        aim: 'Drag caliper · Target Aim (0–100%)'
+      };
+      const quickMap = {
+        probed: 'Match Prog',
+        stock: 'Set 0 (Finish)',
+        aim: 'Aim Mid (50%)'
+      };
+      document.getElementById('scrubber-hint').textContent = hintMap[state.activeParam];
+      document.getElementById('quick-action-btn').textContent = quickMap[state.activeParam];
+
+      // Diagram header
+      document.getElementById('pred-header').textContent =
+        state.stockMm > EPS ? `Exp Ø${res.expectedFinish.toFixed(4)}` : `Err ${fmtUm(res.expectedFinish - res.target)}`;
+
+      // Final Wear Readout
+      const wearColor = res.dir === 'onTarget'
+        ? 'var(--fit-clearance)'
+        : (res.dir === 'cutMore' ? 'var(--accent-hole)' : 'var(--fit-transition)');
+      const dirLabel = res.dir === 'onTarget' ? 'On Target' : (res.dir === 'cutMore' ? 'Cut More' : 'Cut Less');
+
+      const drEl = document.getElementById('delta-r-val');
+      const tagEl = document.getElementById('dir-tag');
+      drEl.textContent = fmtSigned(res.deltaR, 4);
+      drEl.style.color = wearColor;
+      tagEl.textContent = dirLabel;
+      tagEl.style.color = wearColor;
+      document.getElementById('delta-r-sub').textContent = `mm (${fmtUm(res.deltaR)})`;
+
+      document.getElementById('delta-d-val').textContent = fmtSigned(res.deltaD, 4);
+      document.getElementById('delta-d-sub').textContent = `mm (${fmtUm(res.deltaD)})`;
+
+      const newROut = document.getElementById('new-r-out');
+      newROut.textContent = `New R: ${fmtSigned(res.newR, 4)} mm`;
+      newROut.style.color = state.hasCurrR ? wearColor : 'var(--text-secondary)';
+
+      if (syncInputVals) syncInputs();
+      renderRuler();
+      renderDiagram(res);
+    }
+
+    function copyWearSummary() {
+      const res = compute();
+      const txt = `${res.s.label} (${state.feature}) | Stock: ${state.stockMm.toFixed(3)} | Probed: ${state.probedMm.toFixed(4)} | ΔR: ${fmtSigned(res.deltaR, 4)} mm | ΔD: ${fmtSigned(res.deltaD, 4)} mm`;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      const btn = document.getElementById('copy-btn');
+      btn.classList.add('copied');
+      setTimeout(() => btn.classList.remove('copied'), 1000);
+      showToast(`Copied: ${txt}`);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    syncInputs();
+    render();
+  </script>
+</body>
+</html>

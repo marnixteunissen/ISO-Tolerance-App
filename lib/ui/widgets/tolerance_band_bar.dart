@@ -7,12 +7,13 @@ import '../../state/wear_providers.dart';
 import '../theme/iso_theme_tokens.dart';
 
 /// Full-bleed technical CNC cutter-wall & tolerance band diagram matching
-/// `design/mockups/07_unified_radius_wear.html` and `VisualFitDiagram`.
+/// `design/mockups/10_wear_v2_workflow.html`.
 ///
-/// Top half illustrates G41/G42 cutter-to-wall geometry (internal bore vs
-/// external boss, optional pre-finish stock strip, and directional `ΔR` shift).
-/// Bottom half plots the proportional `[minLimitMm, maxLimitMm]` zone, aim
-/// target needle, and probed / predicted finish diameter.
+/// Top half shows G41/G42 cutter-to-wall geometry (internal bore vs external
+/// boss, optional pre-finish stock layer, and directional `ΔR` shift).
+/// Bottom half plots a **locked-scale** tolerance band around `[min, max]`
+/// with aligned `Min / Target / Max` labels and off-scale edge badges when
+/// `Expected Finish` falls outside the visible window.
 class ToleranceBandBar extends StatelessWidget {
   const ToleranceBandBar({
     super.key,
@@ -41,6 +42,10 @@ class ToleranceBandBar extends StatelessWidget {
       WearDirection.cutLess => tokens.fitTransition,
     };
 
+    final headerRight = result.hasPreFinishStock
+        ? 'Exp Ø${result.predictedFinishDiameterMm.toStringAsFixed(4)}'
+        : 'Err ${formatSignedWearMicrons(result.diameterErrorMm)}';
+
     return Container(
       key: const Key('tolerance_band_bar'),
       decoration: BoxDecoration(
@@ -51,21 +56,21 @@ class ToleranceBandBar extends StatelessWidget {
       ),
       padding: const EdgeInsets.fromLTRB(
         IsoSpacing.xl,
-        IsoSpacing.lg,
-        IsoSpacing.xl,
         IsoSpacing.md,
+        IsoSpacing.xl,
+        IsoSpacing.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Flexible(
                   child: Text(
-                    'G41/G42 Cutter Wall & Band',
+                    'Band Position & Expected Finish',
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 11,
@@ -79,10 +84,10 @@ class ToleranceBandBar extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Err ${formatSignedWearMicrons(result.diameterErrorMm)}',
+                      headerRight,
                       style: IsoTypography.mono(
                         tokens.textPrimary,
-                        fontSize: 11.5,
+                        fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -117,7 +122,7 @@ class ToleranceBandBar extends StatelessWidget {
             ),
           ),
           SizedBox(
-            height: 196,
+            height: 176,
             width: double.infinity,
             child: CustomPaint(
               painter: _WearDiagramPainter(
@@ -159,13 +164,14 @@ class _WearDiagramPainter extends CustomPainter {
     const padX = 12.0;
     final innerW = w - padX * 2;
     final isHole = result.featureType == FeatureType.hole;
+    final isScrap = result.status == MeasurementStatus.outOfSpec;
 
     // -------------------------------------------------------------------------
-    // TOP HALF: G41/G42 Cutter-to-Wall Cross Section (y: 6 .. 98)
+    // TOP HALF: Compact G41/G42 Cutter-to-Wall Cutaway (y: 4 .. 68)
     // -------------------------------------------------------------------------
-    const wallTop = 8.0;
-    const wallH = 82.0;
-    final wallW = innerW * 0.34;
+    const wallTop = 6.0;
+    const wallH = 58.0;
+    final wallW = innerW * 0.29;
     final wallRect = isHole
         ? Rect.fromLTWH(padX, wallTop, wallW, wallH)
         : Rect.fromLTWH(w - padX - wallW, wallTop, wallW, wallH);
@@ -186,8 +192,8 @@ class _WearDiagramPainter extends CustomPainter {
         ..strokeWidth = 1.2,
     );
 
-    // Optional Pre-Finish Stock allowance strip on the machined face
-    const stockW = 15.0;
+    // Optional pre-finish stock strip
+    const stockW = 14.0;
     if (result.hasPreFinishStock) {
       final stockRect = isHole
           ? Rect.fromLTWH(wallRect.right, wallTop, stockW, wallH)
@@ -205,11 +211,11 @@ class _WearDiagramPainter extends CustomPainter {
       canvas.rotate(-math.pi / 2);
       _drawText(
         canvas,
-        'STOCK',
+        result.programmedRadialStockMm.toStringAsFixed(2),
         Offset.zero,
         IsoTypography.mono(
           tokens.accentHole,
-          fontSize: 8.5,
+          fontSize: 8,
           fontWeight: FontWeight.w600,
         ),
         alignCenter: true,
@@ -217,30 +223,28 @@ class _WearDiagramPainter extends CustomPainter {
       canvas.restore();
     }
 
-    // Wall labels
-    final wallTextX = wallRect.left + 8;
     _drawText(
       canvas,
       isHole ? 'BORE WALL' : 'BOSS WALL',
-      Offset(wallTextX, wallTop + 10),
+      Offset(wallRect.left + 7, wallTop + 8),
       TextStyle(
-        fontSize: 9,
+        fontSize: 8.5,
         fontWeight: FontWeight.w600,
-        letterSpacing: 0.5,
+        letterSpacing: 0.4,
         color: tokens.textMuted,
       ),
     );
     _drawText(
       canvas,
-      toleranceLabel,
-      Offset(wallTextX, wallTop + 23),
+      'Ø${result.measuredDiameterMm.toStringAsFixed(3)}',
+      Offset(wallRect.left + 7, wallTop + 21),
       IsoTypography.mono(tokens.textSecondary, fontSize: 9.5),
-      maxWidth: wallW - 14,
+      maxWidth: wallW - 12,
     );
 
-    // Endmill Cutter Body
-    const cutterR = 24.0;
-    final cutterCx = isHole ? padX + innerW * 0.59 : padX + innerW * 0.41;
+    // Endmill Tool centered
+    const cutterR = 20.0;
+    final cutterCx = w / 2;
     final cutterRect = Rect.fromLTWH(
       cutterCx - cutterR,
       wallTop + 4,
@@ -259,120 +263,96 @@ class _WearDiagramPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.2,
     );
-
-    // Subtle endmill flutes
-    final flutePaint = Paint()
-      ..color = tokens.borderHairline
-      ..strokeWidth = 1.2;
-    for (final yOff in const [20.0, 42.0, 64.0]) {
-      canvas.drawLine(
-        Offset(cutterRect.left + 4, cutterRect.top + yOff),
-        Offset(cutterRect.right - 4, cutterRect.top + yOff - 10),
-        flutePaint,
-      );
-    }
-
-    // Cutter center axis (dashed)
     _drawDashedLine(
       canvas,
       Offset(cutterCx, wallTop - 2),
-      Offset(cutterCx, wallTop + wallH + 4),
+      Offset(cutterCx, wallTop + wallH + 2),
       Paint()
-        ..color = tokens.textMuted.withValues(alpha: 0.7)
+        ..color = tokens.textMuted.withValues(alpha: 0.6)
         ..strokeWidth = 1.0,
-      dash: 4,
+      dash: 3,
       gap: 3,
     );
-
     _drawText(
       canvas,
       'TOOL',
-      Offset(cutterCx, cutterRect.center.dy - 5),
+      Offset(cutterCx, cutterRect.center.dy - 6),
       IsoTypography.mono(
         tokens.textPrimary,
-        fontSize: 9,
+        fontSize: 8.5,
         fontWeight: FontWeight.w700,
       ),
       alignCenter: true,
     );
 
-    // Directional ΔR Wear Shift Arrow + Callout Badge
+    // Directional ΔR shift arrow
     final int moveSign = switch (result.direction) {
       WearDirection.cutMore => isHole ? -1 : 1,
       WearDirection.cutLess => isHole ? 1 : -1,
       WearDirection.onTarget => 0,
     };
-
     if (moveSign != 0) {
-      final arrowY = wallTop + wallH - 14;
+      final arrowY = wallTop + wallH - 11;
       final start = Offset(cutterCx, arrowY);
-      final end = Offset(cutterCx + moveSign * 40.0, arrowY);
-      final arrowPaint = Paint()
-        ..color = wearColor
-        ..strokeWidth = 2.2
-        ..strokeCap = StrokeCap.round;
-      canvas.drawLine(start, end, arrowPaint);
+      final end = Offset(cutterCx + moveSign * 34.0, arrowY);
+      canvas.drawLine(
+        start,
+        end,
+        Paint()
+          ..color = wearColor
+          ..strokeWidth = 2.1
+          ..strokeCap = StrokeCap.round,
+      );
       _drawArrowHead(canvas, end, moveSign > 0 ? 0 : math.pi, wearColor);
     }
 
-    // Shift callout pill on open side
-    final badgeW = math.min(92.0, innerW * 0.27);
+    // Open-side shift callout pill
+    final badgeW = math.min(94.0, innerW * 0.29);
     final badgeRect = isHole
-        ? Rect.fromLTWH(w - padX - badgeW, wallTop + 14, badgeW, 36)
-        : Rect.fromLTWH(padX, wallTop + 14, badgeW, 36);
+        ? Rect.fromLTWH(w - padX - badgeW, wallTop + 8, badgeW, 42)
+        : Rect.fromLTWH(padX, wallTop + 8, badgeW, 42);
     final badgeRRect = RRect.fromRectAndRadius(
       badgeRect,
       const Radius.circular(8),
     );
+    final badgeBorderColor = isScrap ? tokens.fitInterference : wearColor;
     canvas.drawRRect(badgeRRect, Paint()..color = tokens.surfaceRecessed);
     canvas.drawRRect(
       badgeRRect,
       Paint()
-        ..color = wearColor
+        ..color = badgeBorderColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.0,
     );
-    if (result.direction == WearDirection.onTarget) {
-      _drawText(
-        canvas,
-        'ON TARGET',
-        Offset(badgeRect.center.dx, badgeRect.center.dy - 6),
-        IsoTypography.mono(
-          wearColor,
-          fontSize: 9.5,
-          fontWeight: FontWeight.w700,
-        ),
-        alignCenter: true,
-      );
-    } else {
-      _drawText(
-        canvas,
-        'G41/G42 SHIFT',
-        Offset(badgeRect.center.dx, badgeRect.top + 6),
-        TextStyle(
-          fontSize: 8,
-          fontWeight: FontWeight.w600,
-          color: tokens.textMuted,
-        ),
-        alignCenter: true,
-      );
-      _drawText(
-        canvas,
-        '${formatSignedWearMicrons(result.radiusWearDeltaMm)} R',
-        Offset(badgeRect.center.dx, badgeRect.top + 18),
-        IsoTypography.mono(
-          wearColor,
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-        ),
-        alignCenter: true,
-      );
-    }
+    _drawText(
+      canvas,
+      isScrap ? 'NEXT PART' : 'SHIFT TOOL',
+      Offset(badgeRect.center.dx, badgeRect.top + 6),
+      TextStyle(
+        fontSize: 8,
+        fontWeight: FontWeight.w600,
+        color: isScrap ? tokens.fitInterference : tokens.textMuted,
+      ),
+      alignCenter: true,
+    );
+    _drawText(
+      canvas,
+      result.direction == WearDirection.onTarget
+          ? '0.0 µm'
+          : '${formatSignedWearMicrons(result.radiusWearDeltaMm)} R',
+      Offset(badgeRect.center.dx, badgeRect.top + 20),
+      IsoTypography.mono(
+        badgeBorderColor,
+        fontSize: 10,
+        fontWeight: FontWeight.w700,
+      ),
+      alignCenter: true,
+    );
 
     // -------------------------------------------------------------------------
     // DIVIDER
     // -------------------------------------------------------------------------
-    const dividerY = 108.0;
+    const dividerY = 76.0;
     canvas.drawLine(
       Offset(padX, dividerY),
       Offset(w - padX, dividerY),
@@ -382,43 +362,42 @@ class _WearDiagramPainter extends CustomPainter {
     );
 
     // -------------------------------------------------------------------------
-    // BOTTOM HALF: Proportional Tolerance Band (y: 116 .. 190)
+    // BOTTOM HALF: Locked-Scale Tolerance Band (y: 84 .. 172)
     // -------------------------------------------------------------------------
     _drawText(
       canvas,
       result.hasPreFinishStock
-          ? 'PREDICTED FINISH IN BAND'
-          : 'PROBED POSITION IN BAND',
-      const Offset(padX, 117),
+          ? 'EXPECTED FINISH VS TARGET'
+          : 'MEASURED VS TARGET',
+      const Offset(padX, 84),
       TextStyle(
-        fontSize: 9,
+        fontSize: 8.5,
         fontWeight: FontWeight.w600,
-        letterSpacing: 0.6,
+        letterSpacing: 0.5,
         color: tokens.textMuted,
       ),
     );
     _drawText(
       canvas,
-      'IT ${(result.toleranceWidthMm * 1000).toStringAsFixed(1)} µm',
-      Offset(w - padX, 117),
+      'Band ${(result.toleranceWidthMm * 1000).toStringAsFixed(0)} µm',
+      Offset(w - padX, 84),
       IsoTypography.mono(tokens.textSecondary, fontSize: 9.5),
       alignRight: true,
     );
 
-    final width = result.toleranceWidthMm;
-    final pad = math.max(width * 0.45, 0.008);
-    final plotted = result.predictedFinishDiameterMm;
-    final viewMin = math.min(result.minLimitMm, plotted) - pad;
-    final viewMax = math.max(result.maxLimitMm, plotted) + pad;
+    // Locked scale around [min, max] so band always occupies stable center ~35%
+    final width = math.max(result.toleranceWidthMm, 0.004);
+    final sidePad = math.max(width * 0.95, 0.008);
+    final viewMin = result.minLimitMm - sidePad;
+    final viewMax = result.maxLimitMm + sidePad;
     final span = math.max(viewMax - viewMin, 1e-6);
 
     double xOf(double d) => padX + ((d - viewMin) / span) * innerW;
 
-    const trackTop = 136.0;
-    const trackH = 20.0;
+    const trackTop = 104.0;
+    const trackH = 22.0;
     const trackCenterY = trackTop + trackH / 2;
 
-    // Background ruler track
     final bgRect = RRect.fromRectAndRadius(
       Rect.fromLTWH(padX, trackTop, innerW, trackH),
       const Radius.circular(6),
@@ -432,7 +411,7 @@ class _WearDiagramPainter extends CustomPainter {
         ..strokeWidth = 1.0,
     );
 
-    // Tolerance zone band [minLimitMm, maxLimitMm]
+    // Tolerance band [Min, Max]
     final minX = xOf(result.minLimitMm);
     final maxX = xOf(result.maxLimitMm);
     final bandW = math.max(maxX - minX, 4.0);
@@ -449,7 +428,7 @@ class _WearDiagramPainter extends CustomPainter {
         ..strokeWidth = 1.2,
     );
 
-    // Target aim vertical needle
+    // Target aim needle
     final aimX = xOf(result.targetDiameterMm);
     canvas.drawLine(
       Offset(aimX, trackTop - 5),
@@ -460,11 +439,16 @@ class _WearDiagramPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round,
     );
 
-    // Probed / Predicted finish dot + connecting error vector
-    final measX = xOf(plotted).clamp(padX + 6.0, w - padX - 6.0);
-    if ((measX - aimX).abs() > 2.5) {
+    // Expected Finish dot with off-scale clamping + badge
+    final plotted = result.predictedFinishDiameterMm;
+    final rawExpX = xOf(plotted);
+    final offLeft = rawExpX < padX + 6;
+    final offRight = rawExpX > w - padX - 6;
+    final expX = rawExpX.clamp(padX + 6.0, w - padX - 6.0);
+
+    if ((expX - aimX).abs() > 2.5) {
       canvas.drawLine(
-        Offset(measX, trackCenterY),
+        Offset(expX, trackCenterY),
         Offset(aimX, trackCenterY),
         Paint()
           ..color = statusColor
@@ -472,12 +456,12 @@ class _WearDiagramPainter extends CustomPainter {
       );
     }
     canvas.drawCircle(
-      Offset(measX, trackCenterY),
+      Offset(expX, trackCenterY),
       5.5,
       Paint()..color = statusColor,
     );
     canvas.drawCircle(
-      Offset(measX, trackCenterY),
+      Offset(expX, trackCenterY),
       5.5,
       Paint()
         ..color = tokens.surfaceDiagram
@@ -485,20 +469,36 @@ class _WearDiagramPainter extends CustomPainter {
         ..strokeWidth = 1.8,
     );
 
-    // Scale labels
+    if (offLeft || offRight) {
+      final deltaUm = ((plotted - result.targetDiameterMm) * 1000).round();
+      final badgeTxt = offLeft ? '◀ $deltaUm µm' : '+$deltaUm µm ▶';
+      _drawText(
+        canvas,
+        badgeTxt,
+        Offset(offLeft ? padX + 16 : w - padX - 16, trackTop + 5),
+        IsoTypography.mono(
+          statusColor,
+          fontSize: 9,
+          fontWeight: FontWeight.w700,
+        ),
+        alignRight: offRight,
+      );
+    }
+
+    // Aligned Min / Target / Max labels
     _drawText(
       canvas,
       'Min ${result.minLimitMm.toStringAsFixed(3)}',
-      const Offset(padX, 172),
-      IsoTypography.mono(tokens.textMuted, fontSize: 10),
+      Offset(padX, 134),
+      IsoTypography.mono(tokens.textMuted, fontSize: 9.5),
     );
     _drawText(
       canvas,
-      'Aim ${result.targetDiameterMm.toStringAsFixed(4)}',
-      Offset(w / 2, 172),
+      'Target ${result.targetDiameterMm.toStringAsFixed(4)}',
+      Offset(aimX.clamp(padX + 76, w - padX - 76), 134),
       IsoTypography.mono(
         tokens.accentHole,
-        fontSize: 10,
+        fontSize: 9.5,
         fontWeight: FontWeight.w600,
       ),
       alignCenter: true,
@@ -506,8 +506,30 @@ class _WearDiagramPainter extends CustomPainter {
     _drawText(
       canvas,
       'Max ${result.maxLimitMm.toStringAsFixed(3)}',
-      Offset(w - padX, 172),
-      IsoTypography.mono(tokens.textMuted, fontSize: 10),
+      Offset(w - padX, 134),
+      IsoTypography.mono(tokens.textMuted, fontSize: 9.5),
+      alignRight: true,
+    );
+
+    // Compact legend line
+    canvas.drawCircle(
+      const Offset(padX + 4, 158),
+      3.2,
+      Paint()..color = statusColor,
+    );
+    _drawText(
+      canvas,
+      '${result.hasPreFinishStock ? 'Expected Finish' : 'Measured'} Ø${plotted.toStringAsFixed(4)}',
+      const Offset(padX + 12, 152),
+      TextStyle(fontSize: 9.5, color: tokens.textSecondary),
+    );
+    _drawText(
+      canvas,
+      result.hasPreFinishStock
+          ? 'Stock ${result.programmedRadialStockMm.toStringAsFixed(2)}/side'
+          : 'Finish pass',
+      Offset(w - padX, 152),
+      IsoTypography.mono(tokens.textMuted, fontSize: 9),
       alignRight: true,
     );
   }
@@ -553,7 +575,7 @@ class _WearDiagramPainter extends CustomPainter {
   }
 
   void _drawArrowHead(Canvas canvas, Offset tip, double angle, Color color) {
-    const len = 7.0;
+    const len = 6.5;
     const spread = 0.55;
     final p1 = Offset(
       tip.dx - len * math.cos(angle - spread),
@@ -605,6 +627,7 @@ class _WearDiagramPainter extends CustomPainter {
             result.predictedFinishDiameterMm ||
         oldDelegate.result.featureType != result.featureType ||
         oldDelegate.result.hasPreFinishStock != result.hasPreFinishStock ||
+        oldDelegate.result.status != result.status ||
         oldDelegate.toleranceLabel != toleranceLabel ||
         oldDelegate.showHatching != showHatching ||
         oldDelegate.tokens != tokens;
