@@ -149,7 +149,7 @@ class _ThreadProfilePainter extends CustomPainter {
     const chamfH = 14.0;
     final majorHalf = math.min(68.0, w * 0.19);
     final coreHalf = useFormTap ? majorHalf * 0.81 : majorHalf * 0.66;
-    final pitchHalf = (majorHalf + coreHalf) / 2;
+    final pitchHalf = majorHalf * spec.pitchDiameterMm / spec.majorDiameterMm;
     final taperShift = spec.isTapered ? 12.0 : 0.0;
     const toothCount = 5;
     const threadTop = topY + chamfH;
