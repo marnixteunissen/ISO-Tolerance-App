@@ -109,23 +109,22 @@ class _RadiusWearScreenState extends ConsumerState<RadiusWearScreen> {
     final tokens = context.isoTokens;
     final result = computed.validResult;
 
-    final hasStock =
-        inputs.programmedStockText.trim().isNotEmpty &&
-        (double.tryParse(inputs.programmedStockText.trim()) ?? 0) > 0;
-    final hasCurrentR =
-        inputs.currentWearText.trim().isNotEmpty &&
-        double.tryParse(inputs.currentWearText.trim()) != null;
-    final hasProgNom =
-        inputs.programmedNominalText.trim().isNotEmpty &&
-        double.tryParse(inputs.programmedNominalText.trim()) != null;
+    double? parseSetup(String text) =>
+        double.tryParse(text.trim().replaceAll(',', '.'));
+
+    final stock = parseSetup(inputs.programmedStockText);
+    final currentR = parseSetup(inputs.currentWearText);
+    final programmedNominal = parseSetup(inputs.programmedNominalText);
+    final hasStock = (stock ?? 0) > 0;
+    final hasCurrentR = currentR != null;
+    final hasProgNom = programmedNominal != null;
     final hasActiveSetup = hasStock || hasCurrentR || hasProgNom;
 
     final String setupSummary;
     if (hasStock) {
-      final stk = double.tryParse(inputs.programmedStockText.trim()) ?? 0;
-      setupSummary = '${stk.toStringAsFixed(2)} stk';
+      setupSummary = '${(stock ?? 0).toStringAsFixed(2)} stk';
     } else if (hasCurrentR) {
-      final r = double.tryParse(inputs.currentWearText.trim()) ?? 0;
+      final r = currentR ?? 0;
       final sign = r > 0 ? '+' : '';
       setupSummary = 'R $sign${r.toStringAsFixed(3)}';
     } else {
