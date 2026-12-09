@@ -1170,9 +1170,11 @@ class _ThreadSpecTabsSection extends StatelessWidget {
             ),
           )
         else
-          const _SpecRow(
+          _SpecRow(
             label: 'Clearance Holes (ISO 273)',
-            value: 'N/A for tapered pipe',
+            value: spec.isTapered
+                ? 'N/A for tapered pipe'
+                : 'No clearance data available',
             muted: true,
           ),
         if (cb != null) ...[
