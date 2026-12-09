@@ -121,12 +121,11 @@ class _RadiusWearScreenState extends ConsumerState<RadiusWearScreen> {
     final hasActiveSetup = hasStock || hasCurrentR || hasProgNom;
 
     final String setupSummary;
-    if (hasStock) {
-      setupSummary = '${(stock ?? 0).toStringAsFixed(2)} stk';
-    } else if (hasCurrentR) {
-      final r = currentR ?? 0;
-      final sign = r > 0 ? '+' : '';
-      setupSummary = 'R $sign${r.toStringAsFixed(3)}';
+    if (stock != null && stock > 0) {
+      setupSummary = '${stock.toStringAsFixed(2)} stk';
+    } else if (currentR != null) {
+      final sign = currentR > 0 ? '+' : '';
+      setupSummary = 'R $sign${currentR.toStringAsFixed(3)}';
     } else {
       setupSummary = 'Finish';
     }
