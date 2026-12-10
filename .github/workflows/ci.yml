@@ -8,6 +8,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   verify:
     name: Analyze & Unit Test
@@ -43,6 +47,11 @@ jobs:
         with:
           channel: stable
           cache: true
+
+      - name: Setup Gradle & cache dependencies
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-home-cache-cleanup: true
 
       - name: Configure Android release signing (when secrets are set)
         env:
