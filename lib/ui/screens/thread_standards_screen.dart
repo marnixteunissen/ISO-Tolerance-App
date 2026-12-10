@@ -6,8 +6,13 @@ import '../../domain/threads/threads.dart';
 import '../../state/calculator_providers.dart';
 import '../../state/thread_providers.dart';
 import '../theme/iso_theme_tokens.dart';
+import '../widgets/thread_profile_diagram.dart';
 
-/// Offline shop-floor reference for ISO Metric Coarse, Metric Fine, and Gas/Pipe threads.
+enum _ThreadSpecTab { geometry, clearance, core }
+
+/// Unified offline shop-floor reference for ISO Metric, BSPP/BSPT, NPT, and
+/// UNC/UNF thread standards featuring always-visible magnetic spinners, zero
+/// layout shift, zero parameter duplication, and strictly norm-sourced data.
 class ThreadStandardsScreen extends ConsumerStatefulWidget {
   const ThreadStandardsScreen({super.key});
 
@@ -17,20 +22,42 @@ class ThreadStandardsScreen extends ConsumerStatefulWidget {
 }
 
 class _ThreadStandardsScreenState extends ConsumerState<ThreadStandardsScreen> {
-  late final TextEditingController _searchController;
+  late final FixedExtentScrollController _familyController;
+  late final FixedExtentScrollController _threadController;
+
+  bool _useFormTap = false;
+  _ThreadSpecTab _specTab = _ThreadSpecTab.geometry;
+  bool _syncingWheel = false;
 
   @override
   void initState() {
     super.initState();
-    _searchController = TextEditingController(
-      text: ref.read(threadStandardsProvider).searchQuery,
+    final initial = ref.read(threadStandardsProvider);
+    final famIdx = ThreadFamily.values.indexOf(initial.selectedFamily);
+    final threadIdx = initial.selectedThread != null
+        ? initial.filteredThreads.indexOf(initial.selectedThread!)
+        : 0;
+    _familyController = FixedExtentScrollController(
+      initialItem: famIdx < 0 ? 0 : famIdx,
+    );
+    _threadController = FixedExtentScrollController(
+      initialItem: threadIdx < 0 ? 0 : threadIdx,
     );
   }
 
   @override
   void dispose() {
-    _searchController.dispose();
+    _familyController.dispose();
+    _threadController.dispose();
     super.dispose();
+  }
+
+  void _syncWheelToIndex(FixedExtentScrollController controller, int index) {
+    if (!controller.hasClients || index < 0) return;
+    if (controller.selectedItem == index) return;
+    _syncingWheel = true;
+    controller.jumpToItem(index);
+    _syncingWheel = false;
   }
 
   Future<void> _copySummary(ThreadSpec spec) async {
@@ -51,10 +78,22 @@ class _ThreadStandardsScreenState extends ConsumerState<ThreadStandardsScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(threadStandardsProvider);
     final notifier = ref.read(threadStandardsProvider.notifier);
-    final themeMode = ref.watch(calculatorProvider.select((s) => s.themeMode));
-    final toggleTheme = ref.read(calculatorProvider.notifier).toggleTheme;
+    final calcState = ref.watch(calculatorProvider);
+    final calcNotifier = ref.read(calculatorProvider.notifier);
     final tokens = context.isoTokens;
     final selected = state.selectedThread;
+    final activeFormTap = _useFormTap && selected?.formTapRange != null;
+
+    final famIdx = ThreadFamily.values.indexOf(state.selectedFamily);
+    final threadIdx = selected != null
+        ? state.filteredThreads.indexOf(selected)
+        : 0;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _syncWheelToIndex(_familyController, famIdx);
+      _syncWheelToIndex(_threadController, threadIdx < 0 ? 0 : threadIdx);
+    });
 
     return Scaffold(
       backgroundColor: tokens.surfaceCanvas,
@@ -63,91 +102,96 @@ class _ThreadStandardsScreenState extends ConsumerState<ThreadStandardsScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 460),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.only(bottom: IsoSpacing.xxl),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _ThreadHeader(
                     family: state.selectedFamily,
-                    themeMode: themeMode,
-                    onToggleTheme: toggleTheme,
+                    themeMode: calcState.themeMode,
+                    onCopy: selected != null
+                        ? () => _copySummary(selected)
+                        : null,
+                    onToggleTheme: calcNotifier.toggleTheme,
                   ),
+
+                  // Always-Visible Magnetic Spinner Deck + Cut/Form Strategy Toggle
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: IsoSpacing.xxl,
+                    padding: const EdgeInsets.fromLTRB(
+                      IsoSpacing.xxl,
+                      IsoSpacing.xxs,
+                      IsoSpacing.xxl,
+                      14,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _FamilySelectorBar(
-                          selected: state.selectedFamily,
-                          onSelect: notifier.selectFamily,
-                        ),
-                        const SizedBox(height: IsoSpacing.md),
-                        _SearchField(
-                          controller: _searchController,
-                          hasText: state.searchQuery.isNotEmpty,
-                          onChanged: notifier.setSearchQuery,
-                          onClear: () {
-                            _searchController.clear();
-                            notifier.setSearchQuery('');
-                          },
-                        ),
-                        const SizedBox(height: IsoSpacing.md),
-                        _ThreadChipGrid(
-                          threads: state.filteredThreads,
-                          selected: selected,
-                          onSelect: notifier.selectThread,
-                        ),
-                        const SizedBox(height: IsoSpacing.lg),
-                        if (selected != null) ...[
-                          _ThreadDetailCard(spec: selected),
-                          const SizedBox(height: IsoSpacing.lg),
-                          SizedBox(
-                            height: 46,
-                            child: ElevatedButton(
-                              key: const Key('copy_thread_btn'),
-                              onPressed: () => _copySummary(selected),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: tokens.btnPrimaryBg,
-                                foregroundColor: tokens.btnPrimaryFg,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    IsoRadii.button,
-                                  ),
-                                ),
-                              ),
-                              child: Text(
-                                'Copy Thread Summary',
-                                style: IsoTypography.buttonLabel(
-                                  tokens.btnPrimaryFg,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ] else
-                          Container(
-                            padding: const EdgeInsets.all(IsoSpacing.xl),
-                            decoration: BoxDecoration(
-                              color: tokens.surfaceElevated,
-                              borderRadius: BorderRadius.circular(
-                                IsoRadii.panel,
-                              ),
-                              border: Border.all(color: tokens.borderHairline),
-                            ),
-                            child: Text(
-                              'No threads match "${state.searchQuery}" in ${state.selectedFamily.label}.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: tokens.textSecondary,
-                              ),
-                            ),
-                          ),
-                      ],
+                    child: _ThreadSpinnerDeck(
+                      familyController: _familyController,
+                      threadController: _threadController,
+                      selectedFamily: state.selectedFamily,
+                      threads: state.filteredThreads,
+                      selectedThread: selected,
+                      useFormTap: activeFormTap,
+                      canUseFormTap: selected?.formTapRange != null,
+                      onFamilyIndexChanged: (idx) {
+                        if (_syncingWheel) return;
+                        final next = ThreadFamily.values[idx];
+                        if (next != state.selectedFamily) {
+                          notifier.selectFamily(next);
+                        }
+                      },
+                      onThreadIndexChanged: (idx) {
+                        if (_syncingWheel) return;
+                        if (idx >= 0 && idx < state.filteredThreads.length) {
+                          final next = state.filteredThreads[idx];
+                          if (next != selected) {
+                            notifier.selectThread(next);
+                          }
+                        }
+                      },
+                      onTapFamilyItem: (idx) {
+                        _familyController.animateToItem(
+                          idx,
+                          duration: const Duration(milliseconds: 180),
+                          curve: Curves.easeOut,
+                        );
+                        notifier.selectFamily(ThreadFamily.values[idx]);
+                      },
+                      onTapThreadItem: (idx) {
+                        _threadController.animateToItem(
+                          idx,
+                          duration: const Duration(milliseconds: 180),
+                          curve: Curves.easeOut,
+                        );
+                        notifier.selectThread(state.filteredThreads[idx]);
+                      },
+                      onSelectStrategy: (form) {
+                        if (form && selected?.formTapRange == null) return;
+                        setState(() => _useFormTap = form);
+                      },
                     ),
                   ),
+
+                  if (selected != null) ...[
+                    // Full-Bleed Open-Air Technical Thread Cross-Section Diagram
+                    ThreadProfileDiagram(
+                      spec: selected,
+                      useFormTap: activeFormTap,
+                      showHatching: calcState.showHatching,
+                      onToggleHatching: calcNotifier.toggleHatching,
+                    ),
+
+                    // At-a-Glance Two-Column Hairline Readout (Zero Duplication)
+                    _ThreadReadoutGrid(
+                      spec: selected,
+                      useFormTap: activeFormTap,
+                    ),
+
+                    // Fixed-Height In-Depth ISO Norm Tabs
+                    _ThreadSpecTabsSection(
+                      spec: selected,
+                      activeTab: _specTab,
+                      onTabChanged: (tab) => setState(() => _specTab = tab),
+                    ),
+                    const SizedBox(height: IsoSpacing.md),
+                  ],
                 ],
               ),
             ),
@@ -162,11 +206,13 @@ class _ThreadHeader extends StatelessWidget {
   const _ThreadHeader({
     required this.family,
     required this.themeMode,
+    required this.onCopy,
     required this.onToggleTheme,
   });
 
   final ThreadFamily family;
   final ThemeMode themeMode;
+  final VoidCallback? onCopy;
   final VoidCallback onToggleTheme;
 
   @override
@@ -175,7 +221,7 @@ class _ThreadHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         IsoSpacing.xxl,
-        IsoSpacing.xxl,
+        18,
         IsoSpacing.xxl,
         IsoSpacing.md,
       ),
@@ -194,10 +240,7 @@ class _ThreadHeader extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
                   color: tokens.surfaceElevated,
                   borderRadius: BorderRadius.circular(IsoRadii.badge),
@@ -208,7 +251,30 @@ class _ThreadHeader extends StatelessWidget {
                   style: IsoTypography.fitBadge(tokens.accentHole),
                 ),
               ),
-              const SizedBox(width: IsoSpacing.sm),
+              const SizedBox(width: IsoSpacing.xs),
+              InkWell(
+                key: const Key('copy_thread_btn'),
+                borderRadius: BorderRadius.circular(IsoRadii.track),
+                onTap: onCopy,
+                child: Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: tokens.surfaceElevated,
+                    borderRadius: BorderRadius.circular(IsoRadii.track),
+                    border: Border.all(color: tokens.borderHairline),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    Icons.copy_outlined,
+                    size: 14.5,
+                    color: onCopy != null
+                        ? tokens.textSecondary
+                        : tokens.textMuted.withValues(alpha: 0.45),
+                  ),
+                ),
+              ),
+              const SizedBox(width: IsoSpacing.xs),
               InkWell(
                 borderRadius: BorderRadius.circular(IsoRadii.track),
                 onTap: onToggleTheme,
@@ -238,463 +304,670 @@ class _ThreadHeader extends StatelessWidget {
   }
 }
 
-class _FamilySelectorBar extends StatelessWidget {
-  const _FamilySelectorBar({required this.selected, required this.onSelect});
-
-  final ThreadFamily selected;
-  final ValueChanged<ThreadFamily> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.isoTokens;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (final family in ThreadFamily.values) ...[
-            InkWell(
-              key: Key('thread_family_${family.code}'),
-              borderRadius: BorderRadius.circular(IsoRadii.chip),
-              onTap: () => onSelect(family),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 11,
-                  vertical: 7,
-                ),
-                decoration: BoxDecoration(
-                  color: selected == family
-                      ? tokens.accentHole
-                      : tokens.surfaceElevated,
-                  borderRadius: BorderRadius.circular(IsoRadii.chip),
-                  border: Border.all(
-                    color: selected == family
-                        ? tokens.accentHole
-                        : tokens.borderHairline,
-                  ),
-                ),
-                child: Text(
-                  family.shortLabel,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: selected == family
-                        ? tokens.chipSelectedHoleFg
-                        : tokens.textSecondary,
-                  ),
-                ),
-              ),
-            ),
-            if (family != ThreadFamily.values.last)
-              const SizedBox(width: IsoSpacing.xs),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _SearchField extends StatelessWidget {
-  const _SearchField({
-    required this.controller,
-    required this.hasText,
-    required this.onChanged,
-    required this.onClear,
+class _ThreadSpinnerDeck extends StatelessWidget {
+  const _ThreadSpinnerDeck({
+    required this.familyController,
+    required this.threadController,
+    required this.selectedFamily,
+    required this.threads,
+    required this.selectedThread,
+    required this.useFormTap,
+    required this.canUseFormTap,
+    required this.onFamilyIndexChanged,
+    required this.onThreadIndexChanged,
+    required this.onTapFamilyItem,
+    required this.onTapThreadItem,
+    required this.onSelectStrategy,
   });
 
-  final TextEditingController controller;
-  final bool hasText;
-  final ValueChanged<String> onChanged;
-  final VoidCallback onClear;
+  final FixedExtentScrollController familyController;
+  final FixedExtentScrollController threadController;
+  final ThreadFamily selectedFamily;
+  final List<ThreadSpec> threads;
+  final ThreadSpec? selectedThread;
+  final bool useFormTap;
+  final bool canUseFormTap;
+  final ValueChanged<int> onFamilyIndexChanged;
+  final ValueChanged<int> onThreadIndexChanged;
+  final ValueChanged<int> onTapFamilyItem;
+  final ValueChanged<int> onTapThreadItem;
+  final ValueChanged<bool> onSelectStrategy;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.isoTokens;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
       decoration: BoxDecoration(
         color: tokens.surfaceElevated,
-        borderRadius: BorderRadius.circular(IsoRadii.field),
+        borderRadius: BorderRadius.circular(IsoRadii.pill),
         border: Border.all(color: tokens.borderHairline),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(Icons.search, size: 16, color: tokens.textMuted),
-          const SizedBox(width: IsoSpacing.sm),
-          Expanded(
-            child: TextField(
-              key: const Key('thread_search_input'),
-              controller: controller,
-              onChanged: onChanged,
-              style: TextStyle(fontSize: 13, color: tokens.textPrimary),
-              decoration: InputDecoration(
-                hintText:
-                    'Filter by size, pitch, or drill Ø (e.g. M10, 6.8, 1/2)',
-                hintStyle: TextStyle(fontSize: 12.5, color: tokens.textMuted),
-                border: InputBorder.none,
-                isDense: true,
-                contentPadding: const EdgeInsets.symmetric(vertical: 9),
+          // Compact Strategy Toggle (Cut Tap | Form Tap) — zero wasted 3rd drum
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'STRATEGY',
+                style: IsoTypography.fieldLabel(tokens.textMuted),
               ),
-            ),
+              Container(
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  color: tokens.surfaceRecessed,
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: tokens.borderHairline),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _StrategyPill(
+                      pillKey: const Key('thread_strategy_cut'),
+                      label: 'Cut Tap',
+                      active: !useFormTap,
+                      enabled: true,
+                      onTap: () => onSelectStrategy(false),
+                    ),
+                    const SizedBox(width: 2),
+                    _StrategyPill(
+                      pillKey: const Key('thread_strategy_form'),
+                      label: canUseFormTap ? 'Form Tap' : 'Cut Only',
+                      active: useFormTap,
+                      enabled: canUseFormTap,
+                      onTap: () => onSelectStrategy(true),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          if (hasText)
-            InkWell(
-              onTap: onClear,
-              child: Padding(
-                padding: const EdgeInsets.all(4),
-                child: Icon(Icons.close, size: 15, color: tokens.textMuted),
+          const SizedBox(height: 8),
+
+          // 2-Column Magnetic Drum Spinners (Family 44% | Thread 56%)
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              // Centered magnetic selection band
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 60,
+                child: IgnorePointer(
+                  child: Container(
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: tokens.surfaceRecessed,
+                      borderRadius: BorderRadius.circular(IsoRadii.track),
+                      border: Border.all(color: tokens.borderStrong),
+                    ),
+                  ),
+                ),
               ),
-            ),
+              Row(
+                children: [
+                  Expanded(
+                    flex: 44,
+                    child: Column(
+                      children: [
+                        Text(
+                          'FAMILY',
+                          style: IsoTypography.fieldLabel(tokens.textMuted),
+                        ),
+                        const SizedBox(height: 4),
+                        _DrumWheel(
+                          wheelKey: const Key('thread_family_wheel'),
+                          controller: familyController,
+                          itemCount: ThreadFamily.values.length,
+                          onSelectedItemChanged: onFamilyIndexChanged,
+                          itemBuilder: (idx) {
+                            final family = ThreadFamily.values[idx];
+                            final active = family == selectedFamily;
+                            return GestureDetector(
+                              key: Key('thread_family_${family.code}'),
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => onTapFamilyItem(idx),
+                              child: Center(
+                                child: Text(
+                                  family.shortLabel,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: active ? 14 : 12.5,
+                                    fontWeight: active
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    color: active
+                                        ? tokens.textPrimary
+                                        : tokens.textMuted,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    flex: 56,
+                    child: Column(
+                      children: [
+                        Text(
+                          'THREAD',
+                          style: IsoTypography.fieldLabel(tokens.textMuted),
+                        ),
+                        const SizedBox(height: 4),
+                        _DrumWheel(
+                          wheelKey: const Key('thread_size_wheel'),
+                          controller: threadController,
+                          itemCount: threads.length,
+                          onSelectedItemChanged: onThreadIndexChanged,
+                          itemBuilder: (idx) {
+                            final spec = threads[idx];
+                            final active = spec == selectedThread;
+                            return GestureDetector(
+                              key: Key('thread_item_${spec.designation}'),
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => onTapThreadItem(idx),
+                              child: Center(
+                                child: Text(
+                                  spec.designation,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: IsoTypography.mono(
+                                    active
+                                        ? tokens.accentHole
+                                        : tokens.textMuted,
+                                    fontSize: active ? 15 : 12.5,
+                                    fontWeight: active
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
 }
 
-class _ThreadChipGrid extends StatelessWidget {
-  const _ThreadChipGrid({
-    required this.threads,
-    required this.selected,
-    required this.onSelect,
+class _StrategyPill extends StatelessWidget {
+  const _StrategyPill({
+    required this.pillKey,
+    required this.label,
+    required this.active,
+    required this.enabled,
+    required this.onTap,
   });
 
-  final List<ThreadSpec> threads;
-  final ThreadSpec? selected;
-  final ValueChanged<ThreadSpec> onSelect;
+  final Key pillKey;
+  final String label;
+  final bool active;
+  final bool enabled;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.isoTokens;
-    return Container(
-      constraints: const BoxConstraints(maxHeight: 154),
-      padding: const EdgeInsets.all(IsoSpacing.sm),
-      decoration: BoxDecoration(
-        color: tokens.surfaceRecessed,
-        borderRadius: BorderRadius.circular(IsoRadii.panel),
-        border: Border.all(color: tokens.borderHairline),
-      ),
-      child: SingleChildScrollView(
-        child: Wrap(
-          spacing: IsoSpacing.xs,
-          runSpacing: IsoSpacing.xs,
-          children: [
-            for (final spec in threads)
-              InkWell(
-                key: Key('thread_item_${spec.designation}'),
-                borderRadius: BorderRadius.circular(IsoRadii.chip),
-                onTap: () => onSelect(spec),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: selected == spec
-                        ? tokens.accentHoleFill
-                        : tokens.surfaceElevated,
-                    borderRadius: BorderRadius.circular(IsoRadii.chip),
-                    border: Border.all(
-                      color: selected == spec
-                          ? tokens.accentHole
-                          : tokens.borderHairline,
-                    ),
-                  ),
-                  child: Text(
-                    spec.designation,
-                    style: IsoTypography.mono(
-                      selected == spec ? tokens.accentHole : tokens.textPrimary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-          ],
+    return InkWell(
+      key: pillKey,
+      borderRadius: BorderRadius.circular(7),
+      onTap: enabled ? onTap : null,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: active ? tokens.surfaceElevated : Colors.transparent,
+          borderRadius: BorderRadius.circular(7),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: !enabled
+                ? tokens.textMuted.withValues(alpha: 0.45)
+                : (active ? tokens.accentHole : tokens.textSecondary),
+          ),
         ),
       ),
     );
   }
 }
 
-class _ThreadDetailCard extends StatelessWidget {
-  const _ThreadDetailCard({required this.spec});
+class _DrumWheel extends StatelessWidget {
+  const _DrumWheel({
+    required this.wheelKey,
+    required this.controller,
+    required this.itemCount,
+    required this.onSelectedItemChanged,
+    required this.itemBuilder,
+  });
+
+  final Key wheelKey;
+  final FixedExtentScrollController controller;
+  final int itemCount;
+  final ValueChanged<int> onSelectedItemChanged;
+  final Widget Function(int index) itemBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 120,
+      child: ShaderMask(
+        shaderCallback: (bounds) => const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.transparent,
+            Colors.black,
+            Colors.black,
+            Colors.transparent,
+          ],
+          stops: [0.0, 0.25, 0.75, 1.0],
+        ).createShader(bounds),
+        blendMode: BlendMode.dstIn,
+        child: ListWheelScrollView.useDelegate(
+          key: wheelKey,
+          controller: controller,
+          itemExtent: 34,
+          perspective: 0.002,
+          diameterRatio: 2.0,
+          physics: const FixedExtentScrollPhysics(),
+          onSelectedItemChanged: onSelectedItemChanged,
+          childDelegate: ListWheelChildBuilderDelegate(
+            childCount: itemCount,
+            builder: (context, index) => itemBuilder(index),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ThreadReadoutGrid extends StatelessWidget {
+  const _ThreadReadoutGrid({required this.spec, required this.useFormTap});
 
   final ThreadSpec spec;
+  final bool useFormTap;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.isoTokens;
-    final cut = spec.cutTapRange;
-    final form = spec.formTapRange;
-    final tolTag = spec.toleranceClass != null
-        ? ' (${spec.toleranceClass})'
-        : '';
+    final activeRange = (useFormTap && spec.formTapRange != null)
+        ? spec.formTapRange!
+        : spec.cutTapRange;
+    final normTag = useFormTap
+        ? 'DIN 2174'
+        : spec.family.standard.split(' ').first;
 
-    return Container(
+    return IntrinsicHeight(
       key: const Key('thread_detail_card'),
-      padding: const EdgeInsets.all(IsoSpacing.xl),
-      decoration: BoxDecoration(
-        color: tokens.surfaceElevated,
-        borderRadius: BorderRadius.circular(IsoRadii.panel),
-        border: Border.all(color: tokens.borderHairline),
-      ),
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Flexible(
-                child: Text(
-                  spec.designation,
-                  overflow: TextOverflow.ellipsis,
-                  style: IsoTypography.camValue(tokens.textPrimary),
-                ),
-              ),
-              const SizedBox(width: IsoSpacing.sm),
-              Text(
-                '${spec.flankAngleDeg}°${spec.isTapered ? ' · Taper ${spec.taperRatio}' : ' · Parallel'}',
-                style: IsoTypography.mono(tokens.textSecondary, fontSize: 11),
-              ),
-            ],
-          ),
-          const SizedBox(height: IsoSpacing.lg),
-          // Primary shop-floor highlight: Cut Tap Predrill (with ISO Min–Max) & Pitch
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _HighlightTile(
-                  label: 'CUT TAP PREDRILL',
-                  value: 'Ø${formatThreadMm(cut.recommendedMm)}',
-                  unit:
-                      '${formatThreadMm(cut.minMm)} – ${formatThreadMm(cut.maxMm)} mm',
-                  accentColor: tokens.accentHole,
-                ),
-              ),
-              const SizedBox(width: IsoSpacing.sm),
-              Expanded(
-                child: _HighlightTile(
-                  label: spec.tpi != null ? 'PITCH / TPI' : 'PITCH',
-                  value: formatThreadMm(spec.pitchMm),
-                  unit: spec.tpi != null
-                      ? 'mm (${formatThreadMm(spec.tpi!)} TPI)'
-                      : 'mm',
-                  accentColor: tokens.textPrimary,
-                ),
-              ),
-            ],
-          ),
-          if (form != null) ...[
-            const SizedBox(height: IsoSpacing.sm),
-            Container(
-              key: const Key('thread_form_tap_card'),
-              padding: const EdgeInsets.symmetric(
-                horizontal: IsoSpacing.md,
-                vertical: IsoSpacing.sm,
-              ),
-              decoration: BoxDecoration(
-                color: tokens.surfaceRecessed,
-                borderRadius: BorderRadius.circular(IsoRadii.field),
-                border: Border.all(color: tokens.borderHairline),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'FORM / ROLL TAP PREDRILL',
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          useFormTap ? 'FORM PREDRILL' : 'CUT PREDRILL',
+                          overflow: TextOverflow.ellipsis,
                           style: IsoTypography.fieldLabel(tokens.textMuted),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Min–Max: ${formatThreadMm(form.minMm)} – ${formatThreadMm(form.maxMm)} mm',
-                          style: IsoTypography.mono(
-                            tokens.textSecondary,
-                            fontSize: 11,
-                          ),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        normTag,
+                        style: IsoTypography.mono(
+                          tokens.textMuted,
+                          fontSize: 9.5,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: IsoSpacing.sm),
+                  const SizedBox(height: 4),
                   Text(
-                    'Ø${formatThreadMm(form.recommendedMm)} mm',
+                    'Ø${formatThreadMm(activeRange.recommendedMm)}',
+                    style: IsoTypography.camValue(tokens.accentHole),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${formatThreadMm(activeRange.minMm)} – ${formatThreadMm(activeRange.maxMm)} mm',
                     style: IsoTypography.mono(
-                      tokens.accentHole,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
+                      tokens.textSecondary,
+                      fontSize: 11.5,
                     ),
                   ),
                 ],
               ),
             ),
-          ],
-          const SizedBox(height: IsoSpacing.lg),
-          Text(
-            'MACHINING PREP',
-            style: IsoTypography.fieldLabel(tokens.textMuted),
           ),
-          const SizedBox(height: IsoSpacing.xs),
-          _InfoRow(
-            label: 'Lead-In Chamfer (90°)',
-            value: 'Ø${formatThreadMm(spec.chamferDiameterMm)} mm',
-            highlight: true,
-          ),
-          _InfoRow(
-            label: 'Min Thread Depth (Steel / Alu)',
-            value:
-                '${formatThreadMm(spec.minEngagementSteelMm)} / '
-                '${formatThreadMm(spec.minEngagementAluminumMm)} mm',
-          ),
-          _InfoRow(
-            label: 'Blind Extra Depth (Bottom / Plug)',
-            value:
-                '+${formatThreadMm(spec.blindExtraBottomingMm)} / '
-                '+${formatThreadMm(spec.blindExtraPlugMm)} mm',
-          ),
-          const SizedBox(height: IsoSpacing.lg),
-          Text(
-            'THREAD GEOMETRY$tolTag',
-            style: IsoTypography.fieldLabel(tokens.textMuted),
-          ),
-          const SizedBox(height: IsoSpacing.xs),
-          _InfoRow(
-            label: 'Major Diameter (d)',
-            value: '${formatThreadMm(spec.majorDiameterMm)} mm',
-          ),
-          _InfoRow(
-            label: 'Pitch Diameter (D₂)',
-            value: spec.pitchDiameterRange != null
-                ? '${formatThreadMm(spec.pitchDiameterRange!.minMm)} – '
-                      '${formatThreadMm(spec.pitchDiameterRange!.maxMm)} mm'
-                : '${formatThreadMm(spec.pitchDiameterMm)} mm',
-          ),
-          _InfoRow(
-            label: 'Minor Diameter (D₁)',
-            value:
-                '${formatThreadMm(cut.minMm)} – ${formatThreadMm(cut.maxMm)} mm',
-          ),
-          _InfoRow(
-            label: 'Thread Depth (H₁)',
-            value: '${formatThreadMm(spec.threadDepthMm)} mm',
-          ),
-          if (spec.clearance != null) ...[
-            const SizedBox(height: IsoSpacing.lg),
-            Text(
-              'CLEARANCE HOLES (ISO 273)',
-              style: IsoTypography.fieldLabel(tokens.textMuted),
-            ),
-            const SizedBox(height: IsoSpacing.xs),
-            Row(
-              children: [
-                Expanded(
-                  child: _MiniMetricBox(
-                    label: 'FINE',
-                    value: spec.clearance!.fineMm != null
-                        ? 'Ø${formatThreadMm(spec.clearance!.fineMm!)}'
-                        : '—',
+          Container(width: 1, color: tokens.borderHairline),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          'PITCH',
+                          overflow: TextOverflow.ellipsis,
+                          style: IsoTypography.fieldLabel(tokens.textMuted),
+                        ),
+                      ),
+                      Text(
+                        spec.tpi != null
+                            ? '${formatThreadMm(spec.tpi!)} TPI'
+                            : '${spec.flankAngleDeg}°',
+                        style: IsoTypography.mono(
+                          tokens.textMuted,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: IsoSpacing.xs),
-                Expanded(
-                  child: _MiniMetricBox(
-                    label: 'MEDIUM',
-                    value: 'Ø${formatThreadMm(spec.clearance!.mediumMm)}',
-                    emphasized: true,
+                  const SizedBox(height: 4),
+                  Text(
+                    '${formatThreadMm(spec.pitchMm)} mm',
+                    style: IsoTypography.camValue(tokens.textPrimary),
                   ),
-                ),
-                const SizedBox(width: IsoSpacing.xs),
-                Expanded(
-                  child: _MiniMetricBox(
-                    label: 'COARSE',
-                    value: spec.clearance!.coarseMm != null
-                        ? 'Ø${formatThreadMm(spec.clearance!.coarseMm!)}'
-                        : '—',
+                  const SizedBox(height: 2),
+                  Text(
+                    'Major d = ${formatThreadMm(spec.majorDiameterMm)} mm',
+                    style: IsoTypography.mono(
+                      tokens.textSecondary,
+                      fontSize: 11.5,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ],
-          if (spec.counterbore != null) ...[
-            const SizedBox(height: IsoSpacing.lg),
-            Text(
-              'COUNTERBORE (DIN 974-1 SHCS)',
-              style: IsoTypography.fieldLabel(tokens.textMuted),
-            ),
-            const SizedBox(height: IsoSpacing.xs),
-            _InfoRow(
-              label: 'Diameter × Depth',
-              value:
-                  'Ø${formatThreadMm(spec.counterbore!.diameterMm)} × '
-                  '${formatThreadMm(spec.counterbore!.depthMm)} mm',
-            ),
-          ],
+          ),
         ],
       ),
     );
   }
 }
 
-class _HighlightTile extends StatelessWidget {
-  const _HighlightTile({
-    required this.label,
-    required this.value,
-    required this.unit,
-    required this.accentColor,
+class _ThreadSpecTabsSection extends StatelessWidget {
+  const _ThreadSpecTabsSection({
+    required this.spec,
+    required this.activeTab,
+    required this.onTabChanged,
   });
 
-  final String label;
-  final String value;
-  final String unit;
-  final Color accentColor;
+  final ThreadSpec spec;
+  final _ThreadSpecTab activeTab;
+  final ValueChanged<_ThreadSpecTab> onTabChanged;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.isoTokens;
     return Container(
-      padding: const EdgeInsets.all(IsoSpacing.md),
       decoration: BoxDecoration(
-        color: tokens.surfaceRecessed,
-        borderRadius: BorderRadius.circular(IsoRadii.field),
-        border: Border.all(color: tokens.borderHairline),
+        border: Border(top: BorderSide(color: tokens.borderHairline)),
+      ),
+      padding: const EdgeInsets.fromLTRB(
+        IsoSpacing.xxl,
+        IsoSpacing.md,
+        IsoSpacing.xxl,
+        IsoSpacing.sm,
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(label, style: IsoTypography.fieldLabel(tokens.textMuted)),
-          const SizedBox(height: IsoSpacing.xxs),
-          Text(value, style: IsoTypography.camValue(accentColor)),
-          Text(
-            unit,
-            style: IsoTypography.mono(tokens.textSecondary, fontSize: 10.5),
+          Container(
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              color: tokens.surfaceRecessed,
+              borderRadius: BorderRadius.circular(IsoRadii.track),
+              border: Border.all(color: tokens.borderHairline),
+            ),
+            child: Row(
+              children: [
+                _SpecTabButton(
+                  tabKey: const Key('thread_spec_tab_geom'),
+                  label: 'ISO Geometry',
+                  active: activeTab == _ThreadSpecTab.geometry,
+                  onTap: () => onTabChanged(_ThreadSpecTab.geometry),
+                ),
+                _SpecTabButton(
+                  tabKey: const Key('thread_spec_tab_clr'),
+                  label: 'Clearance',
+                  active: activeTab == _ThreadSpecTab.clearance,
+                  onTap: () => onTabChanged(_ThreadSpecTab.clearance),
+                ),
+                _SpecTabButton(
+                  tabKey: const Key('thread_spec_tab_core'),
+                  label: 'Core Limits',
+                  active: activeTab == _ThreadSpecTab.core,
+                  onTap: () => onTabChanged(_ThreadSpecTab.core),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: IsoSpacing.md),
+          // Fixed-height body prevents any vertical layout shift across tabs.
+          SizedBox(
+            height: 82,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (activeTab == _ThreadSpecTab.geometry)
+                  ..._buildGeometryRows(),
+                if (activeTab == _ThreadSpecTab.clearance)
+                  ..._buildClearanceRows(tokens),
+                if (activeTab == _ThreadSpecTab.core) ..._buildCoreRows(),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
+
+  List<Widget> _buildGeometryRows() {
+    final tolSuffix = spec.toleranceClass != null
+        ? ' (${spec.toleranceClass})'
+        : '';
+    return [
+      _SpecRow(
+        label: 'Pitch Diameter (D₂)$tolSuffix',
+        value: spec.pitchDiameterRange != null
+            ? '${formatThreadMm(spec.pitchDiameterRange!.minMm)} – '
+                  '${formatThreadMm(spec.pitchDiameterRange!.maxMm)} mm'
+            : '${formatThreadMm(spec.pitchDiameterMm)} mm',
+      ),
+      _SpecRow(
+        label: 'Minor Diameter (D₁)',
+        value:
+            '${formatThreadMm(spec.cutTapRange.minMm)} – '
+            '${formatThreadMm(spec.cutTapRange.maxMm)} mm',
+      ),
+      _SpecRow(
+        label: 'Profile / Taper',
+        value:
+            '${spec.flankAngleDeg}° · '
+            '${spec.isTapered ? 'Taper ${spec.taperRatio}' : 'Parallel'}',
+      ),
+    ];
+  }
+
+  List<Widget> _buildClearanceRows(IsoThemeTokens tokens) {
+    final clr = spec.clearance;
+    final cb = spec.counterbore;
+    return [
+      if (clr != null)
+        Container(
+          decoration: BoxDecoration(
+            color: tokens.surfaceRecessed,
+            borderRadius: BorderRadius.circular(IsoRadii.track),
+            border: Border.all(color: tokens.borderHairline),
+          ),
+          child: IntrinsicHeight(
+            child: Row(
+              children: [
+                _ClearanceCell(
+                  label: 'FINE',
+                  value: clr.fineMm != null
+                      ? 'Ø${formatThreadMm(clr.fineMm!)}'
+                      : '—',
+                ),
+                Container(width: 1, color: tokens.borderHairline),
+                _ClearanceCell(
+                  label: 'MEDIUM',
+                  value: 'Ø${formatThreadMm(clr.mediumMm)}',
+                  emphasized: true,
+                ),
+                Container(width: 1, color: tokens.borderHairline),
+                _ClearanceCell(
+                  label: 'COARSE',
+                  value: clr.coarseMm != null
+                      ? 'Ø${formatThreadMm(clr.coarseMm!)}'
+                      : '—',
+                ),
+              ],
+            ),
+          ),
+        )
+      else
+        _SpecRow(
+          label: 'ISO 273 Clearance Holes',
+          value: spec.isTapered
+              ? 'N/A (tapered pipe)'
+              : 'No norm data available',
+          muted: true,
+        ),
+      if (cb != null) ...[
+        const SizedBox(height: 6),
+        _SpecRow(
+          label: 'SHCS Counterbore (DIN 974-1)',
+          value:
+              'Ø${formatThreadMm(cb.diameterMm)} × ${formatThreadMm(cb.depthMm)} mm',
+        ),
+      ],
+    ];
+  }
+
+  List<Widget> _buildCoreRows() {
+    final form = spec.formTapRange;
+    return [
+      _SpecRow(
+        label: 'Cut Tap Core',
+        value:
+            'Ø${formatThreadMm(spec.cutTapRange.recommendedMm)} '
+            '(${formatThreadMm(spec.cutTapRange.minMm)}–'
+            '${formatThreadMm(spec.cutTapRange.maxMm)})',
+      ),
+      if (form != null)
+        _SpecRow(
+          rowKey: const Key('thread_form_tap_card'),
+          label: 'Form Tap Core (DIN 2174)',
+          value:
+              'Ø${formatThreadMm(form.recommendedMm)} '
+              '(${formatThreadMm(form.minMm)}–${formatThreadMm(form.maxMm)})',
+          highlight: true,
+        )
+      else
+        const _SpecRow(
+          label: 'Form Tap Core (DIN 2174)',
+          value: 'Cut tap only',
+          muted: true,
+        ),
+    ];
+  }
 }
 
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({
+class _SpecTabButton extends StatelessWidget {
+  const _SpecTabButton({
+    required this.tabKey,
     required this.label,
-    required this.value,
-    this.highlight = false,
+    required this.active,
+    required this.onTap,
   });
 
+  final Key tabKey;
   final String label;
-  final String value;
-  final bool highlight;
+  final bool active;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.isoTokens;
+    return Expanded(
+      child: InkWell(
+        key: tabKey,
+        borderRadius: BorderRadius.circular(IsoRadii.chip),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: active ? tokens.surfaceElevated : Colors.transparent,
+            borderRadius: BorderRadius.circular(IsoRadii.chip),
+          ),
+          child: Text(
+            label,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: active ? tokens.textPrimary : tokens.textSecondary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SpecRow extends StatelessWidget {
+  const _SpecRow({
+    this.rowKey,
+    required this.label,
+    required this.value,
+    this.highlight = false,
+    this.muted = false,
+  });
+
+  final Key? rowKey;
+  final String label;
+  final String value;
+  final bool highlight;
+  final bool muted;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.isoTokens;
+    final valColor = highlight
+        ? tokens.accentHole
+        : (muted ? tokens.textMuted : tokens.textPrimary);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      key: rowKey,
+      padding: const EdgeInsets.only(bottom: 5),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -702,15 +975,15 @@ class _InfoRow extends StatelessWidget {
             child: Text(
               label,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 12.5, color: tokens.textSecondary),
+              style: TextStyle(fontSize: 12, color: tokens.textSecondary),
             ),
           ),
           const SizedBox(width: IsoSpacing.sm),
           Text(
             value,
             style: IsoTypography.mono(
-              highlight ? tokens.accentHole : tokens.textPrimary,
-              fontSize: 12.5,
+              valColor,
+              fontSize: 11.5,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -720,8 +993,8 @@ class _InfoRow extends StatelessWidget {
   }
 }
 
-class _MiniMetricBox extends StatelessWidget {
-  const _MiniMetricBox({
+class _ClearanceCell extends StatelessWidget {
+  const _ClearanceCell({
     required this.label,
     required this.value,
     this.emphasized = false,
@@ -734,28 +1007,30 @@ class _MiniMetricBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.isoTokens;
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-      decoration: BoxDecoration(
-        color: tokens.surfaceRecessed,
-        borderRadius: BorderRadius.circular(IsoRadii.chip),
-        border: Border.all(
-          color: emphasized ? tokens.borderStrong : tokens.borderHairline,
-        ),
-      ),
-      child: Column(
-        children: [
-          Text(label, style: IsoTypography.fieldLabel(tokens.textMuted)),
-          const SizedBox(height: 3),
-          Text(
-            value,
-            style: IsoTypography.mono(
-              emphasized ? tokens.textPrimary : tokens.textSecondary,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+        child: Column(
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 9,
+                letterSpacing: 0.7,
+                color: tokens.textMuted,
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: 2),
+            Text(
+              value,
+              style: IsoTypography.mono(
+                emphasized ? tokens.textPrimary : tokens.textSecondary,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -5,7 +5,7 @@ import '../../state/calculator_providers.dart';
 import '../theme/iso_theme_tokens.dart';
 
 /// Two-column hairline readout displaying Hole and Shaft deviations, CAM mean targets,
-/// and min/max dimensional limits.
+/// min/max dimensional limits, and optional 1-tap `Wear ↗` handoff triggers.
 class FitReadoutGrid extends StatelessWidget {
   const FitReadoutGrid({
     super.key,
@@ -14,6 +14,8 @@ class FitReadoutGrid extends StatelessWidget {
     required this.shaftClass,
     required this.onTapHole,
     required this.onTapShaft,
+    this.onOpenWearHole,
+    this.onOpenWearShaft,
   });
 
   final FitResult? fitResult;
@@ -21,6 +23,8 @@ class FitReadoutGrid extends StatelessWidget {
   final ShaftToleranceClass? shaftClass;
   final VoidCallback onTapHole;
   final VoidCallback onTapShaft;
+  final VoidCallback? onOpenWearHole;
+  final VoidCallback? onOpenWearShaft;
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +56,8 @@ class FitReadoutGrid extends StatelessWidget {
                   : null,
               isDisabled: holeClass == null,
               onTapDisabled: onTapHole,
+              wearButtonKey: const Key('fits_to_wear_hole_btn'),
+              onTapWear: hole != null ? onOpenWearHole : null,
             ),
           ),
           Container(width: 1, color: tokens.borderHairline),
@@ -75,6 +81,8 @@ class FitReadoutGrid extends StatelessWidget {
                   : null,
               isDisabled: shaftClass == null,
               onTapDisabled: onTapShaft,
+              wearButtonKey: const Key('fits_to_wear_shaft_btn'),
+              onTapWear: shaft != null ? onOpenWearShaft : null,
             ),
           ),
         ],
@@ -92,6 +100,8 @@ class _ReadoutColumn extends StatelessWidget {
     required this.limitsText,
     required this.isDisabled,
     required this.onTapDisabled,
+    required this.wearButtonKey,
+    this.onTapWear,
   });
 
   final String title;
@@ -101,6 +111,8 @@ class _ReadoutColumn extends StatelessWidget {
   final String? limitsText;
   final bool isDisabled;
   final VoidCallback onTapDisabled;
+  final Key wearButtonKey;
+  final VoidCallback? onTapWear;
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +122,7 @@ class _ReadoutColumn extends StatelessWidget {
       return InkWell(
         onTap: onTapDisabled,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -144,7 +156,7 @@ class _ReadoutColumn extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -171,20 +183,44 @@ class _ReadoutColumn extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text('CAM TARGET', style: IsoTypography.fieldLabel(tokens.textMuted)),
-          const SizedBox(height: 4),
+          const SizedBox(height: 3),
           Text(
             camTargetText ?? '—',
             style: IsoTypography.camValue(
               camTargetText != null ? tokens.textPrimary : tokens.textMuted,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 5),
           Text(
             limitsText ?? '—',
             style: IsoTypography.mono(tokens.textSecondary, fontSize: 12),
           ),
+          if (onTapWear != null) ...[
+            const SizedBox(height: 8),
+            InkWell(
+              key: wearButtonKey,
+              borderRadius: BorderRadius.circular(6),
+              onTap: onTapWear,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                decoration: BoxDecoration(
+                  color: tokens.surfaceRecessed,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: tokens.borderHairline),
+                ),
+                child: Text(
+                  'Wear ↗',
+                  style: IsoTypography.mono(
+                    tokens.accentHole,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
